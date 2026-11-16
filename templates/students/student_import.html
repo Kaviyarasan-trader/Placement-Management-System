@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+
+{% block title %}Import Students - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Import Students from Placement Database</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+                <li class="breadcrumb-item active">Import CSV</li>
+            </ol>
+        </nav>
+    </div>
+    <a href="{% url 'students:student_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back to Students
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-file-import me-2 text-success"></i>Upload Placement Database (CSV/Excel)</h5>
+            </div>
+            <div class="card-body">
+                {% if messages %}
+                <div class="mb-3">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="alert alert-info mb-4">
+                    <h6><i class="fas fa-info-circle me-2"></i>How It Works</h6>
+                    <p class="mb-1">Upload a CSV (.csv) or Excel (.xlsx) file from the placement database. The columns are auto-detected:</p>
+                    <ul class="mb-0 small">
+                        <li><strong>Department & Course:</strong> Auto-detected from <code>Branch</code> and <code>Degree</code> columns</li>
+                        <li><strong>Year & Section:</strong> Chosen above (applies to all imported students)</li>
+                        <li><strong>User accounts</strong> created for each student with role STUDENT</li>
+                        <li><strong>Login:</strong> Register number or email</li>
+                        <li><strong>Password:</strong> Date of birth in <code>DD-MM-YYYY</code> format (falls back to register number if DOB missing)</li>
+                        <li><strong>Supported formats:</strong> <code>.csv</code>, <code>.xlsx</code>, <code>.xls</code></li>
+                    </ul>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" id="importForm">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">File <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="file" name="csv_file" class="form-control" accept=".csv,.xlsx,.xls" id="csvFile" required>
+                            <label class="input-group-text" for="csvFile"><i class="fas fa-upload"></i></label>
+                        </div>
+                        <div class="form-text">Upload a CSV (.csv) or Excel (.xlsx) placement database file. Department and Course are auto-detected from the Branch and Degree columns. Select the year and section for the imported students.</div>
+                        {% if form.csv_file.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for error in form.csv_file.errors %}<div>{{ error }}</div>{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        {% if advisor_section %}
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Department</label>
+                            <input type="text" class="form-control" value="{{ advisor_section.year.course.department.name }}" readonly>
+                            <input type="hidden" name="department" value="{{ advisor_section.year.course.department.pk }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Year of Study</label>
+                            <input type="text" class="form-control" value="{{ advisor_section.year.name }}" readonly>
+                            <input type="hidden" name="year" value="{{ advisor_section.year.year_number }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Section</label>
+                            <input type="text" class="form-control" value="{{ advisor_section.name }}" readonly>
+                            <input type="hidden" name="section" value="{{ advisor_section.pk }}">
+                        </div>
+                        {% else %}
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Department</label>
+                            {{ form.department }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Year of Study</label>
+                            {{ form.year }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Section</label>
+                            {{ form.section }}
+                            <div id="sectionLoading" class="text-muted small d-none">
+                                <i class="fas fa-spinner fa-spin"></i> Loading sections...
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div id="filePreview" class="d-none mb-4">
+                        <h6>Preview (first 5 rows)</h6>
+                        <div class="table-responsive" style="max-height:300px;overflow:auto;">
+                            <table class="table table-sm table-bordered table-striped" id="previewTable"></table>
+                        </div>
+                        <div class="mt-2">
+                            <span class="text-muted">Rows detected: <strong id="rowCount">0</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'students:student_list' %}" class="btn btn-outline-danger">Cancel</a>
+                        <button type="submit" class="btn btn-primary" id="importBtn" disabled>
+                            <i class="fas fa-file-import me-1"></i> Import Students
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Instructions</h6>
+            </div>
+            <div class="card-body">
+                <ol class="small mb-0">
+                    <li class="mb-2">Export your placement database from Excel/Google Sheets as CSV or .xlsx.</li>
+                    <li class="mb-2">The file must have a <strong>header row</strong> with column names.</li>
+                    <li class="mb-2">Required columns: <code>Reg. no.</code>, <code>Name</code>, <code>Last Name</code>.</li>
+                    <li class="mb-2">If College Email is empty, personal email is used. If both empty, auto-generated as <code>regno@ksrcas.edu</code>.</li>
+                    <li class="mb-2">Duplicate register numbers are silently skipped.</li>
+                    <li class="mb-2">Dates should be in <code>DD-MM-YYYY</code>, <code>DD/MM/YYYY</code>, or <code>YYYY-MM-DD</code> format.</li>
+                    <li class="mb-2">Upload the file and click <strong>Import Students</strong>.</li>
+                    <li class="mb-2">Supported formats: <code>.csv</code>, <code>.xlsx</code>, <code>.xls</code>.</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning">
+                <h6 class="mb-0"><i class="fas fa-columns me-2"></i>Supported CSV Columns</h6>
+            </div>
+            <div class="card-body" style="max-height:500px;overflow:auto;">
+                <table class="table table-sm table-bordered mb-0 small">
+                    <thead class="table-light">
+                        <tr><th>Column Name</th><th>Maps To</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>Reg. no.</code></td><td>Register Number + User login</td></tr>
+                        <tr><td><code>Name</code></td><td>User first name</td></tr>
+                        <tr><td><code>Last Name</code></td><td>User last name</td></tr>
+                        <tr><td><code>D.O.B</code></td><td>Date of birth</td></tr>
+                        <tr><td><code>Gender</code></td><td>Gender (M/F/O)</td></tr>
+                        <tr><td><code>10th %</code></td><td>SSLC percentage</td></tr>
+                        <tr><td><code>YOP</code> (after 10th %)</td><td>SSLC year of passing</td></tr>
+                        <tr><td><code>Board of Study</code> (after 10th)</td><td>SSLC board</td></tr>
+                        <tr><td><code>12th Percentage</code></td><td>HSC percentage</td></tr>
+                        <tr><td><code>YOP</code> (after 12th %)</td><td>HSC year of passing</td></tr>
+                        <tr><td><code>Board of Study</code> (after 12th)</td><td>HSC board</td></tr>
+                        <tr><td><code>Diploma Percentage</code></td><td>Diploma percentage</td></tr>
+                        <tr><td><code>YOP</code> (after Diploma)</td><td>Diploma year of passing</td></tr>
+                        <tr><td><code>UG CGPA</code></td><td>Undergraduate CGPA</td></tr>
+                        <tr><td><code>YOP</code> (after UG CGPA)</td><td>UG expected year of passing</td></tr>
+                        <tr><td><code>Arrear_status</code></td><td>Arrear status</td></tr>
+                        <tr><td><code>Arrear Count</code></td><td>Number of arrears</td></tr>
+                        <tr><td><code>PAN Card No</code></td><td>PAN number</td></tr>
+                        <tr><td><code>Mobile No.</code></td><td>Phone number</td></tr>
+                        <tr><td><code>Alternative Mobile No.</code></td><td>Alternate phone</td></tr>
+                        <tr><td><code>College Email ID</code></td><td>User email (primary)</td></tr>
+                        <tr><td><code>Personal Email ID</code></td><td>Personal email</td></tr>
+                        <tr><td><code>District</code></td><td>City</td></tr>
+                        <tr><td><code>Pincode</code></td><td>Pincode</td></tr>
+                        <tr><td><code>Full Address</code></td><td>Address line 1</td></tr>
+                        <tr><td><code>Placement Willing</code></td><td>Placement willingness (Yes/No)</td></tr>
+                        <tr><td><code>If Not, Reason</code></td><td>Placement reason</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('csvFile')?.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (ext === 'csv') {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            const lines = evt.target.result.split('\n').filter(l => l.trim());
+            if (lines.length < 2) return;
+            const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+            const rows = lines.slice(1, 6).map(l => l.split(',').map(c => c.trim().replace(/"/g, '')));
+            let html = '<thead class="table-dark"><tr>';
+            headers.forEach(h => html += '<th>' + h + '</th>');
+            html += '</tr></thead><tbody>';
+            rows.forEach(row => {
+                html += '<tr>';
+                row.forEach(cell => html += '<td>' + cell + '</td>');
+                html += '</tr>';
+            });
+            if (lines.length > 6) html += '<tr><td colspan="' + headers.length + '" class="text-center text-muted">... more rows (' + (lines.length - 1) + ' total)</td></tr>';
+            html += '</tbody>';
+            document.getElementById('previewTable').innerHTML = html;
+            document.getElementById('rowCount').textContent = lines.length - 1;
+            document.getElementById('filePreview').classList.remove('d-none');
+            document.getElementById('importBtn').disabled = false;
+        };
+        reader.readAsText(file);
+    } else {
+        document.getElementById('filePreview').classList.add('d-none');
+        document.getElementById('importBtn').disabled = false;
+    }
+});
+
+const deptSelect = document.getElementById('id_department');
+const yearSelect = document.getElementById('id_year');
+const sectionSelect = document.getElementById('id_section');
+const sectionLoading = document.getElementById('sectionLoading');
+
+function loadSections() {
+    const deptId = deptSelect ? deptSelect.value : '';
+    const yearNum = yearSelect ? yearSelect.value : '';
+    if (!deptId) {
+        if (sectionSelect) sectionSelect.innerHTML = '<option value="">-- All Sections --</option>';
+        return;
+    }
+    if (sectionLoading) sectionLoading.classList.remove('d-none');
+    fetch(`/students/api/sections/?department_id=${deptId}&year_number=${yearNum}`)
+        .then(r => r.json())
+        .then(data => {
+            if (sectionLoading) sectionLoading.classList.add('d-none');
+            if (!sectionSelect) return;
+            sectionSelect.innerHTML = '<option value="">-- All Sections --</option>';
+            data.sections.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = s.name + ' (' + s.year__name + ')';
+                sectionSelect.appendChild(opt);
+            });
+        })
+        .catch(() => {
+            if (sectionLoading) sectionLoading.classList.add('d-none');
+        });
+}
+
+if (deptSelect) deptSelect.addEventListener('change', loadSections);
+if (yearSelect) yearSelect.addEventListener('change', loadSections);
+</script>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Certifications - {{ student.full_name }} - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+<li class="breadcrumb-item"><a href="{% url 'students:student_detail' student.id %}">{{ student.full_name }}</a></li>
+<li class="breadcrumb-item active">Certifications</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Certifications</h2>
+        <p class="text-muted mb-0">
+            <i class="fas fa-user-graduate me-1"></i>{{ student.full_name }} &mdash; {{ student.register_number }}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'students:student_certification_add' student.id %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Add Certification
+        </a>
+        <a href="{% url 'students:student_detail' student.id %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-certificate fa-2x mb-2 opacity-75"></i>
+                <h3 class="mb-0">{{ certifications.count }}</h3>
+                <small>Total Certifications</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-check-circle fa-2x mb-2 opacity-75"></i>
+                <h3 class="mb-0">{{ valid_count|default:"0" }}</h3>
+                <small>Valid / Lifetime</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-times-circle fa-2x mb-2 opacity-75"></i>
+                <h3 class="mb-0">{{ expired_count|default:"0" }}</h3>
+                <small>Expired</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-clock fa-2x mb-2 opacity-75"></i>
+                <h3 class="mb-0">{{ expiring_soon_count|default:"0" }}</h3>
+                <small>Expiring Soon</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Certification</th>
+                        <th>Issuing Organization</th>
+                        <th>Issue Date</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cert in certifications %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="rounded bg-warning d-flex align-items-center justify-content-center text-white me-2" style="width:35px;height:35px;">
+                                    <i class="fas fa-certificate"></i>
+                                </div>
+                                <strong>{{ cert.name }}</strong>
+                            </div>
+                        </td>
+                        <td>{{ cert.issuing_org }}</td>
+                        <td>{{ cert.issue_date|date:"d M Y"|default:"N/A" }}</td>
+                        <td>{{ cert.expiry_date|date:"d M Y"|default:"Lifetime" }}</td>
+                        <td>
+                            {% if cert.expiry_date %}
+                                {% if cert.expiry_date < today %}
+                                <span class="badge bg-danger">Expired</span>
+                                {% else %}
+                                <span class="badge bg-success">Valid</span>
+                                {% endif %}
+                            {% else %}
+                            <span class="badge bg-info">Lifetime</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="fas fa-certificate fa-4x mb-3 d-block"></i>
+                            <h5>No Certifications Added</h5>
+                            <p class="mb-3">Add professional certifications to strengthen the profile.</p>
+                            <a href="{% url 'students:student_certification_add' student.id %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i> Add First Certification
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Mock Interviews - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Mock Interviews</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item active">Mock Interviews</li>
+            </ol>
+        </nav>
+    </div>
+    <a href="{% url 'interviews:mock_create' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Schedule Mock</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr><th>Student</th><th>Date</th><th>Interviewer</th><th>Type</th><th>Score</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for mock in mock_interviews %}
+                    <tr>
+                        <td>{{ mock.student.full_name|default:"-" }}</td>
+                        <td>{{ mock.date|date:"d M Y" }}</td>
+                        <td>{{ mock.conducted_by }}</td>
+                        <td><span class="badge bg-info">{{ mock.get_interview_type_display }}</span></td>
+                        <td>{{ mock.score|default:"-" }}</td>
+                        <td><a href="{% url 'interviews:mock_update' mock.id %}" class="btn btn-sm btn-outline-warning"><i class="fas fa-edit"></i></a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center py-4 text-muted"><i class="fas fa-chalkboard-teacher fa-3x mb-3 d-block"></i>No mock interviews found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

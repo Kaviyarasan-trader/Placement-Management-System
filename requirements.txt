@@ -1,0 +1,8 @@
+# Core dependencies for KSR CDC ERP (Python 3.10+; tested with Python 3.13 / Django 5.2 LTS)
+Django>=5.2,<5.3
+Pillow>=10.4
+djangorestframework>=3.15,<3.20
+openpyxl>=3.1
+reportlab>=4.0
+whitenoise>=6.8
+gunicorn>=22.0

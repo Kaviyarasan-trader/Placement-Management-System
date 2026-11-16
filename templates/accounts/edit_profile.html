@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'accounts:profile' %}">Profile</a></li>
+<li class="breadcrumb-item active">Edit Profile</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Edit Profile</h2>
+        <p class="text-muted mb-0">Update your personal information</p>
+    </div>
+    <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back to Profile
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-user-edit me-2"></i>Personal Information</h5>
+            </div>
+            <div class="card-body">
+                {% if user_form.errors or profile_form.errors %}
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Please correct the errors below.
+                </div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <div class="text-center mb-4">
+                        <div class="d-inline-block position-relative">
+                            {% if user.profile_photo %}
+                            <img src="{{ user.profile_photo.url }}" class="rounded-circle" width="100" height="100" style="object-fit:cover;" id="profilePreview">
+                            {% else %}
+                            <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white" style="width:100px;height:100px;" id="profilePreview">
+                                <i class="fas fa-user fa-2x"></i>
+                            </div>
+                            {% endif %}
+                            <label for="id_profile_photo" class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-2" style="cursor:pointer;transform:translate(25%,25%);">
+                                <i class="fas fa-camera" style="font-size:0.8rem;"></i>
+                            </label>
+                        </div>
+                    </div>
+
+                    <h6 class="mb-3">Account Details</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name <span class="text-danger">*</span></label>
+                            {{ user_form.first_name }}
+                            {% if user_form.first_name.errors %}<div class="text-danger small">{{ user_form.first_name.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                            {{ user_form.last_name }}
+                            {% if user_form.last_name.errors %}<div class="text-danger small">{{ user_form.last_name.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address <span class="text-danger">*</span></label>
+                            {{ user_form.email }}
+                            {% if user_form.email.errors %}<div class="text-danger small">{{ user_form.email.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            {{ user_form.phone }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Gender</label>
+                            {{ user_form.gender }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Profile Photo</label>
+                            {{ user_form.profile_photo }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            {{ user_form.address }}
+                        </div>
+                    </div>
+
+                    <h6 class="mb-3">Additional Information</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Blood Group</label>
+                            {{ profile_form.blood_group }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Community</label>
+                            {{ profile_form.community }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Father's Name</label>
+                            {{ profile_form.father_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Mother's Name</label>
+                            {{ profile_form.mother_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Parent Phone</label>
+                            {{ profile_form.parent_phone }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Parent Email</label>
+                            {{ profile_form.parent_email }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Aadhar Number</label>
+                            {{ profile_form.aadhar_number }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">PAN Number</label>
+                            {{ profile_form.pan_number }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">LinkedIn URL</label>
+                            {{ profile_form.linkedin_url }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Bio</label>
+                            {{ profile_form.bio }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Skills (comma-separated)</label>
+                            {{ profile_form.skills }}
+                        </div>
+                    </div>
+
+                    <hr>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'accounts:profile' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('id_profile_photo')?.addEventListener('change', function(e) {
+    if (e.target.files && e.target.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            const preview = document.getElementById('profilePreview');
+            preview.innerHTML = '<img src="' + ev.target.result + '" class="rounded-circle" width="100" height="100" style="object-fit:cover;">';
+        };
+        reader.readAsDataURL(e.target.files[0]);
+    }
+});
+</script>
+{% endblock %}

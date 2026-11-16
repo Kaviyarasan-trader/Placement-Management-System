@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Interview History - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Interview History</h2>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'interviews:interview_list' %}">Interviews</a></li>
+            <li class="breadcrumb-item active">{{ student.full_name|default:"Student" }}</li>
+        </ol>
+    </nav>
+</div>
+
+{% if student %}
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5>{{ student.full_name }}</h5>
+        <p class="text-muted mb-0">Reg: {{ student.register_number }} | Dept: {{ student.department.name }}</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white"><h5 class="mb-0">Interview Timeline</h5></div>
+    <div class="card-body">
+        {% for result in results %}
+        <div class="d-flex mb-3">
+            <div class="me-3">
+                <div class="rounded-circle bg-{% if result.status == 'SELECTED' %}success{% elif result.status == 'REJECTED' %}danger{% else %}warning{% endif %} d-flex align-items-center justify-content-center text-white" style="width:40px;height:40px;">
+                    <i class="fas fa-{% if result.status == 'SELECTED' %}check{% elif result.status == 'REJECTED' %}times{% else %}clock{% endif %}"></i>
+                </div>
+            </div>
+            <div>
+                <h6 class="mb-1">{{ result.round.round_name|default:"Interview Round" }}</h6>
+                <p class="mb-1">{{ result.feedback|default:"No feedback provided." }}</p>
+                <small class="text-muted">Score: {{ result.score|default:"N/A" }} | Status: <span class="badge bg-{% if result.status == 'SELECTED' %}success{% elif result.status == 'REJECTED' %}danger{% else %}warning{% endif %}">{{ result.status }}</span></small>
+            </div>
+        </div>
+        <hr>
+        {% empty %}
+        <p class="text-center text-muted py-4"><i class="fas fa-clipboard-list fa-3x mb-3 d-block"></i>No interview history found.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

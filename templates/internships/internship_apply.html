@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Apply - {{ internship.title }} - KSR CDC ERP{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Apply for Internship</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'internships:internship_list' %}">Internships</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'internships:internship_detail' internship.id %}">{{ internship.title }}</a></li>
+                <li class="breadcrumb-item active">Apply</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.resume.id_for_label }}" class="form-label">Resume / Cover Letter</label>
+                        {{ form.resume }}
+                        {% if form.resume.errors %}<div class="text-danger small">{{ form.resume.errors }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.cover_letter.id_for_label }}" class="form-label">Cover Letter</label>
+                        {{ form.cover_letter }}
+                        {% if form.cover_letter.errors %}<div class="text-danger small">{{ form.cover_letter.errors }}</div>{% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.additional_info.id_for_label }}" class="form-label">Additional Information</label>
+                        {{ form.additional_info }}
+                        {% if form.additional_info.errors %}<div class="text-danger small">{{ form.additional_info.errors }}</div>{% endif %}
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'internships:internship_detail' internship.id %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-success"><i class="fas fa-paper-plane me-1"></i> Submit Application</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-info-circle me-1"></i> Internship Info</h5></div>
+            <div class="card-body">
+                <table class="table table-borderless table-sm mb-0">
+                    <tr><th class="text-muted">Title</th><td>{{ internship.title }}</td></tr>
+                    <tr><th class="text-muted">Company</th><td>{{ internship.company.name }}</td></tr>
+                    <tr><th class="text-muted">Duration</th><td>{{ internship.duration_months }} months</td></tr>
+                    <tr><th class="text-muted">Stipend</th><td>{{ internship.stipend|default:"Unpaid" }}</td></tr>
+                    <tr><th class="text-muted">Start Date</th><td>{{ internship.start_date|date:"d M Y" }}</td></tr>
+                    <tr><th class="text-muted">End Date</th><td>{{ internship.end_date|date:"d M Y" }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

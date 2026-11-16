@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block title %}Training Analytics - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'analytics:placement_analytics' %}">Analytics</a></li>
+<li class="breadcrumb-item active">Training Analytics</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Training Analytics</h2>
+        <p class="text-muted mb-0">Training program performance and completion analysis</p>
+    </div>
+    <a href="{% url 'analytics:placement_analytics' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i> Back</a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-primary h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-laptop-code fa-2x text-primary mb-2"></i>
+                <h3 class="text-primary mb-0">{{ total_sessions|default:0 }}</h3>
+                <small class="text-muted">Training Sessions</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-success h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-check-double fa-2x text-success mb-2"></i>
+                <h3 class="text-success mb-0">{{ completion_rate|default:"0%" }}</h3>
+                <small class="text-muted">Completion Rate</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-info h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-star fa-2x text-info mb-2"></i>
+                <h3 class="text-info mb-0">{{ avg_score|default:"0" }}</h3>
+                <small class="text-muted">Average Score</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-warning h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-users fa-2x text-warning mb-2"></i>
+                <h3 class="text-warning mb-0">{{ total_participants|default:0 }}</h3>
+                <small class="text-muted">Total Participants</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Completion by Department</h5></div>
+            <div class="card-body"><canvas id="deptCompletionChart" height="300"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Training Status Overview</h5></div>
+            <div class="card-body"><canvas id="trainingStatusChart" height="300"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Average Score Trend</h5></div>
+            <div class="card-body"><canvas id="scoreTrendChart" height="250"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Score Distribution</h5></div>
+            <div class="card-body"><canvas id="scoreDistChart" height="250"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header"><h5 class="mb-0"><i class="fas fa-table me-2"></i>Training Program Summary</h5></div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Program</th>
+                        <th>Type</th>
+                        <th>Participants</th>
+                        <th>Completed</th>
+                        <th>Completion %</th>
+                        <th>Avg Score</th>
+                        <th>Rating</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for program in training_programs %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><strong>{{ program.name }}</strong></td>
+                        <td><span class="badge bg-secondary">{{ program.get_type_display|default:program.type }}</span></td>
+                        <td>{{ program.participants }}</td>
+                        <td>{{ program.completed }}</td>
+                        <td>
+                            <div class="progress" style="height:20px;min-width:80px;">
+                                <div class="progress-bar bg-{% if program.completion_pct >= 80 %}success{% elif program.completion_pct >= 60 %}primary{% elif program.completion_pct >= 40 %}warning{% else %}danger{% endif %}" style="width:{{ program.completion_pct }}%">{{ program.completion_pct|floatformat:1 }}%</div>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-info">{{ program.avg_score|floatformat:1 }}</span></td>
+                        <td>
+                            {% for i in "12345" %}
+                            {% if forloop.counter <= program.rating %}
+                            <i class="fas fa-star text-warning"></i>
+                            {% else %}
+                            <i class="far fa-star text-muted"></i>
+                            {% endif %}
+                            {% endfor %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center py-4 text-muted">No training program data available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const deptCtx = document.getElementById('deptCompletionChart');
+if (deptCtx) {
+    new Chart(deptCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for dept in dept_completions %}'{{ dept.name }}',{% endfor %}],
+            datasets: [{
+                label: 'Completion Rate (%)', data: [{% for dept in dept_completions %}{{ dept.rate }},{% endfor %}], backgroundColor: 'rgba(25, 135, 84, 0.7)'
+            }, {
+                label: 'Avg Score', data: [{% for dept in dept_completions %}{{ dept.avg_score }},{% endfor %}], backgroundColor: 'rgba(13, 110, 253, 0.7)'
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+}
+const statusCtx = document.getElementById('trainingStatusChart');
+if (statusCtx) {
+    new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Completed', 'In Progress', 'Not Started', 'Dropped'],
+            datasets: [{ data: [{{ completed_count|default:0 }}, {{ in_progress_count|default:0 }}, {{ not_started_count|default:0 }}, {{ dropped_count|default:0 }}], backgroundColor: ['#198754', '#0d6efd', '#ffc107', '#dc3545'] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+}
+const trendCtx = document.getElementById('scoreTrendChart');
+if (trendCtx) {
+    new Chart(trendCtx, {
+        type: 'line',
+        data: {
+            labels: [{% for t in score_trends %}'{{ t.month }}',{% endfor %}],
+            datasets: [{ label: 'Avg Score', data: [{% for t in score_trends %}{{ t.avg_score }},{% endfor %}], borderColor: '#0d6efd', backgroundColor: 'rgba(13,110,253,0.1)', fill: true, tension: 0.3 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+    });
+}
+const distCtx = document.getElementById('scoreDistChart');
+if (distCtx) {
+    new Chart(distCtx, {
+        type: 'bar',
+        data: {
+            labels: ['0-20', '20-40', '40-60', '60-80', '80-100'],
+            datasets: [{ label: 'Students', data: [{{ score_dist_0|default:0 }}, {{ score_dist_20|default:0 }}, {{ score_dist_40|default:0 }}, {{ score_dist_60|default:0 }}, {{ score_dist_80|default:0 }}], backgroundColor: ['#dc3545', '#fd7e14', '#ffc107', '#198754', '#0d6efd'] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+}
+</script>
+{% endblock %}

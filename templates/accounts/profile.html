@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">My Profile</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">My Profile</h2>
+        <p class="text-muted mb-0">View and manage your profile</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'accounts:edit_profile' %}" class="btn btn-primary">
+            <i class="fas fa-edit me-1"></i> Edit Profile
+        </a>
+        <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-warning">
+            <i class="fas fa-key me-1"></i> Change Password
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    {% if user.profile_photo %}
+                    <img src="{{ user.profile_photo.url }}" alt="{{ user.get_full_name }}" class="rounded-circle" width="120" height="120" style="object-fit:cover;">
+                    {% else %}
+                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white mx-auto" style="width:120px;height:120px;">
+                        <i class="fas fa-user fa-3x"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <h4 class="mb-1">{{ user.get_full_name }}</h4>
+                <span class="badge bg-primary mb-2">{{ user.get_role_display|default:"User" }}</span>
+                <p class="text-muted mb-3">{{ user.email }}</p>
+
+                {% if user.phone %}
+                <p class="text-muted mb-1"><i class="fas fa-phone me-2"></i>{{ user.phone }}</p>
+                {% endif %}
+                {% if user.student %}
+                <p class="text-muted mb-1"><i class="fas fa-building me-2"></i>{{ user.student.department.name }}</p>
+                {% endif %}
+                <p class="text-muted mb-0"><i class="fas fa-calendar me-2"></i>Joined {{ user.date_joined|date:"M Y" }}</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body d-grid gap-2">
+                <a href="{% url 'accounts:edit_profile' %}" class="btn btn-outline-primary"><i class="fas fa-edit me-1"></i> Edit Profile</a>
+                <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-warning"><i class="fas fa-key me-1"></i> Change Password</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-user me-2"></i>Personal Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr><td class="text-muted" style="width:45%">Email</td><td><strong>{{ user.email }}</strong></td></tr>
+                            <tr><td class="text-muted">Full Name</td><td>{{ user.get_full_name|default:"Not Set" }}</td></tr>
+                            <tr><td class="text-muted">Email</td><td>{{ user.email|default:"Not Set" }}</td></tr>
+                            <tr><td class="text-muted">Phone</td><td>{{ user.phone|default:"Not Set" }}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr><td class="text-muted" style="width:45%">Role</td><td><span class="badge bg-primary">{{ user.get_role_display|default:"User" }}</span></td></tr>
+                            <tr><td class="text-muted">Department</td><td>{{ user.student.department.name|default:"N/A" }}</td></tr>
+                            <tr><td class="text-muted">Date Joined</td><td>{{ user.date_joined|date:"d M Y" }}</td></tr>
+                            <tr><td class="text-muted">Last Login</td><td>{{ user.last_login|date:"d M Y, h:i A"|default:"Never" }}</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if user.role == 'STUDENT' %}
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>Academic Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr><td class="text-muted" style="width:45%">Register Number</td><td><strong>{{ user.student.register_number|default:"N/A" }}</strong></td></tr>
+                            <tr><td class="text-muted">Department</td><td>{{ user.student.department.name|default:"N/A" }}</td></tr>
+                            <tr><td class="text-muted">Current Year</td><td>{{ user.student.current_year|default:"N/A" }}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr><td class="text-muted" style="width:45%">CGPA</td><td><span class="badge bg-{% if user.student.cgpa >= 8.5 %}success{% elif user.student.cgpa >= 7.0 %}primary{% else %}warning{% endif %}">{{ user.student.cgpa|default:"N/A" }}</span></td></tr>
+                            <tr><td class="text-muted">Status</td><td><span class="badge bg-{% if user.student.status == 'active' %}success{% else %}secondary{% endif %}">{{ user.student.get_status_display|default:"N/A" }}</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if user.role == 'STUDENT' %}
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-briefcase me-2"></i>Placement Status</h5>
+            </div>
+            <div class="card-body">
+                {% if user.student.placement %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>Placed at {{ user.student.placement.company.name }}</strong> - {{ user.student.placement.package }} LPA
+                </div>
+                {% else %}
+                <div class="alert alert-info mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Not yet placed. Keep working hard!
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

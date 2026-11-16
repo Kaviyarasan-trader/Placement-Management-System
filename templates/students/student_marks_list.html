@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Marks - {{ student.full_name }} - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Semester Marks</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'students:student_detail' student.id %}">{{ student.full_name }}</a></li>
+                <li class="breadcrumb-item active">Marks</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'students:semester_marks_create' student.id %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Add Semester Marks
+        </a>
+        <a href="{% url 'students:student_detail' student.id %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ student.cgpa|default:"N/A" }}</h3>
+                <small>Current CGPA</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ student.backlogs|default:"0" }}</h3>
+                <small>Active Backlogs</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ marks.count }}</h3>
+                <small>Semesters Completed</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ total_credits|default:"0" }}</h3>
+                <small>Total Credits Earned</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Semester</th>
+                        <th>Academic Year</th>
+                        <th>Subjects Appeared</th>
+                        <th>Subjects Passed</th>
+                        <th>Total Credits</th>
+                        <th>Earned Credits</th>
+                        <th>SGPA</th>
+                        <th>CGPA</th>
+                        <th>Arrears</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for mark in marks %}
+                    <tr>
+                        <td><strong>Semester {{ mark.semester }}</strong></td>
+                        <td>{{ mark.academic_year|default:"-" }}</td>
+                        <td>{{ mark.total_subjects }}</td>
+                        <td>{{ mark.subjects_passed }}</td>
+                        <td>{{ mark.total_credits }}</td>
+                        <td>{{ mark.earned_credits }}</td>
+                        <td>
+                            <span class="badge {% if mark.sgpa >= 8.5 %}bg-success{% elif mark.sgpa >= 7.0 %}bg-primary{% elif mark.sgpa >= 5.0 %}bg-warning text-dark{% else %}bg-danger{% endif %} fs-6">
+                                {{ mark.sgpa }}
+                            </span>
+                        </td>
+                        <td><strong>{{ mark.cgpa }}</strong></td>
+                        <td>
+                            {% if mark.arrears > 0 %}
+                            <span class="badge bg-danger">{{ mark.arrears }} arrear{{ mark.arrears|pluralize }}</span>
+                            {% else %}
+                            <span class="badge bg-success">Clear</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'students:semester_marks_update' student.id mark.id %}" class="btn btn-outline-warning" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'students:semester_marks_update' student.id mark.id %}" class="btn btn-outline-danger" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="text-center py-4 text-muted">
+                            <i class="fas fa-chart-bar fa-3x mb-3 d-block"></i>
+                            No marks recorded yet. Click "Add Semester Marks" to get started.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if marks %}
+        <div class="row mt-4 pt-3 border-top">
+            <div class="col-md-6">
+                <h6 class="text-muted">SGPA Trend</h6>
+                <div class="d-flex align-items-end gap-1" style="height:80px;">
+                    {% for mark in marks %}
+                    <div class="flex-fill text-center">
+                        <div class="bg-{% if mark.sgpa >= 8.5 %}success{% elif mark.sgpa >= 7.0 %}primary{% elif mark.sgpa >= 5.0 %}warning{% else %}danger{% endif %}" 
+                             style="height:{{ mark.sgpa|floatformat:0 }}0%;min-height:8px;border-radius:4px 4px 0 0;" 
+                             title="Sem {{ mark.semester }}: {{ mark.sgpa }}"></div>
+                        <small class="text-muted d-block mt-1">S{{ mark.semester }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h6 class="text-muted">Performance Summary</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr><td class="text-muted">Highest SGPA</td><td><strong class="text-success">{{ highest_sgpa }}</strong></td></tr>
+                        <tr><td class="text-muted">Lowest SGPA</td><td><strong class="text-danger">{{ lowest_sgpa }}</strong></td></tr>
+                        <tr><td class="text-muted">Average SGPA</td><td><strong>{{ avg_sgpa }}</strong></td></tr>
+                        <tr><td class="text-muted">Total Arrears</td><td><strong class="{% if total_arrears > 0 %}text-danger{% else %}text-success{% endif %}">{{ total_arrears }}</strong></td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

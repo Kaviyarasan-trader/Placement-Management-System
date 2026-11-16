@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% block title %}Placement Analytics - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'analytics:placement_analytics' %}">Analytics</a></li>
+<li class="breadcrumb-item active">Placement Analytics</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Placement Analytics</h2>
+        <p class="text-muted mb-0">Comprehensive placement data visualization</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'analytics:placement_analytics' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i> Back</a>
+        <select class="form-select" style="width:auto;" id="periodFilter" onchange="updatePeriod(this.value)">
+            <option value="current_year" {% if request.GET.period == 'current_year' %}selected{% endif %}>Current Year</option>
+            <option value="last_3_years" {% if request.GET.period == 'last_3_years' %}selected{% endif %}>Last 3 Years</option>
+            <option value="last_5_years" {% if request.GET.period == 'last_5_years' %}selected{% endif %}>Last 5 Years</option>
+        </select>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-primary h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-user-graduate fa-2x text-primary mb-2"></i>
+                <h3 class="text-primary mb-0">{{ total_eligible|default:0 }}</h3>
+                <small class="text-muted">Total Eligible Students</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-success h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                <h3 class="text-success mb-0">{{ total_placed|default:0 }}</h3>
+                <small class="text-muted">Students Placed</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-info h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-building fa-2x text-info mb-2"></i>
+                <h3 class="text-info mb-0">{{ total_companies|default:0 }}</h3>
+                <small class="text-muted">Companies Visited</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-warning h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-rupee-sign fa-2x text-warning mb-2"></i>
+                <h3 class="text-warning mb-0">{{ avg_package|default:"0" }} <small>LPA</small></h3>
+                <small class="text-muted">Average Package</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-success h-100">
+            <div class="card-body text-center">
+                <h3 class="text-success mb-0">{{ placement_rate|default:"0%" }}</h3>
+                <small class="text-muted">Overall Placement Rate</small>
+                <div class="progress mt-2" style="height:8px;">
+                    <div class="progress-bar bg-success" style="width:{{ placement_rate_numeric|default:0 }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-primary h-100">
+            <div class="card-body text-center">
+                <h3 class="text-primary mb-0">{{ highest_package|default:"0" }} <small>LPA</small></h3>
+                <small class="text-muted">Highest Package</small>
+                <p class="text-muted mb-0 mt-1"><small>{{ highest_package_company|default:"" }}</small></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-info h-100">
+            <div class="card-body text-center">
+                <h3 class="text-info mb-0">{{ median_package|default:"0" }} <small>LPA</small></h3>
+                <small class="text-muted">Median Package</small>
+                <p class="text-muted mb-0 mt-1"><small>50th percentile</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Placement Rate by Department</h5></div>
+            <div class="card-body"><canvas id="deptPlacementPie" height="300"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Package Distribution</h5></div>
+            <div class="card-body"><canvas id="packageDistribution" height="300"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Company-wise Placements</h5></div>
+            <div class="card-body"><canvas id="companyPlacements" height="300"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Year-over-Year Trend</h5></div>
+            <div class="card-body"><canvas id="yearTrend" height="300"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Department-wise Package Comparison</h5></div>
+    <div class="card-body"><canvas id="deptPackageChart" height="300"></canvas></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const pieCtx = document.getElementById('deptPlacementPie');
+if (pieCtx) {
+    new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [{% for dept in dept_placements %}'{{ dept.name }} ({{ dept.rate }}%)',{% endfor %}],
+            datasets: [{
+                data: [{% for dept in dept_placements %}{{ dept.placed }},{% endfor %}],
+                backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1', '#0dcaf0', '#fd7e14', '#20c997']
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+    });
+}
+const pkgDistCtx = document.getElementById('packageDistribution');
+if (pkgDistCtx) {
+    new Chart(pkgDistCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for range in package_ranges %}'{{ range.label }}',{% endfor %}],
+            datasets: [{
+                label: 'Number of Students',
+                data: [{% for range in package_ranges %}{{ range.count }},{% endfor %}],
+                backgroundColor: ['#dc3545', '#fd7e14', '#ffc107', '#20c997', '#198754', '#0d6efd', '#6f42c1']
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+}
+const compCtx = document.getElementById('companyPlacements');
+if (compCtx) {
+    new Chart(compCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for c in company_placements %}'{{ c.name }}',{% endfor %}],
+            datasets: [{
+                label: 'Students Placed',
+                data: [{% for c in company_placements %}{{ c.count }},{% endfor %}],
+                backgroundColor: '#0d6efd'
+            }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
+    });
+}
+const trendCtx = document.getElementById('yearTrend');
+if (trendCtx) {
+    new Chart(trendCtx, {
+        type: 'line',
+        data: {
+            labels: [{% for y in yearly_trends %}'{{ y.year }}',{% endfor %}],
+            datasets: [{
+                label: 'Placement Rate (%)',
+                data: [{% for y in yearly_trends %}{{ y.placement_rate }},{% endfor %}],
+                borderColor: '#198754', backgroundColor: 'rgba(25, 135, 84, 0.1)', fill: true, tension: 0.3
+            }, {
+                label: 'Avg Package (LPA)',
+                data: [{% for y in yearly_trends %}{{ y.avg_package }},{% endfor %}],
+                borderColor: '#0d6efd', backgroundColor: 'rgba(13, 110, 253, 0.1)', fill: true, tension: 0.3, yAxisID: 'y1'
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 100, position: 'left' }, y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false } } }
+        }
+    });
+}
+const deptPkgCtx = document.getElementById('deptPackageChart');
+if (deptPkgCtx) {
+    new Chart(deptPkgCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for dept in dept_packages %}'{{ dept.name }}',{% endfor %}],
+            datasets: [{
+                label: 'Avg Package (LPA)', data: [{% for dept in dept_packages %}{{ dept.avg }},{% endfor %}], backgroundColor: '#0d6efd'
+            }, {
+                label: 'Highest Package (LPA)', data: [{% for dept in dept_packages %}{{ dept.highest }},{% endfor %}], backgroundColor: '#198754'
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+}
+function updatePeriod(val) { window.location.href = '?period=' + val; }
+</script>
+{% endblock %}

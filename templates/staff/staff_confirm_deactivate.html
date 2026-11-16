@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Deactivate Staff - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'staff:staff_list' %}">Staff</a></li>
+<li class="breadcrumb-item active">Deactivate</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-warning mt-3">
+            <div class="card-body text-center py-5">
+                <div class="rounded-circle bg-warning d-flex align-items-center justify-content-center text-white mx-auto mb-4" style="width:80px;height:80px;">
+                    <i class="fas fa-user-slash fa-2x"></i>
+                </div>
+                <h3 class="mb-3">Deactivate Staff Member</h3>
+                <p class="text-muted mb-4">
+                    Are you sure you want to deactivate <strong>{{ staff.user.get_full_name }}</strong> ({{ staff.employee_id }})?
+                    <br>They will not be able to log in. You can reactivate later.
+                </p>
+
+                <div class="alert alert-light text-start mb-4">
+                    <ul class="mb-0">
+                        <li><strong>Name:</strong> {{ staff.user.get_full_name }}</li>
+                        <li><strong>Employee ID:</strong> {{ staff.employee_id }}</li>
+                        <li><strong>Department:</strong> {{ staff.department.name|default:"-" }}</li>
+                        <li><strong>Role:</strong> {{ staff.user.get_role_display }}</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-danger mb-4">
+                    <p class="mb-2 fw-bold">Type the code below to confirm deactivation:</p>
+                    <div class="bg-white rounded p-2 mb-3" style="display:inline-block;">
+                        <span class="fw-bold text-danger fs-4" style="letter-spacing:4px;">{{ confirm_code }}</span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{% url 'staff:staff_list' %}" class="btn btn-secondary btn-lg px-4">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </a>
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <input type="text" name="confirm_code" class="form-control text-center mb-2" placeholder="Enter code here" required autofocus style="max-width:200px;">
+                        <button type="submit" class="btn btn-warning btn-lg px-4">
+                            <i class="fas fa-user-slash me-1"></i> Deactivate
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Alumni Dashboard - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="mb-4"><h2 class="mb-1">Alumni Dashboard</h2></div>
+
+{% if alumni %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body">
+                <h5>{{ alumni.user.get_full_name }}</h5>
+                <p class="mb-0">Batch: {{ alumni.graduation_year|default:"N/A" }}</p>
+                <p class="mb-0">Department: {{ alumni.department.name|default:"N/A" }}</p>
+                <p class="mb-0">Current Company: {{ alumni.current_company|default:"N/A" }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5>Quick Links</h5>
+                <a href="{% url 'alumni:alumni_event_list' %}" class="btn btn-outline-primary me-2"><i class="fas fa-calendar me-1"></i>Events</a>
+                <a href="{% url 'alumni:alumni_feedback_add' %}" class="btn btn-outline-info"><i class="fas fa-comment me-1"></i>Feedback</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white"><h5 class="mb-0">Recent Events</h5></div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark"><tr><th>Event</th><th>Date</th><th>Location</th></tr></thead>
+            <tbody>
+                {% for event in events %}
+                <tr><td>{{ event.title }}</td><td>{{ event.event_date|date:"d M Y" }}</td><td>{{ event.location|default:"-" }}</td></tr>
+                {% empty %}
+                <tr><td colspan="3" class="text-center py-4 text-muted">No events yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card shadow-sm">
+    <div class="card-body text-center py-5 text-muted">
+        <i class="fas fa-user-graduate fa-3x mb-3 d-block"></i>
+        <h5>Alumni Profile Not Found</h5>
+        <p>Please contact the administrator to set up your alumni profile.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

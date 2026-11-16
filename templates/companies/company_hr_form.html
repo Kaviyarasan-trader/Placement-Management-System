@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Add HR Contact - {{ company.name }} - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'companies:company_list' %}">Companies</a></li>
+<li class="breadcrumb-item"><a href="{% url 'companies:company_detail' company.id %}">{{ company.name }}</a></li>
+<li class="breadcrumb-item active">Add HR Contact</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Add HR Contact</h2>
+        <p class="text-muted mb-0">Add a new HR contact for <strong>{{ company.name }}</strong></p>
+    </div>
+    <a href="{% url 'companies:company_detail' company.id %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back to Company
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-user-tie me-2"></i>HR Contact Details</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control {% if form.name.errors %}is-invalid{% endif %}" value="{{ form.name.value|default:'' }}" placeholder="HR contact name" required>
+                            {% if form.name.errors %}<div class="invalid-feedback">{{ form.name.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control {% if form.email.errors %}is-invalid{% endif %}" value="{{ form.email.value|default:'' }}" placeholder="hr@company.com">
+                            {% if form.email.errors %}<div class="invalid-feedback">{{ form.email.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" name="phone" class="form-control {% if form.phone.errors %}is-invalid{% endif %}" value="{{ form.phone.value|default:'' }}" placeholder="10-digit phone number" maxlength="10">
+                            {% if form.phone.errors %}<div class="invalid-feedback">{{ form.phone.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Designation</label>
+                            <input type="text" name="designation" class="form-control {% if form.designation.errors %}is-invalid{% endif %}" value="{{ form.designation.value|default:'' }}" placeholder="e.g., HR Manager">
+                            {% if form.designation.errors %}<div class="invalid-feedback">{{ form.designation.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="is_primary" id="isPrimary" {% if form.is_primary.value %}checked{% endif %}>
+                                <label class="form-check-label" for="isPrimary">Primary HR Contact</label>
+                            </div>
+                            <small class="text-muted">Primary contact will be used for all communications.</small>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'companies:company_detail' company.id %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i> Save HR Contact
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Information</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Add all key HR contacts</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Mark primary contact clearly</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Keep phone numbers updated</li>
+                    <li><i class="fas fa-exclamation-triangle text-warning me-2"></i> Only one primary contact allowed</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

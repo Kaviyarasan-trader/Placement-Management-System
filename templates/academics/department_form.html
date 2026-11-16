@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if department %}Edit{% else %}Create{% endif %} Department - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">{% if department %}Edit{% else %}Add{% endif %} Department</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'academics:department_list' %}">Academics</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'academics:department_list' %}">Departments</a></li>
+                <li class="breadcrumb-item active">{% if department %}Edit{% else %}Create{% endif %}</li>
+            </ol>
+        </nav>
+    </div>
+    <a href="{% url 'academics:department_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <h6 class="text-muted border-bottom pb-2 mb-3"><i class="fas fa-info-circle me-2"></i>Basic Information</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Department Name <span class="text-danger">*</span></label>
+                            {{ form.name }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Department Code <span class="text-danger">*</span></label>
+                            {{ form.code }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Established Year</label>
+                            {{ form.established_year }}
+                        </div>
+                    </div>
+
+                    <h6 class="text-muted border-bottom pb-2 mb-3"><i class="fas fa-user-tie me-2"></i>Head of Department</h6>
+
+                    <div class="card bg-light border mb-4">
+                        <div class="card-body py-3">
+                            <h6 class="mb-3"><i class="fas fa-user-edit me-2 text-primary"></i>{% if department %}Edit HOD Account <small class="text-muted">{{ department.hod.email }}</small>{% else %}Create HOD Account{% endif %}</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">First Name <span class="text-danger">*</span></label>
+                                    {{ form.hod_first_name }}
+                                    {% if form.hod_first_name.errors %}<div class="text-danger small">{{ form.hod_first_name.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Last Name</label>
+                                    {{ form.hod_last_name }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Email <span class="text-danger">*</span></label>
+                                    {{ form.hod_email }}
+                                    {% if form.hod_email.errors %}<div class="text-danger small">{{ form.hod_email.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Password {% if not department %}<span class="text-danger">*</span>{% endif %}</label>
+                                    {{ form.hod_password }}
+                                    {% if form.hod_password.errors %}<div class="text-danger small">{{ form.hod_password.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Confirm Password {% if not department %}<span class="text-danger">*</span>{% endif %}</label>
+                                    {{ form.hod_confirm_password }}
+                                    {% if form.hod_confirm_password.errors %}<div class="text-danger small">{{ form.hod_confirm_password.errors.0 }}</div>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="text-muted border-bottom pb-2 mb-3"><i class="fas fa-cog me-2"></i>Configuration</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Office Location</label>
+                            {{ form.office_location }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">HOD Phone</label>
+                            {{ form.hod_phone }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Intake Capacity (per year)</label>
+                            {{ form.intake_capacity }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">NBA Accredited</label>
+                            <div class="form-check form-switch mt-2">
+                                {{ form.nba_accredited }}
+                                <label class="form-check-label" for="id_nba_accredited">NBA Accredited</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">NAAC Grade</label>
+                            {{ form.naac_grade }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Website</label>
+                            {{ form.website }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description</label>
+                            {{ form.description }}
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                {{ form.is_active }}
+                                <label class="form-check-label" for="id_is_active">Department is Active</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <a href="{% url 'academics:department_list' %}" class="btn btn-outline-danger">Cancel</a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-1"></i> {% if department %}Update{% else %}Create{% endif %} Department
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

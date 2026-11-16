@@ -1,0 +1,457 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if resume %}Edit Resume{% else %}Create Resume{% endif %} - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'resumes:resume_list' %}">Resumes</a></li>
+<li class="breadcrumb-item active">{% if resume %}Edit Resume{% else %}Create Resume{% endif %}</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">{% if resume %}Edit Resume{% else %}Create Resume{% endif %}</h2>
+        <p class="text-muted mb-0">{% if resume %}Update your resume details{% else %}Build a new professional resume{% endif %}</p>
+    </div>
+    <a href="{% url 'resumes:resume_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back to List
+    </a>
+</div>
+
+{% if form.errors %}
+<div class="alert alert-danger">
+    <strong>Please correct the errors below:</strong>
+    {% for field, errors in form.errors.items %}
+    <div>{{ field }}: {{ errors|join:", " }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<form method="post" novalidate id="resumeForm">
+    {% csrf_token %}
+    {{ form.education_data }}
+    {{ form.experience_data }}
+    {{ form.skills_data }}
+    {{ form.projects_data }}
+    {{ form.certifications_data }}
+    {{ form.languages_data }}
+    {{ form.objective }}
+
+    <ul class="nav nav-tabs mb-4" id="resumeTabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#title" type="button"><i class="fas fa-heading me-1"></i> Title & Summary</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#education" type="button"><i class="fas fa-graduation-cap me-1"></i> Education</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#experience" type="button"><i class="fas fa-briefcase me-1"></i> Experience</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#skills" type="button"><i class="fas fa-cogs me-1"></i> Skills</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#projects" type="button"><i class="fas fa-project-diagram me-1"></i> Projects</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#certifications" type="button"><i class="fas fa-certificate me-1"></i> Certifications</button></li>
+    </ul>
+
+    <div class="tab-content" id="resumeTabContent">
+        <div class="tab-pane fade show active" id="title">
+            <div class="card shadow-sm">
+                <div class="card-header"><h5 class="mb-0"><i class="fas fa-heading me-2"></i>Title & Summary</h5></div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Resume Title <span class="text-danger">*</span></label>
+                        {{ form.title }}
+                        <div class="form-text">Give your resume a descriptive title.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Career Objective / Summary</label>
+                        {{ form.summary }}
+                        <div class="form-text">Write 2-4 sentences about your professional background.</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Resume Template</label>
+                            {{ form.template }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="education">
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>Education Details</h5>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="addEducation"><i class="fas fa-plus me-1"></i> Add Education</button>
+                </div>
+                <div class="card-body">
+                    <div id="educationEntries"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="experience">
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-briefcase me-2"></i>Work Experience</h5>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="addExperience"><i class="fas fa-plus me-1"></i> Add Experience</button>
+                </div>
+                <div class="card-body">
+                    <div id="experienceEntries"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="skills">
+            <div class="card shadow-sm">
+                <div class="card-header"><h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Skills</h5></div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Technical Skills</label>
+                        {{ form.technical_skills }}
+                        <div class="form-text">Separate skills with commas.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Soft Skills</label>
+                        {{ form.soft_skills }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Languages</label>
+                        {{ form.languages }}
+                        <div class="form-text">List languages with proficiency levels.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Skill Proficiency (Optional)</label>
+                        <div id="skillBars"></div>
+                        <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="addSkill"><i class="fas fa-plus me-1"></i> Add Skill</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="projects">
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-project-diagram me-2"></i>Projects</h5>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="addProject"><i class="fas fa-plus me-1"></i> Add Project</button>
+                </div>
+                <div class="card-body">
+                    <div id="projectEntries"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="certifications">
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-certificate me-2"></i>Certifications</h5>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="addCertification"><i class="fas fa-plus me-1"></i> Add Certification</button>
+                </div>
+                <div class="card-body">
+                    <div id="certificationEntries"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mt-4 mb-4">
+        <div class="card-header"><h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Achievements & Declaration</h5></div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label class="form-label">Key Achievements</label>
+                {{ form.achievements }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Declaration</label>
+                {{ form.declaration }}
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4 mb-4">
+        <a href="{% url 'resumes:resume_list' %}" class="btn btn-secondary">Cancel</a>
+        {% if resume %}
+        <a href="{% url 'resumes:resume_preview' resume.id %}" class="btn btn-outline-primary"><i class="fas fa-eye me-1"></i> Preview</a>
+        {% endif %}
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i> {% if resume %}Update Resume{% else %}Save Resume{% endif %}</button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var educationData = {{ education_json|default:"[]"|safe }};
+var experienceData = {{ experience_json|default:"[]"|safe }};
+var projectsData = {{ projects_json|default:"[]"|safe }};
+var certificationsData = {{ certifications_json|default:"[]"|safe }};
+
+function renderEducation(data) {
+    var html = '';
+    data.forEach(function(edu, i) {
+        var n = i + 1;
+        html += '<div class="education-entry border rounded p-3 mb-3" data-index="'+i+'">';
+        html += '<div class="row g-3">';
+        html += '<div class="col-md-4"><label class="form-label">Institution</label><input type="text" name="edu_institution_'+n+'" class="form-control" value="'+(edu.institution||edu.college||'')+'" placeholder="College / University name"></div>';
+        html += '<div class="col-md-4"><label class="form-label">Degree / Program</label><input type="text" name="edu_degree_'+n+'" class="form-control" value="'+(edu.degree||'')+'" placeholder="e.g., B.Tech CSE"></div>';
+        html += '<div class="col-md-4"><label class="form-label">Specialization</label><input type="text" name="edu_specialization_'+n+'" class="form-control" value="'+(edu.specialization||'')+'" placeholder="e.g., Computer Science"></div>';
+        html += '<div class="col-md-3"><label class="form-label">Start Year</label><input type="number" name="edu_start_year_'+n+'" class="form-control" value="'+(edu.start_year||'')+'" placeholder="2020"></div>';
+        html += '<div class="col-md-3"><label class="form-label">End Year</label><input type="number" name="edu_end_year_'+n+'" class="form-control" value="'+(edu.end_year||'')+'" placeholder="2024"></div>';
+        html += '<div class="col-md-3"><label class="form-label">CGPA / Percentage</label><input type="text" name="edu_cgpa_'+n+'" class="form-control" value="'+(edu.cgpa||'')+'" placeholder="8.5"></div>';
+        html += '<div class="col-md-3"><label class="form-label">University</label><input type="text" name="edu_university_'+n+'" class="form-control" value="'+(edu.university||'')+'" placeholder="University"></div>';
+        html += '</div><button type="button" class="btn btn-sm btn-outline-danger mt-2 remove-entry"><i class="fas fa-trash me-1"></i> Remove</button></div>';
+    });
+    document.getElementById('educationEntries').innerHTML = html || '<p class="text-muted">No education entries yet. Click "Add Education" to start.</p>';
+    attachRemoveListeners();
+}
+
+function renderExperience(data) {
+    var html = '';
+    data.forEach(function(exp, i) {
+        var n = i + 1;
+        html += '<div class="experience-entry border rounded p-3 mb-3" data-index="'+i+'">';
+        html += '<div class="row g-3">';
+        html += '<div class="col-md-4"><label class="form-label">Company</label><input type="text" name="exp_company_'+n+'" class="form-control" value="'+(exp.company||'')+'" placeholder="Company name"></div>';
+        html += '<div class="col-md-4"><label class="form-label">Position</label><input type="text" name="exp_position_'+n+'" class="form-control" value="'+(exp.position||'')+'" placeholder="Software Engineer"></div>';
+        html += '<div class="col-md-4"><label class="form-label">Location</label><input type="text" name="exp_location_'+n+'" class="form-control" value="'+(exp.location||'')+'" placeholder="City, State"></div>';
+        html += '<div class="col-md-3"><label class="form-label">Start Date</label><input type="text" name="exp_start_'+n+'" class="form-control" value="'+(exp.start_date||'')+'" placeholder="MM/YYYY"></div>';
+        html += '<div class="col-md-3"><label class="form-label">End Date</label><input type="text" name="exp_end_'+n+'" class="form-control" value="'+(exp.end_date||'')+'" placeholder="MM/YYYY"></div>';
+        html += '<div class="col-md-6"><label class="form-label">Description</label><textarea name="exp_description_'+n+'" class="form-control" rows="3" placeholder="Key responsibilities...">'+(exp.description||'')+'</textarea></div>';
+        html += '</div><button type="button" class="btn btn-sm btn-outline-danger mt-2 remove-entry"><i class="fas fa-trash me-1"></i> Remove</button></div>';
+    });
+    document.getElementById('experienceEntries').innerHTML = html || '<p class="text-muted">No experience entries yet. Click "Add Experience" to start.</p>';
+    attachRemoveListeners();
+}
+
+function renderProjects(data) {
+    var html = '';
+    data.forEach(function(proj, i) {
+        var n = i + 1;
+        html += '<div class="project-entry border rounded p-3 mb-3" data-index="'+i+'">';
+        html += '<div class="row g-3">';
+        html += '<div class="col-md-6"><label class="form-label">Project Title</label><input type="text" name="proj_title_'+n+'" class="form-control" value="'+(proj.title||'')+'" placeholder="E-Commerce Web App"></div>';
+        html += '<div class="col-md-3"><label class="form-label">Start Date</label><input type="text" name="proj_start_'+n+'" class="form-control" value="'+(proj.start_date||'')+'" placeholder="MM/YYYY"></div>';
+        html += '<div class="col-md-3"><label class="form-label">End Date</label><input type="text" name="proj_end_'+n+'" class="form-control" value="'+(proj.end_date||'')+'" placeholder="MM/YYYY"></div>';
+        html += '<div class="col-md-12"><label class="form-label">Description</label><textarea name="proj_description_'+n+'" class="form-control" rows="3" placeholder="Describe the project...">'+(proj.description||'')+'</textarea></div>';
+        html += '<div class="col-md-6"><label class="form-label">Technologies</label><input type="text" name="proj_tech_'+n+'" class="form-control" value="'+(proj.technologies||'')+'" placeholder="React, Node.js, MongoDB"></div>';
+        html += '<div class="col-md-6"><label class="form-label">Project URL</label><input type="url" name="proj_url_'+n+'" class="form-control" value="'+(proj.url||'')+'" placeholder="https://github.com/..."></div>';
+        html += '</div><button type="button" class="btn btn-sm btn-outline-danger mt-2 remove-entry"><i class="fas fa-trash me-1"></i> Remove</button></div>';
+    });
+    document.getElementById('projectEntries').innerHTML = html || '<p class="text-muted">No project entries yet. Click "Add Project" to start.</p>';
+    attachRemoveListeners();
+}
+
+function renderCertifications(data) {
+    var html = '';
+    data.forEach(function(cert, i) {
+        var n = i + 1;
+        html += '<div class="certification-entry border rounded p-3 mb-3" data-index="'+i+'">';
+        html += '<div class="row g-3">';
+        html += '<div class="col-md-6"><label class="form-label">Certification Name</label><input type="text" name="cert_name_'+n+'" class="form-control" value="'+(cert.name||'')+'" placeholder="AWS Certified Cloud Practitioner"></div>';
+        html += '<div class="col-md-6"><label class="form-label">Issuing Organization</label><input type="text" name="cert_org_'+n+'" class="form-control" value="'+(cert.organization||'')+'" placeholder="Amazon Web Services"></div>';
+        html += '<div class="col-md-4"><label class="form-label">Date Obtained</label><input type="text" name="cert_date_'+n+'" class="form-control" value="'+(cert.date||'')+'" placeholder="MM/YYYY"></div>';
+        html += '<div class="col-md-4"><label class="form-label">Expiry Date</label><input type="text" name="cert_expiry_'+n+'" class="form-control" value="'+(cert.expiry||'')+'" placeholder="MM/YYYY"></div>';
+        html += '<div class="col-md-4"><label class="form-label">Credential ID</label><input type="text" name="cert_id_'+n+'" class="form-control" value="'+(cert.credential_id||'')+'" placeholder="Certificate ID"></div>';
+        html += '<div class="col-md-6"><label class="form-label">Credential URL</label><input type="url" name="cert_url_'+n+'" class="form-control" value="'+(cert.url||'')+'" placeholder="https://..."></div>';
+        html += '</div><button type="button" class="btn btn-sm btn-outline-danger mt-2 remove-entry"><i class="fas fa-trash me-1"></i> Remove</button></div>';
+    });
+    document.getElementById('certificationEntries').innerHTML = html || '<p class="text-muted">No certification entries yet. Click "Add Certification" to start.</p>';
+    attachRemoveListeners();
+}
+
+function addEducationEntry(data) {
+    data = data || {};
+    var entries = document.querySelectorAll('.education-entry');
+    var n = entries.length + 1;
+    var html = '<div class="education-entry border rounded p-3 mb-3">';
+    html += '<div class="row g-3">';
+    html += '<div class="col-md-4"><label class="form-label">Institution</label><input type="text" name="edu_institution_'+n+'" class="form-control" value="'+(data.institution||'')+'" placeholder="College / University name"></div>';
+    html += '<div class="col-md-4"><label class="form-label">Degree / Program</label><input type="text" name="edu_degree_'+n+'" class="form-control" value="'+(data.degree||'')+'" placeholder="e.g., B.Tech CSE"></div>';
+    html += '<div class="col-md-4"><label class="form-label">Specialization</label><input type="text" name="edu_specialization_'+n+'" class="form-control" value="'+(data.specialization||'')+'" placeholder="e.g., Computer Science"></div>';
+    html += '<div class="col-md-3"><label class="form-label">Start Year</label><input type="number" name="edu_start_year_'+n+'" class="form-control" value="'+(data.start_year||'')+'" placeholder="2020"></div>';
+    html += '<div class="col-md-3"><label class="form-label">End Year</label><input type="number" name="edu_end_year_'+n+'" class="form-control" value="'+(data.end_year||'')+'" placeholder="2024"></div>';
+    html += '<div class="col-md-3"><label class="form-label">CGPA / Percentage</label><input type="text" name="edu_cgpa_'+n+'" class="form-control" value="'+(data.cgpa||'')+'" placeholder="8.5"></div>';
+    html += '<div class="col-md-3"><label class="form-label">University</label><input type="text" name="edu_university_'+n+'" class="form-control" value="'+(data.university||'')+'" placeholder="University"></div>';
+    html += '</div><button type="button" class="btn btn-sm btn-outline-danger mt-2 remove-entry"><i class="fas fa-trash me-1"></i> Remove</button></div>';
+    var container = document.getElementById('educationEntries');
+    var placeholder = container.querySelector('p.text-muted');
+    if (placeholder) placeholder.remove();
+    container.insertAdjacentHTML('beforeend', html);
+    attachRemoveListeners();
+}
+
+function addExperienceEntry(data) {
+    data = data || {};
+    var n = document.querySelectorAll('.experience-entry').length + 1;
+    var html = '<div class="experience-entry border rounded p-3 mb-3">';
+    html += '<div class="row g-3">';
+    html += '<div class="col-md-4"><label class="form-label">Company</label><input type="text" name="exp_company_'+n+'" class="form-control" value="'+(data.company||'')+'" placeholder="Company name"></div>';
+    html += '<div class="col-md-4"><label class="form-label">Position</label><input type="text" name="exp_position_'+n+'" class="form-control" value="'+(data.position||'')+'" placeholder="Software Engineer"></div>';
+    html += '<div class="col-md-4"><label class="form-label">Location</label><input type="text" name="exp_location_'+n+'" class="form-control" value="'+(data.location||'')+'" placeholder="City, State"></div>';
+    html += '<div class="col-md-3"><label class="form-label">Start Date</label><input type="text" name="exp_start_'+n+'" class="form-control" value="'+(data.start_date||'')+'" placeholder="MM/YYYY"></div>';
+    html += '<div class="col-md-3"><label class="form-label">End Date</label><input type="text" name="exp_end_'+n+'" class="form-control" value="'+(data.end_date||'')+'" placeholder="MM/YYYY"></div>';
+    html += '<div class="col-md-6"><label class="form-label">Description</label><textarea name="exp_description_'+n+'" class="form-control" rows="3" placeholder="Key responsibilities...">'+(data.description||'')+'</textarea></div>';
+    html += '</div><button type="button" class="btn btn-sm btn-outline-danger mt-2 remove-entry"><i class="fas fa-trash me-1"></i> Remove</button></div>';
+    var container = document.getElementById('experienceEntries');
+    var placeholder = container.querySelector('p.text-muted');
+    if (placeholder) placeholder.remove();
+    container.insertAdjacentHTML('beforeend', html);
+    attachRemoveListeners();
+}
+
+function addProjectEntry(data) {
+    data = data || {};
+    var n = document.querySelectorAll('.project-entry').length + 1;
+    var html = '<div class="project-entry border rounded p-3 mb-3">';
+    html += '<div class="row g-3">';
+    html += '<div class="col-md-6"><label class="form-label">Project Title</label><input type="text" name="proj_title_'+n+'" class="form-control" value="'+(data.title||'')+'" placeholder="E-Commerce Web App"></div>';
+    html += '<div class="col-md-3"><label class="form-label">Start Date</label><input type="text" name="proj_start_'+n+'" class="form-control" value="'+(data.start_date||'')+'" placeholder="MM/YYYY"></div>';
+    html += '<div class="col-md-3"><label class="form-label">End Date</label><input type="text" name="proj_end_'+n+'" class="form-control" value="'+(data.end_date||'')+'" placeholder="MM/YYYY"></div>';
+    html += '<div class="col-md-12"><label class="form-label">Description</label><textarea name="proj_description_'+n+'" class="form-control" rows="3" placeholder="Describe the project...">'+(data.description||'')+'</textarea></div>';
+    html += '<div class="col-md-6"><label class="form-label">Technologies</label><input type="text" name="proj_tech_'+n+'" class="form-control" value="'+(data.technologies||'')+'" placeholder="React, Node.js, MongoDB"></div>';
+    html += '<div class="col-md-6"><label class="form-label">Project URL</label><input type="url" name="proj_url_'+n+'" class="form-control" value="'+(data.url||'')+'" placeholder="https://github.com/..."></div>';
+    html += '</div><button type="button" class="btn btn-sm btn-outline-danger mt-2 remove-entry"><i class="fas fa-trash me-1"></i> Remove</button></div>';
+    var container = document.getElementById('projectEntries');
+    var placeholder = container.querySelector('p.text-muted');
+    if (placeholder) placeholder.remove();
+    container.insertAdjacentHTML('beforeend', html);
+    attachRemoveListeners();
+}
+
+function addCertificationEntry(data) {
+    data = data || {};
+    var n = document.querySelectorAll('.certification-entry').length + 1;
+    var html = '<div class="certification-entry border rounded p-3 mb-3">';
+    html += '<div class="row g-3">';
+    html += '<div class="col-md-6"><label class="form-label">Certification Name</label><input type="text" name="cert_name_'+n+'" class="form-control" value="'+(data.name||'')+'" placeholder="AWS Certified Cloud Practitioner"></div>';
+    html += '<div class="col-md-6"><label class="form-label">Issuing Organization</label><input type="text" name="cert_org_'+n+'" class="form-control" value="'+(data.organization||'')+'" placeholder="Amazon Web Services"></div>';
+    html += '<div class="col-md-4"><label class="form-label">Date Obtained</label><input type="text" name="cert_date_'+n+'" class="form-control" value="'+(data.date||'')+'" placeholder="MM/YYYY"></div>';
+    html += '<div class="col-md-4"><label class="form-label">Expiry Date</label><input type="text" name="cert_expiry_'+n+'" class="form-control" value="'+(data.expiry||'')+'" placeholder="MM/YYYY"></div>';
+    html += '<div class="col-md-4"><label class="form-label">Credential ID</label><input type="text" name="cert_id_'+n+'" class="form-control" value="'+(data.credential_id||'')+'" placeholder="Certificate ID"></div>';
+    html += '<div class="col-md-6"><label class="form-label">Credential URL</label><input type="url" name="cert_url_'+n+'" class="form-control" value="'+(data.url||'')+'" placeholder="https://..."></div>';
+    html += '</div><button type="button" class="btn btn-sm btn-outline-danger mt-2 remove-entry"><i class="fas fa-trash me-1"></i> Remove</button></div>';
+    var container = document.getElementById('certificationEntries');
+    var placeholder = container.querySelector('p.text-muted');
+    if (placeholder) placeholder.remove();
+    container.insertAdjacentHTML('beforeend', html);
+    attachRemoveListeners();
+}
+
+function addSkillBar(name, level) {
+    var n = document.querySelectorAll('.skill-row').length + 1;
+    var html = '<div class="row mb-2 skill-row">';
+    html += '<div class="col-md-4"><input type="text" name="skill_name_'+n+'" class="form-control form-control-sm" placeholder="Skill name" value="'+(name||'')+'"></div>';
+    html += '<div class="col-md-6"><input type="range" name="skill_level_'+n+'" class="form-range" min="0" max="100" value="'+(level||70)+'"></div>';
+    html += '<div class="col-md-2"><span class="skill-value">'+(level||70)+'%</span></div>';
+    html += '</div>';
+    document.getElementById('skillBars').insertAdjacentHTML('beforeend', html);
+    attachRangeListeners();
+}
+
+document.getElementById('addEducation').addEventListener('click', function() { addEducationEntry(); });
+document.getElementById('addExperience').addEventListener('click', function() { addExperienceEntry(); });
+document.getElementById('addProject').addEventListener('click', function() { addProjectEntry(); });
+document.getElementById('addCertification').addEventListener('click', function() { addCertificationEntry(); });
+document.getElementById('addSkill').addEventListener('click', function() { addSkillBar(); });
+
+function attachRemoveListeners() {
+    document.querySelectorAll('.remove-entry').forEach(function(btn) {
+        btn.onclick = function() {
+            var entry = this.closest('.education-entry, .experience-entry, .project-entry, .certification-entry');
+            if (entry) entry.remove();
+        };
+    });
+}
+
+function attachRangeListeners() {
+    document.querySelectorAll('.form-range').forEach(function(range) {
+        range.oninput = function() {
+            var label = this.closest('.row').querySelector('.skill-value');
+            if (label) label.textContent = this.value + '%';
+        };
+    });
+}
+
+function collectEducation() {
+    var data = [];
+    document.querySelectorAll('.education-entry').forEach(function(entry) {
+        var inst = entry.querySelector('input[name^="edu_institution"]');
+        if (!inst) return;
+        var n = inst.name.replace('edu_institution_', '');
+        var obj = {};
+        obj.institution = (entry.querySelector('input[name="edu_institution_'+n+'"]')||{}).value || '';
+        obj.degree = (entry.querySelector('input[name="edu_degree_'+n+'"]')||{}).value || '';
+        obj.specialization = (entry.querySelector('input[name="edu_specialization_'+n+'"]')||{}).value || '';
+        obj.start_year = (entry.querySelector('input[name="edu_start_year_'+n+'"]')||{}).value || '';
+        obj.end_year = (entry.querySelector('input[name="edu_end_year_'+n+'"]')||{}).value || '';
+        obj.cgpa = (entry.querySelector('input[name="edu_cgpa_'+n+'"]')||{}).value || '';
+        obj.university = (entry.querySelector('input[name="edu_university_'+n+'"]')||{}).value || '';
+        if (obj.institution || obj.degree) data.push(obj);
+    });
+    return data;
+}
+
+function collectExperience() {
+    var data = [];
+    document.querySelectorAll('.experience-entry').forEach(function(entry) {
+        var comp = entry.querySelector('input[name^="exp_company"]');
+        if (!comp) return;
+        var n = comp.name.replace('exp_company_', '');
+        var obj = {};
+        obj.company = (entry.querySelector('input[name="exp_company_'+n+'"]')||{}).value || '';
+        obj.position = (entry.querySelector('input[name="exp_position_'+n+'"]')||{}).value || '';
+        obj.location = (entry.querySelector('input[name="exp_location_'+n+'"]')||{}).value || '';
+        obj.start_date = (entry.querySelector('input[name="exp_start_'+n+'"]')||{}).value || '';
+        obj.end_date = (entry.querySelector('input[name="exp_end_'+n+'"]')||{}).value || '';
+        obj.description = (entry.querySelector('textarea[name="exp_description_'+n+'"]')||{}).value || '';
+        if (obj.company || obj.position) data.push(obj);
+    });
+    return data;
+}
+
+function collectProjects() {
+    var data = [];
+    document.querySelectorAll('.project-entry').forEach(function(entry) {
+        var title = entry.querySelector('input[name^="proj_title"]');
+        if (!title) return;
+        var n = title.name.replace('proj_title_', '');
+        var obj = {};
+        obj.title = (entry.querySelector('input[name="proj_title_'+n+'"]')||{}).value || '';
+        obj.start_date = (entry.querySelector('input[name="proj_start_'+n+'"]')||{}).value || '';
+        obj.end_date = (entry.querySelector('input[name="proj_end_'+n+'"]')||{}).value || '';
+        obj.description = (entry.querySelector('textarea[name="proj_description_'+n+'"]')||{}).value || '';
+        obj.technologies = (entry.querySelector('input[name="proj_tech_'+n+'"]')||{}).value || '';
+        obj.url = (entry.querySelector('input[name="proj_url_'+n+'"]')||{}).value || '';
+        if (obj.title) data.push(obj);
+    });
+    return data;
+}
+
+function collectCertifications() {
+    var data = [];
+    document.querySelectorAll('.certification-entry').forEach(function(entry) {
+        var name = entry.querySelector('input[name^="cert_name"]');
+        if (!name) return;
+        var n = name.name.replace('cert_name_', '');
+        var obj = {};
+        obj.name = (entry.querySelector('input[name="cert_name_'+n+'"]')||{}).value || '';
+        obj.organization = (entry.querySelector('input[name="cert_org_'+n+'"]')||{}).value || '';
+        obj.date = (entry.querySelector('input[name="cert_date_'+n+'"]')||{}).value || '';
+        obj.expiry = (entry.querySelector('input[name="cert_expiry_'+n+'"]')||{}).value || '';
+        obj.credential_id = (entry.querySelector('input[name="cert_id_'+n+'"]')||{}).value || '';
+        obj.url = (entry.querySelector('input[name="cert_url_'+n+'"]')||{}).value || '';
+        if (obj.name) data.push(obj);
+    });
+    return data;
+}
+
+document.getElementById('resumeForm').addEventListener('submit', function(e) {
+    document.querySelector('input[name="education_data"]').value = JSON.stringify(collectEducation());
+    document.querySelector('input[name="experience_data"]').value = JSON.stringify(collectExperience());
+    document.querySelector('input[name="projects_data"]').value = JSON.stringify(collectProjects());
+    document.querySelector('input[name="certifications_data"]').value = JSON.stringify(collectCertifications());
+    document.querySelector('input[name="objective"]').value = document.querySelector('textarea[name="summary"]').value;
+});
+
+attachRemoveListeners();
+attachRangeListeners();
+
+if (educationData.length > 0) renderEducation(educationData);
+if (experienceData.length > 0) renderExperience(experienceData);
+if (projectsData.length > 0) renderProjects(projectsData);
+if (certificationsData.length > 0) renderCertifications(certificationsData);
+</script>
+{% endblock %}

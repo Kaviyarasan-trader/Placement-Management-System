@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Skill - {{ student.full_name }} - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Add Skill</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'students:student_detail' student.id %}">{{ student.full_name }}</a></li>
+                <li class="breadcrumb-item active">Add Skill</li>
+            </ol>
+        </nav>
+    </div>
+    <a href="{% url 'students:student_skills_list' student.id %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back to Skills
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center">
+                {% if student.profile_photo %}
+                <img src="{{ student.profile_photo.url }}" class="rounded-circle mb-2" width="60" height="60" style="object-fit:cover;">
+                {% else %}
+                <div class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center text-white mb-2" style="width:60px;height:60px;">
+                    <i class="fas fa-user"></i>
+                </div>
+                {% endif %}
+                <h6 class="mb-0">{{ student.full_name }}</h6>
+                <small class="text-muted">{{ student.register_number }}</small>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Suggested Skills</h6>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted mb-2">Click to add popular skills:</p>
+                <div id="suggestedSkills">
+                    <span class="badge bg-light text-dark border me-1 mb-1 skill-suggestion" style="cursor:pointer;" data-skill="Python">Python</span>
+                    <span class="badge bg-light text-dark border me-1 mb-1 skill-suggestion" style="cursor:pointer;" data-skill="Java">Java</span>
+                    <span class="badge bg-light text-dark border me-1 mb-1 skill-suggestion" style="cursor:pointer;" data-skill="JavaScript">JavaScript</span>
+                    <span class="badge bg-light text-dark border me-1 mb-1 skill-suggestion" style="cursor:pointer;" data-skill="SQL">SQL</span>
+                    <span class="badge bg-light text-dark border me-1 mb-1 skill-suggestion" style="cursor:pointer;" data-skill="React">React</span>
+                    <span class="badge bg-light text-dark border me-1 mb-1 skill-suggestion" style="cursor:pointer;" data-skill="Node.js">Node.js</span>
+                    <span class="badge bg-light text-dark border me-1 mb-1 skill-suggestion" style="cursor:pointer;" data-skill="HTML/CSS">HTML/CSS</span>
+                    <span class="badge bg-light text-dark border me-1 mb-1 skill-suggestion" style="cursor:pointer;" data-skill="Git">Git</span>
+                    <span class="badge bg-light text-dark border me-1 mb-1 skill-suggestion" style="cursor:pointer;" data-skill="Docker">Docker</span>
+                    <span class="badge bg-light text-dark border me-1 mb-1 skill-suggestion" style="cursor:pointer;" data-skill="AWS">AWS</span>
+                    <span class="badge bg-light text-dark border me-1 mb-1 skill-suggestion" style="cursor:pointer;" data-skill="Machine Learning">Machine Learning</span>
+                    <span class="badge bg-light text-dark border me-1 mb-1 skill-suggestion" style="cursor:pointer;" data-skill="Communication">Communication</span>
+                    <span class="badge bg-light text-dark border me-1 mb-1 skill-suggestion" style="cursor:pointer;" data-skill="Leadership">Leadership</span>
+                    <span class="badge bg-light text-dark border me-1 mb-1 skill-suggestion" style="cursor:pointer;" data-skill="Teamwork">Teamwork</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Enter Skill Details</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Skill Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" required id="skillName" placeholder="e.g., Python, Java, React">
+                            {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Skill Category <span class="text-danger">*</span></label>
+                            <select name="skill_type" class="form-select" required>
+                                <option value="technical">Technical / Programming</option>
+                                <option value="framework">Framework / Library</option>
+                                <option value="tool">Tool / Platform</option>
+                                <option value="database">Database</option>
+                                <option value="soft">Soft Skill</option>
+                                <option value="language">Language</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Proficiency Level <span class="text-danger">*</span></label>
+                            <select name="proficiency" class="form-select" required id="proficiencySelect">
+                                <option value="beginner">Beginner - Basic knowledge</option>
+                                <option value="intermediate" selected>Intermediate - Can work independently</option>
+                                <option value="advanced">Advanced - Strong command, can teach others</option>
+                                <option value="expert">Expert - Industry-level mastery</option>
+                            </select>
+                            <div class="mt-2">
+                                <div class="progress" style="height:6px;">
+                                    <div class="progress-bar" id="proficiencyBar" style="width:50%;background-color:#ffc107;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Years of Experience</label>
+                            <input type="number" name="years_of_experience" class="form-control" min="0" max="20" step="0.5" value="1">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">How did you learn?</label>
+                            <select name="learned_from" class="form-select">
+                                <option value="">Select</option>
+                                <option value="college">College Course</option>
+                                <option value="online">Online Course</option>
+                                <option value="self">Self-taught</option>
+                                <option value="internship">During Internship</option>
+                                <option value="project">Project Work</option>
+                                <option value="workshop">Workshop/Seminar</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Certification (if any)</label>
+                            <input type="text" name="certification" class="form-control" placeholder="e.g., AWS Certified Developer">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Additional Notes</label>
+                            <textarea name="notes" class="form-control" rows="2" placeholder="Any additional context about this skill..."></textarea>
+                        </div>
+
+                        <div class="col-12"><hr></div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Quick Add Another Skill After This</label>
+                            <div class="form-check">
+                                <input type="checkbox" name="add_another" class="form-check-input" id="addAnother" checked>
+                                <label class="form-check-label" for="addAnother">Stay on this form to add more skills</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top mt-4">
+                        <a href="{% url 'students:student_skills_list' student.id %}" class="btn btn-outline-danger">Cancel</a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-1"></i> Save Skill
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.skill-suggestion').forEach(el => {
+    el.addEventListener('click', function() {
+        document.getElementById('skillName').value = this.dataset.skill;
+        document.getElementById('skillName').focus();
+    });
+});
+
+document.getElementById('proficiencySelect')?.addEventListener('change', function() {
+    const bar = document.getElementById('proficiencyBar');
+    const levels = { beginner: '25|#dc3545', intermediate: '50|#ffc107', advanced: '75|#0d6efd', expert: '100|#198754' };
+    const [width, color] = levels[this.value].split('|');
+    bar.style.width = width + '%';
+    bar.style.backgroundColor = color;
+});
+</script>
+{% endblock %}

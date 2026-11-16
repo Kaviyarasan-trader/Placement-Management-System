@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Document - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'documents:document_list' %}">Documents</a></li>
+<li class="breadcrumb-item active">Upload Document</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Upload Document</h2>
+        <p class="text-muted mb-0">Upload a new document to the system</p>
+    </div>
+    <a href="{% url 'documents:document_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back to List
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-cloud-upload-alt me-2"></i>Upload Details</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Document Name <span class="text-danger">*</span></label>
+                        <input type="text" name="name" id="name" class="form-control {% if form.name.errors %}is-invalid{% endif %}" value="{{ form.name.value|default:'' }}" placeholder="Enter document name" required>
+                        {% if form.name.errors %}
+                        <div class="invalid-feedback">{{ form.name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
+                            <select name="category" id="category" class="form-select {% if form.category.errors %}is-invalid{% endif %}" required>
+                                <option value="">Select Category</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if form.category.value == cat.id|slugify %}selected{% endif %}>{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                            {% if form.category.errors %}
+                            <div class="invalid-feedback">{{ form.category.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="access_level" class="form-label">Access Level</label>
+                            <select name="access_level" id="access_level" class="form-select">
+                                <option value="public" {% if form.access_level.value == 'public' %}selected{% endif %}>Public (All Staff)</option>
+                                <option value="private" {% if form.access_level.value == 'private' %}selected{% endif %}>Private (Only Me)</option>
+                                <option value="restricted" {% if form.access_level.value == 'restricted' %}selected{% endif %}>Restricted (Specific Roles)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea name="description" id="description" class="form-control" rows="3" placeholder="Brief description of the document">{{ form.description.value|default:'' }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="file" class="form-label">File <span class="text-danger">*</span></label>
+                        <input type="file" name="file" id="file" class="form-control {% if form.file.errors %}is-invalid{% endif %}" required accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.txt,.csv">
+                        {% if form.file.errors %}
+                        <div class="invalid-feedback">{{ form.file.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Allowed formats: PDF, Word, Excel, PowerPoint, Images, Text, CSV. Max size: 25MB.</div>
+                    </div>
+
+                    <div id="filePreview" class="mb-3 d-none">
+                        <label class="form-label">File Preview</label>
+                        <div class="border rounded p-3 d-flex align-items-center">
+                            <div class="me-3" id="fileIcon">
+                                <i class="fas fa-file fa-2x text-secondary"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <strong id="fileName"></strong>
+                                <br><small class="text-muted" id="fileSize"></small>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearFilePreview()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'documents:document_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-cloud-upload-alt me-1"></i> Upload Document
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Upload Guidelines</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Max file size: 25MB</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> PDF, DOC, XLS, PPT, Images</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Name files clearly</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Select appropriate category</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Add description for searchability</li>
+                    <li><i class="fas fa-exclamation-triangle text-warning me-2"></i> No executable files (.exe, .bat)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-folder me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body d-grid gap-2">
+                <a href="{% url 'documents:category_list' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-folder-plus me-1"></i> Manage Categories
+                </a>
+                <a href="{% url 'documents:document_list' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-list me-1"></i> View All Documents
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('file')?.addEventListener('change', function() {
+    if (this.files && this.files[0]) {
+        const file = this.files[0];
+        const ext = file.name.split('.').pop().toLowerCase();
+        const iconMap = { pdf: 'fa-file-pdf text-danger', doc: 'fa-file-word text-primary', docx: 'fa-file-word text-primary', xls: 'fa-file-excel text-success', xlsx: 'fa-file-excel text-success', ppt: 'fa-file-powerpoint text-warning', pptx: 'fa-file-powerpoint text-warning', jpg: 'fa-file-image text-info', jpeg: 'fa-file-image text-info', png: 'fa-file-image text-info' };
+        document.getElementById('fileName').textContent = file.name;
+        document.getElementById('fileSize').textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+        const iconClass = iconMap[ext] || 'fa-file text-secondary';
+        document.getElementById('fileIcon').innerHTML = '<i class="fas ' + iconClass + ' fa-2x"></i>';
+        document.getElementById('filePreview').classList.remove('d-none');
+    }
+});
+function clearFilePreview() {
+    document.getElementById('file').value = '';
+    document.getElementById('filePreview').classList.add('d-none');
+}
+</script>
+{% endblock %}

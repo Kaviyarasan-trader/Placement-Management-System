@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Audit Statistics - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Audit Statistics</h2>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'audit:audit_log_list' %}">Audit Logs</a></li>
+            <li class="breadcrumb-item active">Statistics</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body text-center"><h3 class="mb-0">{{ total_logs|default:"0" }}</h3><small>Total Logs</small></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow-sm">
+            <div class="card-body text-center"><h3 class="mb-0">{{ today_logs|default:"0" }}</h3><small>Today's Logs</small></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white shadow-sm">
+            <div class="card-body text-center"><h3 class="mb-0">{{ unique_users|default:"0" }}</h3><small>Active Users</small></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning shadow-sm">
+            <div class="card-body text-center"><h3 class="mb-0">{{ action_breakdown|default:"-" }}</h3><small>Action Types</small></div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Activity Overview</h5>
+    </div>
+    <div class="card-body">
+        <canvas id="auditChart" height="300"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var ctx = document.getElementById('auditChart');
+if (ctx) {
+    var data = [
+        {% for item in daily_counts %}
+        { date: '{{ item.date|date:"d M" }}', count: {{ item.count }} }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    if (data.length > 0) {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.map(d => d.date),
+                datasets: [{ label: 'Audit Logs', data: data.map(d => d.count), borderColor: '#4e73df', backgroundColor: 'rgba(78,115,223,0.1)', fill: true, tension: 0.3 }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+    }
+}
+</script>
+{% endblock %}

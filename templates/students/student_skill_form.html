@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Skill - {{ student.full_name }} - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+<li class="breadcrumb-item"><a href="{% url 'students:student_detail' student.id %}">{{ student.full_name }}</a></li>
+<li class="breadcrumb-item"><a href="{% url 'students:student_skills_list' student.id %}">Skills</a></li>
+<li class="breadcrumb-item active">Add Skill</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Add Skill</h2>
+        <p class="text-muted mb-0">
+            <i class="fas fa-user-graduate me-1"></i>{{ student.full_name }} &mdash; {{ student.register_number }}
+        </p>
+    </div>
+    <a href="{% url 'students:student_skills_list' student.id %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back to Skills
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Skill Details</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                        <div><i class="fas fa-exclamation-circle me-1"></i>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.skill_name.id_for_label }}" class="form-label">
+                                Skill Name <span class="text-danger">*</span>
+                            </label>
+                            {{ form.skill_name }}
+                            {% if form.skill_name.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.skill_name.errors %}
+                                <div><i class="fas fa-exclamation-triangle me-1"></i>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">e.g., Python, Java, React, SQL, Communication</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.proficiency_level.id_for_label }}" class="form-label">
+                                Proficiency Level <span class="text-danger">*</span>
+                            </label>
+                            {{ form.proficiency_level }}
+                            {% if form.proficiency_level.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.proficiency_level.errors %}
+                                <div><i class="fas fa-exclamation-triangle me-1"></i>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-4 border-top mt-4">
+                        <a href="{% url 'students:student_skills_list' student.id %}" class="btn btn-outline-danger">Cancel</a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-1"></i> Save Skill
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center">
+                {% if student.profile_photo %}
+                <img src="{{ student.profile_photo.url }}" class="rounded-circle mb-2" width="60" height="60" style="object-fit:cover;">
+                {% else %}
+                <div class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center text-white mb-2" style="width:60px;height:60px;">
+                    <i class="fas fa-user"></i>
+                </div>
+                {% endif %}
+                <h6 class="mb-0">{{ student.full_name }}</h6>
+                <small class="text-muted">{{ student.register_number }}</small>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Proficiency Guide</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0 small">
+                    <li class="mb-2">
+                        <span class="badge bg-secondary me-1">Beginner</span>
+                        <span class="text-muted">Basic knowledge, learning fundamentals</span>
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-warning text-dark me-1">Intermediate</span>
+                        <span class="text-muted">Can work independently on tasks</span>
+                    </li>
+                    <li class="mb-2">
+                        <span class="badge bg-primary me-1">Advanced</span>
+                        <span class="text-muted">Strong command, can mentor others</span>
+                    </li>
+                    <li>
+                        <span class="badge bg-success me-1">Expert</span>
+                        <span class="text-muted">Industry-level mastery</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

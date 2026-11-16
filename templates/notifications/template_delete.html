@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Template - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'notifications:notification_list' %}">Notifications</a></li>
+<li class="breadcrumb-item"><a href="{% url 'notifications:template_list' %}">Templates</a></li>
+<li class="breadcrumb-item active">Delete</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white text-center">
+                <h4 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Delete Template</h4>
+            </div>
+            <div class="card-body text-center py-4">
+                <div class="mb-4">
+                    <div class="rounded bg-danger d-inline-flex align-items-center justify-content-center text-white mb-3" style="width:80px;height:80px;">
+                        <i class="fas fa-file-alt fa-2x"></i>
+                    </div>
+                    <h5 class="mb-1">{{ template.name }}</h5>
+                    <p class="text-muted mb-0">{{ template.subject|truncatechars:60 }}</p>
+                    <div class="mt-2">
+                        <span class="badge bg-secondary">{{ template.get_category_display|default:template.category|default:"General" }}</span>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    Are you sure you want to delete this template? This action is <strong>permanent</strong> and cannot be undone. Any future notifications using this template will need to be recreated.
+                </div>
+
+                <div class="card bg-light mb-4">
+                    <div class="card-body">
+                        <div class="row text-start">
+                            <div class="col-6">
+                                <small class="text-muted d-block">Name</small>
+                                <strong>{{ template.name }}</strong>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted d-block">Category</small>
+                                <strong>{{ template.get_category_display|default:template.category|default:"General" }}</strong>
+                            </div>
+                            <div class="col-6 mt-2">
+                                <small class="text-muted d-block">Created</small>
+                                <strong>{{ template.created_at|date:"d M Y"|default:"N/A" }}</strong>
+                            </div>
+                            <div class="col-6 mt-2">
+                                <small class="text-muted d-block">Last Updated</small>
+                                <strong>{{ template.updated_at|date:"d M Y"|default:"N/A" }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-danger mb-4">
+                    <p class="mb-2 fw-bold">Type the code below to confirm deletion:</p>
+                    <div class="bg-white rounded p-2 mb-3" style="display:inline-block;">
+                        <span class="fw-bold text-danger fs-4" style="letter-spacing:4px;">{{ confirm_code }}</span>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <input type="text" name="confirm_code" class="form-control text-center" placeholder="Enter code here" required autofocus style="max-width:200px;margin:0 auto;">
+                    </div>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'notifications:template_list' %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-times me-1"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fas fa-trash me-1"></i> Delete Template
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

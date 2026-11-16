@@ -1,0 +1,655 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ drive.title }} - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'placements:drive_list' %}">Placement Drives</a></li>
+<li class="breadcrumb-item active">{{ drive.title }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">{{ drive.title }}</h2>
+        <p class="text-muted mb-0">
+            <span class="badge bg-{% if drive.status == 'DRAFT' %}secondary{% elif drive.status == 'REGISTRATION_OPEN' %}success{% elif drive.status == 'REGISTRATION_CLOSED' %}warning{% elif drive.status == 'IN_PROGRESS' %}primary{% elif drive.status == 'COMPLETED' %}info{% elif drive.status == 'CANCELLED' %}danger{% else %}secondary{% endif %} me-2">
+                {{ drive.get_status_display }}
+            </span>
+            <i class="fas fa-building me-1"></i>{{ drive.company.name }}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if user.role == 'STUDENT' %}
+            {% if already_registered %}
+            <span class="btn btn-success disabled"><i class="fas fa-check me-1"></i> Registered</span>
+            {% if not registration_closed %}
+            <a href="{% url 'placements:drive_cancel_registration' drive.id %}" class="btn btn-outline-danger" onclick="return confirm('Are you sure you want to cancel this registration?')">
+                <i class="fas fa-times me-1"></i> Not Willing
+            </a>
+            {% endif %}
+            {% elif is_eligible and not registration_closed %}
+            <a href="{% url 'placements:drive_register' drive.id %}" class="btn btn-success">
+                <i class="fas fa-user-plus me-1"></i> Register
+            </a>
+            <a href="{% url 'placements:drive_cancel_registration' drive.id %}" class="btn btn-outline-secondary">
+                <i class="fas fa-hand-paper me-1"></i> Not Willing
+            </a>
+            {% else %}
+            <span class="btn btn-secondary disabled"><i class="fas fa-lock me-1"></i> Registration Closed</span>
+            {% endif %}
+        {% else %}
+        <a href="{% url 'placements:generate_eligible' drive.id %}" class="btn btn-info">
+            <i class="fas fa-user-check me-1"></i> Generate Eligibility
+        </a>
+        <a href="{% url 'placements:drive_update' drive.id %}" class="btn btn-warning">
+            <i class="fas fa-edit me-1"></i> Edit
+        </a>
+        <a href="{% url 'placements:drive_delete' drive.id %}" class="btn btn-outline-danger">
+            <i class="fas fa-trash me-1"></i> Delete
+        </a>
+        {% endif %}
+        <a href="{% url 'placements:drive_list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-primary">
+            <div class="card-body text-center">
+                <h4 class="text-primary mb-0">{{ eligible.count }}</h4>
+                <small class="text-muted">Eligible Students</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-success">
+            <div class="card-body text-center">
+                <h4 class="text-success mb-0">{{ registrations.count }}</h4>
+                <small class="text-muted">Registered</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-info">
+            <div class="card-body text-center">
+                <h4 class="text-info mb-0">{{ applications.count }}</h4>
+                <small class="text-muted">Applications</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-warning">
+            <div class="card-body text-center">
+                <h4 class="text-warning mb-0">{{ results.count }}</h4>
+                <small class="text-muted">Results</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <ul class="nav nav-tabs card-header-tabs" id="driveTabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#details" type="button">
+                            <i class="fas fa-info-circle me-1"></i> Details
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#eligibility" type="button">
+                            <i class="fas fa-criteria me-1"></i> Eligibility
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#students" type="button">
+                            <i class="fas fa-users me-1"></i> Registered Students
+                        </button>
+                    </li>
+                    {% if user.role != 'STUDENT' %}
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#results" type="button">
+                            <i class="fas fa-chart-bar me-1"></i> Results
+                        </button>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="details">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <h6 class="text-muted border-bottom pb-2">Drive Information</h6>
+                                <table class="table table-sm table-borderless">
+                                    <tr><td class="text-muted" style="width:45%">Company</td><td><strong>{{ drive.company.name }}</strong></td></tr>
+                                    <tr><td class="text-muted">Title</td><td>{{ drive.title }}</td></tr>
+                                    <tr><td class="text-muted">Job Role</td><td>{{ drive.job_role|default:"N/A" }}</td></tr>
+                                    <tr><td class="text-muted">Job Description</td><td>{{ drive.job_description|default:"N/A" }}</td></tr>
+                                    <tr><td class="text-muted">Package</td><td>{% if drive.package_min or drive.package_max %}{{ drive.package_min|default:"0" }} - {{ drive.package_max|default:"0" }} LPA{% else %}N/A{% endif %}</td></tr>
+                                    <tr><td class="text-muted">Experience</td><td>{{ drive.experience_required|default:"N/A" }}</td></tr>
+                                    <tr><td class="text-muted">Skills</td><td>{{ drive.skills_required|default:"N/A" }}</td></tr>
+                                    <tr><td class="text-muted">Bond Details</td><td>{{ drive.bond_details|default:"N/A" }}</td></tr>
+                                    <tr><td class="text-muted">Description</td><td>{{ drive.description|default:"N/A" }}</td></tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted border-bottom pb-2">Schedule & Status</h6>
+                                <table class="table table-sm table-borderless">
+                                    <tr><td class="text-muted" style="width:45%">Drive Date</td><td><i class="fas fa-calendar me-1"></i>{{ drive.drive_date|date:"d-M-Y" }}</td></tr>
+                                    <tr><td class="text-muted">Reg Deadline</td><td>{% if drive.registration_deadline %}{{ drive.registration_deadline|date:"d-M-Y" }}{% else %}N/A{% endif %}</td></tr>
+                                    <tr><td class="text-muted">Academic Year</td><td>{{ drive.academic_year|default:"N/A" }}</td></tr>
+                                    <tr><td class="text-muted">Status</td><td>
+                                        <span class="badge bg-{% if drive.status == 'DRAFT' %}secondary{% elif drive.status == 'REGISTRATION_OPEN' %}success{% elif drive.status == 'REGISTRATION_CLOSED' %}warning{% elif drive.status == 'IN_PROGRESS' %}primary{% elif drive.status == 'COMPLETED' %}info{% elif drive.status == 'CANCELLED' %}danger{% else %}secondary{% endif %}">
+                                            {{ drive.get_status_display }}
+                                        </span>
+                                    </td></tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="eligibility">
+                        <h6 class="mb-3"><i class="fas fa-building me-1"></i> {{ drive.company.name }} — Eligibility Criteria</h6>
+                        <div class="row g-3 mb-4">
+                            {% if drive.package_min or drive.package_max %}
+                            <div class="col-md-4">
+                                <div class="card border-success">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-money-bill fa-2x text-success mb-2"></i>
+                                        <h5>{{ drive.package_min|default:"0" }} - {{ drive.package_max|default:"0" }} LPA</h5>
+                                        <small class="text-muted">Package</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            <div class="col-md-4">
+                                <div class="card border-primary">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-graduation-cap fa-2x text-primary mb-2"></i>
+                                        <h5>{{ drive.eligible_years|default:"3" }}</h5>
+                                        <small class="text-muted">Eligible Years</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% if drive.min_10th_percentage %}
+                            <div class="col-md-4">
+                                <div class="card border-info">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-percentage fa-2x text-info mb-2"></i>
+                                        <h5>{{ drive.min_10th_percentage }}%</h5>
+                                        <small class="text-muted">Min 10th %</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if drive.min_11th_percentage %}
+                            <div class="col-md-4">
+                                <div class="card border-warning">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-percentage fa-2x text-warning mb-2"></i>
+                                        <h5>{{ drive.min_11th_percentage }}%</h5>
+                                        <small class="text-muted">Min 11th %</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if drive.min_12th_percentage %}
+                            <div class="col-md-4">
+                                <div class="card border-danger">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-percentage fa-2x text-danger mb-2"></i>
+                                        <h5>{{ drive.min_12th_percentage }}%</h5>
+                                        <small class="text-muted">Min 12th %</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if drive.departments.all %}
+                            <div class="col-12">
+                                <h6 class="text-muted border-bottom pb-2 mt-3">Eligible Departments</h6>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for dept in drive.departments.all %}
+                                    <span class="badge bg-light text-dark border">{{ dept.name }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="card border-success">
+                                    <div class="card-body text-center">
+                                        <h3 class="text-success mb-0">{{ eligible_count }}</h3>
+                                        <small class="text-muted">Eligible Students</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card border-danger">
+                                    <div class="card-body text-center">
+                                        <h3 class="text-danger mb-0">{{ ineligible_count }}</h3>
+                                        <small class="text-muted">Ineligible Students</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if eligible_dept_section %}
+                        <h6 class="text-success border-bottom pb-2 mb-3"><i class="fas fa-check-circle me-1"></i> Eligible Students by Department & Section</h6>
+                        {% for group, students in eligible_dept_section.items %}
+                        <div class="card border-success mb-3">
+                            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0"><i class="fas fa-building me-1"></i> {{ group }}</h6>
+                                <span class="badge bg-white text-success">{{ students|length }}</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr><th>#</th><th>Name</th><th>Register No</th><th>10th %</th><th>12th %</th><th>Notes</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for es in students %}
+                                            <tr>
+                                                <td>{{ forloop.counter }}</td>
+                                                <td>{{ es.student.user.get_full_name|default:es.student }}</td>
+                                                <td>{{ es.student.register_number }}</td>
+                                                <td>{{ es.student.sslc_percentage|default:"-" }}</td>
+                                                <td>{{ es.student.hsc_percentage|default:"-" }}</td>
+                                                <td><small class="text-muted">{{ es.eligibility_notes|default:"-" }}</small></td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+
+                        {% if ineligible_dept_section %}
+                        <h6 class="text-danger border-bottom pb-2 mb-3 mt-4"><i class="fas fa-times-circle me-1"></i> Ineligible Students by Department & Section</h6>
+                        {% for group, students in ineligible_dept_section.items %}
+                        <div class="card border-danger mb-3">
+                            <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0"><i class="fas fa-building me-1"></i> {{ group }}</h6>
+                                <span class="badge bg-white text-danger">{{ students|length }}</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr><th>#</th><th>Name</th><th>Register No</th><th>10th %</th><th>12th %</th><th>Reason</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for es in students %}
+                                            <tr>
+                                                <td>{{ forloop.counter }}</td>
+                                                <td>{{ es.student.user.get_full_name|default:es.student }}</td>
+                                                <td>{{ es.student.register_number }}</td>
+                                                <td>{{ es.student.sslc_percentage|default:"-" }}</td>
+                                                <td>{{ es.student.hsc_percentage|default:"-" }}</td>
+                                                <td><small class="text-danger">{{ es.eligibility_notes|default:"-" }}</small></td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+
+                        {% if not eligible_dept_section and not ineligible_dept_section %}
+                        <div class="text-center py-4 text-muted">
+                            <i class="fas fa-info-circle fa-2x mb-2 d-block"></i>
+                            <p>Click <strong>"Generate Eligibility"</strong> to check student eligibility for this drive.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="tab-pane fade" id="students">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">Registered Students</h6>
+                            <a href="{% url 'placements:result_list' drive.id %}" class="btn btn-sm btn-outline-info">
+                                <i class="fas fa-chart-bar me-1"></i> View Results
+                            </a>
+                        </div>
+                        {% if registered_dept_section %}
+                        {% for group, regs in registered_dept_section.items %}
+                        <div class="card border-primary mb-3">
+                            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0"><i class="fas fa-building me-1"></i> {{ group }}</h6>
+                                <span class="badge bg-white text-primary">{{ regs|length }}</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr><th>#</th><th>Name</th><th>Register No</th><th>Registered On</th><th>Status</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for reg in regs %}
+                                            <tr>
+                                                <td>{{ forloop.counter }}</td>
+                                                <td><strong>{{ reg.student.user.get_full_name|default:reg.student }}</strong></td>
+                                                <td>{{ reg.student.register_number }}</td>
+                                                <td>{{ reg.registered_at|date:"d-M-Y" }}</td>
+                                                <td>
+                                                    <span class="badge bg-{% if reg.status == 'REGISTERED' %}primary{% elif reg.status == 'CANCELLED' %}danger{% else %}secondary{% endif %}">
+                                                        {{ reg.get_status_display }}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="text-center py-4 text-muted">
+                            <i class="fas fa-info-circle fa-2x mb-2 d-block"></i>
+                            <p>No registered students found. Students need to register for this drive first.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if user.role != 'STUDENT' %}
+                    <div class="tab-pane fade" id="results">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0"><i class="fas fa-trophy me-1"></i> Placement Results — {{ drive.company.name }}</h6>
+                            <a href="{% url 'placements:result_create' drive.id %}" class="btn btn-sm btn-warning">
+                                <i class="fas fa-plus me-1"></i> Add Result
+                            </a>
+                        </div>
+
+                        <div class="card border-light mb-3">
+                            <div class="card-body py-2">
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-md-3">
+                                        <label class="form-label small text-muted">Search</label>
+                                        <input type="text" id="resultSearch" class="form-control form-control-sm" placeholder="Name or Register No...">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small text-muted">Department</label>
+                                        <select id="resultDeptFilter" class="form-select form-select-sm">
+                                            <option value="">All Depts</option>
+                                            {% for dept in departments %}<option value="{{ dept.name }}">{{ dept.name }}</option>{% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label small text-muted">Status</label>
+                                        <select id="resultStatusFilter" class="form-select form-select-sm">
+                                            <option value="">All</option>
+                                            <option value="SELECTED">Selected</option>
+                                            <option value="REJECTED">Rejected</option>
+                                            <option value="ON_HOLD">On Hold</option>
+                                            <option value="PENDING">Pending</option>
+                                            <option value="NO_RESULT">No Result</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label class="form-label small text-muted d-block">&nbsp;</label>
+                                        <div class="btn-group btn-group-sm" id="bulkActions">
+                                            <button type="button" class="btn btn-outline-success" onclick="bulkUpdate('SELECTED')"><i class="fas fa-check me-1"></i>Select All</button>
+                                            <button type="button" class="btn btn-outline-danger" onclick="bulkUpdate('REJECTED')"><i class="fas fa-times me-1"></i>Reject All</button>
+                                            <button type="button" class="btn btn-outline-warning" onclick="bulkUpdate('ON_HOLD')"><i class="fas fa-pause me-1"></i>On Hold</button>
+                                            <button type="button" class="btn btn-outline-secondary" onclick="bulkUpdate('PENDING')"><i class="fas fa-clock me-1"></i>Pending</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <small class="text-muted"><span id="selectedCount">0</span> student(s) selected</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form id="bulkForm" method="post" action="{% url 'placements:bulk_result_update' drive.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="result" id="bulkResultInput" value="">
+                            <div id="bulkStudentIds"></div>
+                        </form>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover" id="resultsTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th><input type="checkbox" id="selectAllResults" class="form-check-input"></th>
+                                        <th>#</th><th>Name</th><th>Register No</th><th>Dept</th><th>Sec</th><th>10th %</th><th>12th %</th><th>Status</th><th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for group, items in results_dept_section.items %}
+                                    {% for item in items %}
+                                    {% with reg=item.registration res=item.result %}
+                                    <tr data-dept="{{ reg.student.department.name }}" data-status="{% if res %}{{ res.result }}{% else %}NO_RESULT{% endif %}">
+                                        <td><input type="checkbox" name="student_ids" value="{{ reg.student.id }}" class="form-check-input result-checkbox"></td>
+                                        <td>{{ forloop.parentloop.counter }}</td>
+                                        <td>{{ reg.student.user.get_full_name|default:reg.student }}</td>
+                                        <td>{{ reg.student.register_number }}</td>
+                                        <td>{{ reg.student.department.name|default:"-" }}</td>
+                                        <td>{{ reg.student.section.name|default:"-" }}</td>
+                                        <td>{{ reg.student.sslc_percentage|default:"-" }}</td>
+                                        <td>{{ reg.student.hsc_percentage|default:"-" }}</td>
+                                        <td>
+                                            {% if res %}
+                                            <span class="badge bg-{% if res.result == 'SELECTED' %}success{% elif res.result == 'REJECTED' %}danger{% elif res.result == 'ON_HOLD' %}warning{% else %}secondary{% endif %}">
+                                                {{ res.get_result_display }}
+                                            </span>
+                                            {% else %}
+                                            <span class="badge bg-light text-muted">No Result</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                {% if res %}
+                                                <form method="post" action="{% url 'placements:result_update_inline' res.id %}" class="d-inline">{% csrf_token %}
+                                                    <input type="hidden" name="result" value="SELECTED">
+                                                    <button type="submit" class="btn btn-sm {% if res.result == 'SELECTED' %}btn-success{% else %}btn-outline-success{% endif %}" title="Selected"><i class="fas fa-check"></i></button>
+                                                </form>
+                                                <form method="post" action="{% url 'placements:result_update_inline' res.id %}" class="d-inline">{% csrf_token %}
+                                                    <input type="hidden" name="result" value="REJECTED">
+                                                    <button type="submit" class="btn btn-sm {% if res.result == 'REJECTED' %}btn-danger{% else %}btn-outline-danger{% endif %}" title="Rejected"><i class="fas fa-times"></i></button>
+                                                </form>
+                                                <form method="post" action="{% url 'placements:result_update_inline' res.id %}" class="d-inline">{% csrf_token %}
+                                                    <input type="hidden" name="result" value="ON_HOLD">
+                                                    <button type="submit" class="btn btn-sm {% if res.result == 'ON_HOLD' %}btn-warning{% else %}btn-outline-warning{% endif %}" title="On Hold"><i class="fas fa-pause"></i></button>
+                                                </form>
+                                                <form method="post" action="{% url 'placements:result_update_inline' res.id %}" class="d-inline">{% csrf_token %}
+                                                    <input type="hidden" name="result" value="PENDING">
+                                                    <button type="submit" class="btn btn-sm {% if res.result == 'PENDING' %}btn-secondary{% else %}btn-outline-secondary{% endif %}" title="Pending"><i class="fas fa-clock"></i></button>
+                                                </form>
+                                                {% else %}
+                                                <form method="post" action="{% url 'placements:result_create_inline' drive.id %}" class="d-inline">{% csrf_token %}
+                                                    <input type="hidden" name="student_id" value="{{ reg.student.id }}">
+                                                    <input type="hidden" name="result" value="SELECTED">
+                                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Selected"><i class="fas fa-check"></i></button>
+                                                </form>
+                                                <form method="post" action="{% url 'placements:result_create_inline' drive.id %}" class="d-inline">{% csrf_token %}
+                                                    <input type="hidden" name="student_id" value="{{ reg.student.id }}">
+                                                    <input type="hidden" name="result" value="REJECTED">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Rejected"><i class="fas fa-times"></i></button>
+                                                </form>
+                                                <form method="post" action="{% url 'placements:result_create_inline' drive.id %}" class="d-inline">{% csrf_token %}
+                                                    <input type="hidden" name="student_id" value="{{ reg.student.id }}">
+                                                    <input type="hidden" name="result" value="ON_HOLD">
+                                                    <button type="submit" class="btn btn-sm btn-outline-warning" title="On Hold"><i class="fas fa-pause"></i></button>
+                                                </form>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endwith %}
+                                    {% endfor %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h6 class="mt-4 mb-3 text-muted border-bottom pb-2"><i class="fas fa-chart-pie me-1"></i> Summary</h6>
+                        <div class="row g-3">
+                            <div class="col-md-3"><div class="card border-success text-center"><div class="card-body py-2"><h4 class="text-success mb-0">{{ result_selected_count }}</h4><small class="text-muted">Selected</small></div></div></div>
+                            <div class="col-md-3"><div class="card border-danger text-center"><div class="card-body py-2"><h4 class="text-danger mb-0">{{ result_rejected_count }}</h4><small class="text-muted">Rejected</small></div></div></div>
+                            <div class="col-md-3"><div class="card border-warning text-center"><div class="card-body py-2"><h4 class="text-warning mb-0">{{ result_onhold_count }}</h4><small class="text-muted">On Hold</small></div></div></div>
+                            <div class="col-md-3"><div class="card border-secondary text-center"><div class="card-body py-2"><h4 class="text-secondary mb-0">{{ result_pending_count }}</h4><small class="text-muted">Pending</small></div></div></div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        {% if user.role == 'STUDENT' %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-dark text-white">
+                <h6 class="mb-0"><i class="fas fa-link me-2"></i>Quick Actions</h6>
+            </div>
+            <div class="list-group list-group-flush">
+                {% if already_registered and not registration_closed %}
+                <a href="{% url 'placements:drive_cancel_registration' drive.id %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-times me-2 text-danger"></i>Not Willing (Cancel)
+                </a>
+                {% elif already_registered and registration_closed %}
+                <div class="list-group-item">
+                    <i class="fas fa-check-circle me-2 text-success"></i>Registered
+                </div>
+                {% elif not already_registered and is_eligible and not registration_closed %}
+                <a href="{% url 'placements:drive_register' drive.id %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-user-plus me-2 text-success"></i>Register
+                </a>
+                <a href="{% url 'placements:drive_cancel_registration' drive.id %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-hand-paper me-2 text-secondary"></i>Not Willing
+                </a>
+                {% elif registration_closed %}
+                <div class="list-group-item">
+                    <i class="fas fa-lock me-2 text-secondary"></i>Registration Closed
+                </div>
+                {% elif not is_eligible %}
+                <div class="list-group-item">
+                    <i class="fas fa-times-circle me-2 text-danger"></i>Not Eligible
+                    {% for reason in eligibility_reasons %}<br><small class="text-danger ms-4">{{ reason }}</small>{% endfor %}
+                </div>
+                {% endif %}
+                <a href="{% url 'placements:my_placements' %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-list me-2 text-primary"></i>My Registrations
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-dark text-white">
+                <h6 class="mb-0"><i class="fas fa-link me-2"></i>Quick Actions</h6>
+            </div>
+            <div class="list-group list-group-flush">
+                <a href="{% url 'placements:generate_eligible' drive.id %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-user-check me-2 text-info"></i>Generate Eligibility List
+                </a>
+                <a href="{% url 'placements:result_list' drive.id %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-chart-bar me-2 text-primary"></i>View Results
+                </a>
+                <a href="{% url 'placements:result_create' drive.id %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-plus me-2 text-warning"></i>Add Results
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-calendar-check fa-3x text-primary mb-3"></i>
+                <h5>Drive Date</h5>
+                <h3 class="text-primary">{{ drive.drive_date|date:"d M Y" }}</h3>
+                {% if drive.registration_deadline %}
+                <p class="text-muted mt-2 mb-0">Registration closes: <strong>{{ drive.registration_deadline|date:"d M Y" }}</strong></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+    var searchInput = document.getElementById('resultSearch');
+    var deptFilter = document.getElementById('resultDeptFilter');
+    var statusFilter = document.getElementById('resultStatusFilter');
+    var table = document.getElementById('resultsTable');
+    if (!table) return;
+    var rows = table.querySelectorAll('tbody tr[data-dept]');
+    var selectAll = document.getElementById('selectAllResults');
+    var countEl = document.getElementById('selectedCount');
+
+    function applyFilters(){
+        var q = (searchInput ? searchInput.value : '').toLowerCase();
+        var dept = deptFilter ? deptFilter.value : '';
+        var status = statusFilter ? statusFilter.value : '';
+        rows.forEach(function(row){
+            var name = row.cells[2].textContent.toLowerCase();
+            var reg = row.cells[3].textContent.toLowerCase();
+            var rDept = row.getAttribute('data-dept');
+            var rStatus = row.getAttribute('data-status');
+            var show = true;
+            if (q && name.indexOf(q) === -1 && reg.indexOf(q) === -1) show = false;
+            if (dept && rDept !== dept) show = false;
+            if (status && rStatus !== status) show = false;
+            row.style.display = show ? '' : 'none';
+        });
+        updateCount();
+    }
+
+    function updateCount(){
+        var c = 0;
+        rows.forEach(function(r){
+            if (r.style.display !== 'none' && r.querySelector('.result-checkbox:checked')) c++;
+        });
+        if (countEl) countEl.textContent = c;
+    }
+
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    if (deptFilter) deptFilter.addEventListener('change', applyFilters);
+    if (statusFilter) statusFilter.addEventListener('change', applyFilters);
+
+    if (selectAll) selectAll.addEventListener('change', function(){
+        var checked = this.checked;
+        rows.forEach(function(r){
+            if (r.style.display !== 'none') r.querySelector('.result-checkbox').checked = checked;
+        });
+        updateCount();
+    });
+
+    rows.forEach(function(r){
+        r.querySelector('.result-checkbox').addEventListener('change', updateCount);
+    });
+
+    window.bulkUpdate = function(result){
+        var ids = [];
+        rows.forEach(function(r){
+            if (r.style.display !== 'none' && r.querySelector('.result-checkbox').checked){
+                ids.push(r.querySelector('.result-checkbox').value);
+            }
+        });
+        if (ids.length === 0){ alert('Please select at least one student.'); return; }
+        document.getElementById('bulkResultInput').value = result;
+        var container = document.getElementById('bulkStudentIds');
+        container.innerHTML = '';
+        ids.forEach(function(id){
+            var inp = document.createElement('input');
+            inp.type = 'hidden'; inp.name = 'student_ids'; inp.value = id;
+            container.appendChild(inp);
+        });
+        document.getElementById('bulkForm').submit();
+    };
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Years - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Years</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'academics:department_list' %}">Academics</a></li>
+                <li class="breadcrumb-item active">Years</li>
+            </ol>
+        </nav>
+    </div>
+    <a href="{% url 'academics:year_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i> Add Year
+    </a>
+</div>
+
+<div class="row mb-4">
+    {% for year in years %}
+    <div class="col-md-3 col-lg-2 mb-3">
+        <div class="card shadow-sm text-center h-100 {% if year.is_current %}border-success border-2{% endif %}">
+            <div class="card-body">
+                <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-2" style="width:60px;height:60px;">
+                    <h3 class="mb-0">{{ year.year_number }}</h3>
+                </div>
+                <h6 class="mb-1">{{ year.name }}</h6>
+                <small class="text-muted">{{ year.section_count|default:"0" }} sections</small>
+                <div class="mt-2">
+                    <span class="badge {% if year.is_current %}bg-success{% else %}bg-secondary{% endif %}">
+                        {% if year.is_current %}Current{% else %}Year {{ year.year_number }}{% endif %}
+                    </span>
+                </div>
+            </div>
+            <div class="card-footer bg-white border-top-0">
+                <div class="btn-group btn-group-sm w-100">
+                    <a href="{% url 'academics:year_update' year.id %}" class="btn btn-outline-warning" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="{% url 'academics:year_delete' year.id %}" class="btn btn-outline-danger" title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5 text-muted">
+                <i class="fas fa-layer-group fa-4x mb-3 d-block"></i>
+                <h5>No years configured</h5>
+                <p>Add academic years (1st, 2nd, 3rd, 4th) to organize sections and students.</p>
+                <a href="{% url 'academics:year_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i> Add Year
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">Year Details</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Year Name</th>
+                        <th>Year Number</th>
+                        <th>Sections</th>
+                        <th>Total Students</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for year in years %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><strong>{{ year.name }}</strong></td>
+                        <td>{{ year.year_number }}</td>
+                        <td>{{ year.section_count|default:"0" }}</td>
+                        <td>{{ year.student_count|default:"0" }}</td>
+                        <td>
+                            <span class="badge {% if year.is_current %}bg-success{% else %}bg-secondary{% endif %}">
+                                {% if year.is_current %}Current{% else %}Year {{ year.year_number }}{% endif %}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'academics:section_list' %}?year={{ year.id }}" class="btn btn-outline-info" title="View Sections">
+                                    <i class="fas fa-layer-group"></i>
+                                </a>
+                                <a href="{% url 'academics:year_update' year.id %}" class="btn btn-outline-warning" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

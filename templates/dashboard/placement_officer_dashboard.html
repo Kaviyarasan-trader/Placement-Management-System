@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Placement Officer Dashboard - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Placement Officer Dashboard</h2>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body text-center"><h3 class="mb-0">{{ total_students }}</h3><small>Total Students</small></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow-sm">
+            <div class="card-body text-center"><h3 class="mb-0">{{ total_placed }}</h3><small>Placed</small></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white shadow-sm">
+            <div class="card-body text-center"><h3 class="mb-0">{{ active_drive_count }}</h3><small>Active Drives</small></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark shadow-sm">
+            <div class="card-body text-center"><h3 class="mb-0">{{ pending_reg }}</h3><small>Pending Registrations</small></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white d-flex justify-content-between">
+                <h5 class="mb-0">Active Drives</h5>
+                <a href="{% url 'placements:drive_create' %}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1"></i>New Drive</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark"><tr><th>Company</th><th>Title</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for drive in active_drives %}
+                        <tr>
+                            <td>{{ drive.company.name }}</td>
+                            <td>{{ drive.title }}</td>
+                            <td>{{ drive.drive_date|date:"d M Y" }}</td>
+                            <td><span class="badge bg-success">{{ drive.status }}</span></td>
+                            <td><a href="{% url 'placements:drive_detail' drive.id %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center py-4 text-muted">No active drives.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white"><h5 class="mb-0">Recent Results</h5></div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark"><tr><th>Student</th><th>Company</th><th>Result</th><th>Date</th></tr></thead>
+                    <tbody>
+                        {% for r in recent_results %}
+                        <tr>
+                            <td>{{ r.student.full_name|default:"-" }}</td>
+                            <td>{{ r.drive.company.name }}</td>
+                            <td><span class="badge {% if r.result == 'SELECTED' %}bg-success{% else %}bg-danger{% endif %}">{{ r.result }}</span></td>
+                            <td>{{ r.created_at|date:"d M Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-4 text-muted">No results yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white"><h5 class="mb-0">Upcoming Drives</h5></div>
+            <div class="list-group list-group-flush">
+                {% for drive in upcoming_drives %}
+                <a href="{% url 'placements:drive_detail' drive.id %}" class="list-group-item list-group-item-action">
+                    <h6 class="mb-1">{{ drive.company.name }}</h6>
+                    <small class="text-muted">{{ drive.drive_date|date:"d M Y" }}</small>
+                </a>
+                {% empty %}
+                <div class="list-group-item text-center text-muted py-4">No upcoming drives</div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-header bg-white"><h5 class="mb-0">Quick Actions</h5></div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'placements:drive_create' %}" class="btn btn-outline-success"><i class="fas fa-plus me-2"></i>Create Drive</a>
+                    <a href="{% url 'companies:company_list' %}" class="btn btn-outline-info"><i class="fas fa-building me-2"></i>Companies</a>
+                    <a href="{% url 'students:student_list' %}" class="btn btn-outline-primary"><i class="fas fa-users me-2"></i>Students</a>
+                    <a href="{% url 'analytics:placement_analytics' %}" class="btn btn-outline-secondary"><i class="fas fa-chart-line me-2"></i>Analytics</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

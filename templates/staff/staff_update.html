@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Staff - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Edit Staff Profile</h2>
+        <p class="text-muted mb-0">Update staff member information</p>
+    </div>
+    <a href="{% url 'staff:staff_detail' staff.id %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back to Profile
+    </a>
+</div>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    {% if user_form.errors or staff_form.errors %}
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle me-2"></i>Please correct the errors below.
+        {% for field, errors in user_form.errors.items %}
+            {% for error in errors %}
+                <br><strong>{{ field|title }}:</strong> {{ error }}
+            {% endfor %}
+        {% endfor %}
+        {% for field, errors in staff_form.errors.items %}
+            {% for error in errors %}
+                <br><strong>{{ field|title }}:</strong> {{ error }}
+            {% endfor %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-user me-2"></i>Personal Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name <span class="text-danger">*</span></label>
+                            {{ user_form.first_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                            {{ user_form.last_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address <span class="text-danger">*</span></label>
+                            {{ user_form.email }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            {{ user_form.phone }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Gender</label>
+                            {{ user_form.gender }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-briefcase me-2"></i>Professional Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Employee ID <span class="text-danger">*</span></label>
+                            {{ staff_form.employee_id }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Department <span class="text-danger">*</span></label>
+                            {{ staff_form.department }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Designation <span class="text-danger">*</span></label>
+                            {{ staff_form.designation }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Qualification</label>
+                            {{ staff_form.qualification }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date of Joining</label>
+                            {{ staff_form.date_of_joining }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Years of Experience</label>
+                            {{ staff_form.experience_years }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Specialization</label>
+                            {{ staff_form.specialization }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Emergency Phone</label>
+                            {{ staff_form.emergency_phone }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-key me-2"></i>System Role</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">System Role <span class="text-danger">*</span></label>
+                            {% if user.role == 'HOD' %}
+                            <input type="text" class="form-control" value="Class Advisor" readonly>
+                            <input type="hidden" name="role" value="CLASS_ADVISOR">
+                            {% else %}
+                            {{ user_form.role }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Settings</h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-check mb-3">
+                        {{ staff_form.is_active }}
+                        <label class="form-check-label" for="id_is_active">Active Account</label>
+                    </div>
+                    <hr>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-save me-1"></i> Update Staff Profile
+                    </button>
+                    <a href="{% url 'staff:staff_detail' staff.id %}" class="btn btn-outline-secondary w-100 mt-2">Cancel</a>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mt-3">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Account Info</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless mb-0">
+                        <tr><td class="text-muted">Created</td><td>{{ staff.created_at|date:"d M Y" }}</td></tr>
+                        <tr><td class="text-muted">Updated</td><td>{{ staff.updated_at|date:"d M Y" }}</td></tr>
+                        <tr><td class="text-muted">Last Login</td><td>{{ staff.user.last_login|date:"d M Y H:i"|default:"Never" }}</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

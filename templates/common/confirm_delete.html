@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirm Delete - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Confirm Delete</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-danger mt-5">
+            <div class="card-body text-center py-5">
+                <div class="rounded-circle bg-danger d-flex align-items-center justify-content-center text-white mx-auto mb-4" style="width:80px;height:80px;">
+                    <i class="fas fa-exclamation-triangle fa-2x"></i>
+                </div>
+                <h3 class="mb-3">Confirm Deletion</h3>
+                <p class="text-muted mb-4">
+                    Are you sure you want to delete <strong>{{ object_name|default:"this item" }}</strong>?
+                    <br>This action is permanent and cannot be undone.
+                </p>
+
+                {% if object_details %}
+                <div class="alert alert-light text-start mb-4">
+                    <strong>Item Details:</strong>
+                    <ul class="mb-0 mt-2">
+                        {% for key, value in object_details.items %}
+                        <li><span class="text-muted">{{ key }}:</span> <strong>{{ value }}</strong></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div class="alert alert-danger mb-4">
+                    <p class="mb-2 fw-bold">Type the code below to confirm deletion:</p>
+                    <div class="bg-white rounded p-2 mb-3" style="display:inline-block;">
+                        <span class="fw-bold text-danger fs-4" style="letter-spacing:4px;">{{ confirm_code }}</span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ cancel_url|default:'javascript:history.back()' }}" class="btn btn-secondary btn-lg px-4">
+                        <i class="fas fa-times me-1"></i> Cancel
+                    </a>
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <div class="input-group mb-2">
+                            <input type="text" name="confirm_code" class="form-control form-control-lg text-center" placeholder="Enter code here" required autofocus style="max-width:200px;">
+                        </div>
+                        <button type="submit" class="btn btn-danger btn-lg px-4">
+                            <i class="fas fa-trash me-1"></i> Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

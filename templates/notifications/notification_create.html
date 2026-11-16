@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block title %}Send Notification - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'notifications:notification_list' %}">Notifications</a></li>
+<li class="breadcrumb-item active">Send Notification</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Send Notification</h2>
+        <p class="text-muted mb-0">Compose and send a new notification</p>
+    </div>
+    <a href="{% url 'notifications:notification_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back to List
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-pen me-2"></i>Compose Notification</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                        <input type="text" name="title" id="title" class="form-control {% if form.title.errors %}is-invalid{% endif %}" value="{{ form.title.value|default:'' }}" placeholder="Enter notification title" required>
+                        {% if form.title.errors %}
+                        <div class="invalid-feedback">{{ form.title.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="type" class="form-label">Type <span class="text-danger">*</span></label>
+                            <select name="type" id="type" class="form-select {% if form.type.errors %}is-invalid{% endif %}" required>
+                                <option value="">Select Type</option>
+                                <option value="info" {% if form.type.value == 'info' %}selected{% endif %}>Info</option>
+                                <option value="success" {% if form.type.value == 'success' %}selected{% endif %}>Success</option>
+                                <option value="warning" {% if form.type.value == 'warning' %}selected{% endif %}>Warning</option>
+                                <option value="danger" {% if form.type.value == 'danger' %}selected{% endif %}>Danger</option>
+                            </select>
+                            {% if form.type.errors %}
+                            <div class="invalid-feedback">{{ form.type.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="category" class="form-label">Category</label>
+                            <select name="category" id="category" class="form-select">
+                                <option value="general" {% if form.category.value == 'general' %}selected{% endif %}>General</option>
+                                <option value="placement" {% if form.category.value == 'placement' %}selected{% endif %}>Placement</option>
+                                <option value="training" {% if form.category.value == 'training' %}selected{% endif %}>Training</option>
+                                <option value="academic" {% if form.category.value == 'academic' %}selected{% endif %}>Academic</option>
+                                <option value="event" {% if form.category.value == 'event' %}selected{% endif %}>Event</option>
+                                <option value="urgent" {% if form.category.value == 'urgent' %}selected{% endif %}>Urgent</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Message <span class="text-danger">*</span></label>
+                        <textarea name="message" id="message" class="form-control {% if form.message.errors %}is-invalid{% endif %}" rows="6" placeholder="Enter notification message..." required>{{ form.message.value|default:'' }}</textarea>
+                        {% if form.message.errors %}
+                        <div class="invalid-feedback">{{ form.message.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Supports plain text. Use clear and concise language.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="link" class="form-label">Related Link (Optional)</label>
+                        <input type="url" name="link" id="link" class="form-control" value="{{ form.link.value|default:'' }}" placeholder="https://">
+                        <div class="form-text">Optional URL for users to navigate to related content.</div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="priority" class="form-label">Priority</label>
+                            <select name="priority" id="priority" class="form-select">
+                                <option value="low" {% if form.priority.value == 'low' %}selected{% endif %}>Low</option>
+                                <option value="medium" {% if form.priority.value == 'medium' or not form.priority.value %}selected{% endif %}>Medium</option>
+                                <option value="high" {% if form.priority.value == 'high' %}selected{% endif %}>High</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="icon" class="form-label">Icon</label>
+                            <select name="icon" id="icon" class="form-select">
+                                <option value="info-circle" {% if form.icon.value == 'info-circle' %}selected{% endif %}>Info Circle</option>
+                                <option value="check-circle" {% if form.icon.value == 'check-circle' %}selected{% endif %}>Check Circle</option>
+                                <option value="exclamation-triangle" {% if form.icon.value == 'exclamation-triangle' %}selected{% endif %}>Warning</option>
+                                <option value="times-circle" {% if form.icon.value == 'times-circle' %}selected{% endif %}>Times Circle</option>
+                                <option value="bullhorn" {% if form.icon.value == 'bullhorn' %}selected{% endif %}>Announcement</option>
+                                <option value="calendar" {% if form.icon.value == 'calendar' %}selected{% endif %}>Calendar</option>
+                                <option value="briefcase" {% if form.icon.value == 'briefcase' %}selected{% endif %}>Briefcase</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'notifications:notification_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-1"></i> Send Notification
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-users me-2"></i>Recipients</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="recipient_type" class="form-label">Send To <span class="text-danger">*</span></label>
+                    <select name="recipient_type" id="recipient_type" class="form-select" required>
+                        <option value="all">All Users</option>
+                        <option value="students">All Students</option>
+                        <option value="staff">All Staff</option>
+                        <option value="department">Specific Department</option>
+                        <option value="individual">Individual User</option>
+                    </select>
+                </div>
+
+                <div id="departmentField" class="mb-3 d-none">
+                    <label for="department" class="form-label">Department</label>
+                    <select name="department" id="department" class="form-select">
+                        <option value="">Select Department</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.id }}">{{ dept.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div id="individualField" class="mb-3 d-none">
+                    <label for="recipient" class="form-label">Select User</label>
+                    <select name="recipient" id="recipient" class="form-select">
+                        <option value="">Select User</option>
+                        {% for u in users %}
+                        <option value="{{ u.id }}">{{ u.get_full_name|default:u.username }} ({{ u.get_role_display }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div id="yearField" class="mb-3 d-none">
+                    <label for="year" class="form-label">Year</label>
+                    <select name="year" id="year" class="form-select">
+                        <option value="">All Years</option>
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-eye me-2"></i>Preview</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info mb-0" id="notificationPreview">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong id="previewTitle">Notification Title</strong>
+                    </div>
+                    <hr>
+                    <p class="mb-0" id="previewMessage">Notification message will appear here...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('recipient_type')?.addEventListener('change', function() {
+    const deptField = document.getElementById('departmentField');
+    const indField = document.getElementById('individualField');
+    const yearField = document.getElementById('yearField');
+    deptField.classList.add('d-none');
+    indField.classList.add('d-none');
+    yearField.classList.add('d-none');
+    if (this.value === 'department') { deptField.classList.remove('d-none'); yearField.classList.remove('d-none'); }
+    else if (this.value === 'individual') { indField.classList.remove('d-none'); }
+    else if (this.value === 'students') { yearField.classList.remove('d-none'); }
+});
+document.getElementById('title')?.addEventListener('input', function() {
+    document.getElementById('previewTitle').textContent = this.value || 'Notification Title';
+});
+document.getElementById('message')?.addEventListener('input', function() {
+    document.getElementById('previewMessage').textContent = this.value || 'Notification message will appear here...';
+});
+</script>
+{% endblock %}

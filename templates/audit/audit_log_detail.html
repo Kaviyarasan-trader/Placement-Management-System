@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+
+{% block title %}Audit Log Detail - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'audit:audit_log_list' %}">Audit Logs</a></li>
+<li class="breadcrumb-item active">Log #{{ log.id }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Audit Log Detail</h2>
+        <p class="text-muted mb-0">Detailed view of log entry #{{ log.id }}</p>
+    </div>
+    <a href="{% url 'audit:audit_log_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back to Logs
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-history me-2"></i>Log Entry</h5>
+                <span class="badge bg-{{ log.action_color|default:'secondary' }}">{% if log.action == 'create' %}CREATE{% elif log.action == 'update' %}UPDATE{% elif log.action == 'delete' %}DELETE{% else %}{{ log.action|upper }}{% endif %}</span>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-borderless mb-0">
+                        <tr>
+                            <td class="text-muted" style="width:25%">Log ID</td>
+                            <td><strong>#{{ log.id }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Timestamp</td>
+                            <td>{{ log.timestamp|date:"d M Y, h:i:s A" }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">User</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white me-2" style="width:35px;height:35px;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div>
+                                        <strong>{{ log.user.get_full_name|default:log.user.username }}</strong>
+                                        <br><small class="text-muted">{{ log.user.email|default:"" }} | {{ log.user.get_role_display|default:"" }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Action</td>
+                            <td>
+                                {% if log.action == 'create' %}
+                                <span class="badge bg-success"><i class="fas fa-plus me-1"></i> Create</span>
+                                {% elif log.action == 'update' %}
+                                <span class="badge bg-primary"><i class="fas fa-edit me-1"></i> Update</span>
+                                {% elif log.action == 'delete' %}
+                                <span class="badge bg-danger"><i class="fas fa-trash me-1"></i> Delete</span>
+                                {% elif log.action == 'login' %}
+                                <span class="badge bg-info"><i class="fas fa-sign-in-alt me-1"></i> Login</span>
+                                {% else %}
+                                <span class="badge bg-dark">{{ log.action }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Model</td>
+                            <td><code>{{ log.model_name|default:"N/A" }}</code></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Object</td>
+                            <td>{{ log.object_repr|default:"N/A" }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Object ID</td>
+                            <td><code>{{ log.object_id|default:"N/A" }}</code></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">IP Address</td>
+                            <td><code>{{ log.ip_address|default:"N/A" }}</code></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">User Agent</td>
+                            <td><small>{{ log.user_agent|default:"N/A"|truncatechars:80 }}</small></td>
+                        </tr>
+                        {% if log.description %}
+                        <tr>
+                            <td class="text-muted">Description</td>
+                            <td>{{ log.description }}</td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        {% if log.action == 'update' and log.old_data or log.new_data %}
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-exchange-alt me-2"></i>Data Changes</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:30%">Field</th>
+                                <th style="width:35%">Old Value</th>
+                                <th style="width:35%">New Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for field, change in log.get_changes_dict.items %}
+                            <tr>
+                                <td><strong>{{ field }}</strong></td>
+                                <td>
+                                    {% if change.old %}
+                                    <span class="text-danger text-decoration-line-through">{{ change.old }}</span>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if change.new %}
+                                    <span class="text-success fw-bold">{{ change.new }}</span>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">No field changes recorded</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if log.action == 'create' and log.new_data %}
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Created Data</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:40%">Field</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for field, value in log.get_new_data_dict.items %}
+                            <tr>
+                                <td><strong>{{ field }}</strong></td>
+                                <td><span class="text-success">{{ value }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="2" class="text-center text-muted">No data recorded</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if log.old_data or log.new_data %}
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-code me-2"></i>Raw JSON Data</h5>
+            </div>
+            <div class="card-body">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#rawOld" type="button">Old Data</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#rawNew" type="button">New Data</button>
+                    </li>
+                </ul>
+                <div class="tab-content mt-3">
+                    <div class="tab-pane fade show active" id="rawOld">
+                        <pre class="bg-dark text-light p-3 rounded mb-0" style="max-height:300px;overflow:auto;"><code>{{ log.old_data|default:"{}" }}</code></pre>
+                    </div>
+                    <div class="tab-pane fade" id="rawNew">
+                        <pre class="bg-dark text-light p-3 rounded mb-0" style="max-height:300px;overflow:auto;"><code>{{ log.new_data|default:"{}" }}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-user me-2"></i>User Info</h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white mx-auto mb-3" style="width:60px;height:60px;">
+                    <i class="fas fa-user fa-lg"></i>
+                </div>
+                <h6>{{ log.user.get_full_name|default:log.user.username }}</h6>
+                <span class="badge bg-primary">{{ log.user.get_role_display|default:"User" }}</span>
+                <p class="text-muted mt-2 mb-0"><small>{{ log.user.email|default:"No email" }}</small></p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-link me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body d-grid gap-2">
+                {% if log.model_name and log.object_id %}
+                <a href="/{{ log.model_name|lower }}s/{{ log.object_id }}/" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-external-link-alt me-1"></i> View {{ log.model_name }}
+                </a>
+                {% endif %}
+                <a href="{% url 'audit:audit_log_list' %}?user={{ log.user.id }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-history me-1"></i> All Logs by User
+                </a>
+                <a href="{% url 'audit:audit_log_list' %}?action={{ log.action }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-filter me-1"></i> Similar Actions
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

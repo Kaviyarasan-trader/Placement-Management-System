@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+
+{% block title %}Alumni Feedback - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'alumni:alumni_list' %}">Alumni</a></li>
+<li class="breadcrumb-item active">Feedback</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Alumni Feedback</h2>
+        <p class="text-muted mb-0">Share your feedback and suggestions</p>
+    </div>
+    <a href="{% url 'alumni:alumni_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-comment-dots me-2"></i>Feedback Form</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if not user.is_authenticated or user.role != 'student' %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label">Your Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" id="name" class="form-control {% if form.name.errors %}is-invalid{% endif %}" value="{{ form.name.value|default:'' }}" placeholder="Enter your full name" required>
+                            {% if form.name.errors %}
+                            <div class="invalid-feedback">{{ form.name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" name="email" id="email" class="form-control {% if form.email.errors %}is-invalid{% endif %}" value="{{ form.email.value|default:'' }}" placeholder="your@email.com" required>
+                            {% if form.email.errors %}
+                            <div class="invalid-feedback">{{ form.email.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="graduation_year" class="form-label">Graduation Year <span class="text-danger">*</span></label>
+                            <input type="number" name="graduation_year" id="graduation_year" class="form-control" value="{{ form.graduation_year.value|default:'' }}" min="1990" max="2026" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="department" class="form-label">Department <span class="text-danger">*</span></label>
+                            <select name="department" id="department" class="form-select" required>
+                                <option value="">Select Department</option>
+                                {% for dept in departments %}
+                                <option value="{{ dept.id }}" {% if form.department.value == dept.id|slugify %}selected{% endif %}>{{ dept.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="feedback_type" class="form-label">Feedback Category <span class="text-danger">*</span></label>
+                        <select name="feedback_type" id="feedback_type" class="form-select {% if form.feedback_type.errors %}is-invalid{% endif %}" required>
+                            <option value="">Select Category</option>
+                            <option value="placement" {% if form.feedback_type.value == 'placement' %}selected{% endif %}>Placement Process</option>
+                            <option value="training" {% if form.feedback_type.value == 'training' %}selected{% endif %}>Training & Development</option>
+                            <option value="curriculum" {% if form.feedback_type.value == 'curriculum' %}selected{% endif %}>Curriculum & Academics</option>
+                            <option value="infrastructure" {% if form.feedback_type.value == 'infrastructure' %}selected{% endif %}>Infrastructure</option>
+                            <option value="industry" {% if form.feedback_type.value == 'industry' %}selected{% endif %}>Industry Collaboration</option>
+                            <option value="career_guidance" {% if form.feedback_type.value == 'career_guidance' %}selected{% endif %}>Career Guidance</option>
+                            <option value="general" {% if form.feedback_type.value == 'general' %}selected{% endif %}>General Feedback</option>
+                            <option value="suggestion" {% if form.feedback_type.value == 'suggestion' %}selected{% endif %}>Suggestion</option>
+                        </select>
+                        {% if form.feedback_type.errors %}
+                        <div class="invalid-feedback">{{ form.feedback_type.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Overall Rating <span class="text-danger">*</span></label>
+                        <div class="d-flex gap-2" id="ratingStars">
+                            {% for i in "12345" %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="rating" value="{{ i }}" id="rating{{ i }}" {% if form.rating.value == i %}checked{% endif %} required>
+                                <label class="form-check-label" for="rating{{ i }}">
+                                    <i class="fas fa-star {% if form.rating.value >= i %}text-warning{% else %}text-muted{% endif %}" style="font-size:1.5rem;"></i>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="form-text">1 = Poor, 5 = Excellent</div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="current_company" class="form-label">Current Company</label>
+                            <input type="text" name="current_company" id="current_company" class="form-control" value="{{ form.current_company.value|default:'' }}" placeholder="Where do you work now?">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="designation" class="form-label">Designation</label>
+                            <input type="text" name="designation" id="designation" class="form-control" value="{{ form.designation.value|default:'' }}" placeholder="Your current role">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="subject" class="form-label">Subject <span class="text-danger">*</span></label>
+                        <input type="text" name="subject" id="subject" class="form-control {% if form.subject.errors %}is-invalid{% endif %}" value="{{ form.subject.value|default:'' }}" placeholder="Brief subject of your feedback" required>
+                        {% if form.subject.errors %}
+                        <div class="invalid-feedback">{{ form.subject.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Your Feedback <span class="text-danger">*</span></label>
+                        <textarea name="message" id="message" class="form-control {% if form.message.errors %}is-invalid{% endif %}" rows="6" placeholder="Share your detailed feedback, suggestions, or experience..." required>{{ form.message.value|default:'' }}</textarea>
+                        {% if form.message.errors %}
+                        <div class="invalid-feedback">{{ form.message.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="suggestions" class="form-label">Suggestions for Improvement</label>
+                        <textarea name="suggestions" id="suggestions" class="form-control" rows="3" placeholder="Any specific suggestions for improvement...">{{ form.suggestions.value|default:'' }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="would_recommend" class="form-label">Would you recommend KSR CDC to current students?</label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="would_recommend" id="recommendYes" value="yes" {% if form.would_recommend.value == 'yes' %}checked{% endif %}>
+                                <label class="form-check-label" for="recommendYes"><i class="fas fa-thumbs-up text-success me-1"></i> Yes</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="would_recommend" id="recommendNo" value="no" {% if form.would_recommend.value == 'no' %}checked{% endif %}>
+                                <label class="form-check-label" for="recommendNo"><i class="fas fa-thumbs-down text-danger me-1"></i> No</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="would_recommend" id="recommendMaybe" value="maybe" {% if form.would_recommend.value == 'maybe' %}checked{% endif %}>
+                                <label class="form-check-label" for="recommendMaybe"><i class="fas fa-meh text-warning me-1"></i> Maybe</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'alumni:alumni_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-1"></i> Submit Feedback
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('#ratingStars input').forEach(input => {
+    input.addEventListener('change', function() {
+        document.querySelectorAll('#ratingStars i').forEach((star, index) => {
+            star.classList.toggle('text-warning', index < parseInt(this.value));
+            star.classList.toggle('text-muted', index >= parseInt(this.value));
+        });
+    });
+});
+</script>
+{% endblock %}

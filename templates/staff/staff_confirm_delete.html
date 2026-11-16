@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Staff - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'staff:staff_list' %}">Staff</a></li>
+<li class="breadcrumb-item active">Delete</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-danger mt-3">
+            <div class="card-body py-4">
+                <div class="text-center mb-4">
+                    <div class="rounded-circle bg-danger d-inline-flex align-items-center justify-content-center text-white mb-3" style="width:60px;height:60px;">
+                        <i class="fas fa-user-slash fa-lg"></i>
+                    </div>
+                    <h4 class="mb-1">Delete Staff Member</h4>
+                    <p class="text-muted mb-0">
+                        Permanently delete <strong>{{ staff.user.get_full_name }}</strong> ({{ staff.employee_id }})?
+                    </p>
+                </div>
+
+                <div class="alert alert-light text-start mb-3">
+                    <ul class="mb-0">
+                        <li><strong>Name:</strong> {{ staff.user.get_full_name }}</li>
+                        <li><strong>Employee ID:</strong> {{ staff.employee_id }}</li>
+                        <li><strong>Department:</strong> {{ staff.department.name|default:"-" }}</li>
+                        <li><strong>Role:</strong> {{ staff.user.get_role_display }}</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-warning mb-3">
+                    <p class="mb-2 fw-bold">Type the code below to confirm:</p>
+                    <div class="bg-white border rounded px-3 py-2 text-center mb-2">
+                        <span class="fw-bold fs-4 text-danger" style="letter-spacing:6px;">{{ confirm_code }}</span>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <input type="text" name="confirm_code" class="form-control text-center" placeholder="Enter confirmation code here" required autofocus autocomplete="off">
+                    </div>
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="{% url 'staff:staff_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-1"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-1"></i> Delete Permanently
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

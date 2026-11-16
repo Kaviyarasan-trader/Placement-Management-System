@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Students - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Students</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item active">Students</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex gap-2">
+        {% if user.role == 'SUPER_ADMIN' or user.role == 'PLACEMENT_OFFICER' or user.role == 'CLASS_ADVISOR' %}
+        <a href="{% url 'students:student_import' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-file-import me-1"></i> Import CSV
+        </a>
+        {% endif %}
+        {% if user.role != 'HOD' %}
+        <a href="{% url 'students:student_export' %}" class="btn btn-outline-success">
+            <i class="fas fa-file-export me-1"></i> Export
+        </a>
+        <a href="{% url 'students:student_delete_all' %}" class="btn btn-outline-danger">
+            <i class="fas fa-trash me-1"></i> Delete All
+        </a>
+        {% endif %}
+        {% if user.role == 'SUPER_ADMIN' or user.role == 'PLACEMENT_OFFICER' or user.role == 'CLASS_ADVISOR' %}
+        <a href="{% url 'students:student_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Add Student
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="get" class="row g-3 mb-4">
+            <div class="col-md-3">
+                <input type="text" name="q" class="form-control" placeholder="Search by name or register number..." value="{{ request.GET.q }}">
+            </div>
+            <div class="col-md-2">
+                <select name="department" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}" {% if request.GET.department == dept.id|slugify %}selected{% endif %}>{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="year" class="form-select">
+                    <option value="">All Years</option>
+                    {% for year in years %}
+                    <option value="{{ year.id }}" {% if request.GET.year == year.id|slugify %}selected{% endif %}>{{ year.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="section" class="form-select">
+                    <option value="">All Sections</option>
+                    {% for sec in sections %}
+                    <option value="{{ sec.id }}" {% if request.GET.section == sec.id|slugify %}selected{% endif %}>{{ sec.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="placed" {% if request.GET.status == 'placed' %}selected{% endif %}>Placed</option>
+                    <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="studentTable">
+                <thead class="table-dark">
+                    <tr>
+                        <th><input type="checkbox" id="selectAll" class="form-check-input"></th>
+                        <th>Photo</th>
+                        <th>Reg No</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Year</th>
+                        <th>Section</th>
+                        <th>CGPA</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td><input type="checkbox" name="selected_students" value="{{ student.id }}" class="form-check-input student-checkbox"></td>
+                        <td>
+                            {% if student.profile_photo %}
+                            <img src="{{ student.profile_photo.url }}" alt="{{ student.full_name }}" class="rounded-circle" width="40" height="40" style="object-fit:cover;">
+                            {% else %}
+                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white" style="width:40px;height:40px;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ student.register_number }}</strong></td>
+                        <td>{{ student.full_name }}</td>
+                        <td>{{ student.department.name }}</td>
+                        <td>{{ student.current_year }}</td>
+                        <td>{{ student.section.name }}</td>
+                        <td>
+                            <span class="badge {% if student.cgpa >= 8.5 %}bg-success{% elif student.cgpa >= 7.0 %}bg-primary{% elif student.cgpa >= 5.0 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                {{ student.cgpa|default:"N/A" }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if student.status == 'active' %}bg-success{% elif student.status == 'placed' %}bg-info{% else %}bg-secondary{% endif %}">
+                                {{ student.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'students:student_detail' student.id %}" class="btn btn-outline-primary" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% if user.role != 'HOD' %}
+                                <a href="{% url 'students:student_update' student.id %}" class="btn btn-outline-warning" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                {% if user.role == 'SUPER_ADMIN' or user.role == 'PLACEMENT_OFFICER' or user.role == 'CLASS_ADVISOR' %}
+                                <a href="{% url 'students:student_confirm_delete' student.id %}" class="btn btn-outline-danger btn-sm" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                                {% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="text-center py-4 text-muted">
+                            <i class="fas fa-users fa-3x mb-3 d-block"></i>
+                            No students found matching your criteria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if students.has_other_pages %}
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="text-muted">
+                Showing {{ students.start_index }} to {{ students.end_index }} of {{ students.paginator.count }} students
+            </div>
+            <nav>
+                <ul class="pagination mb-0">
+                    {% if students.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ students.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"><i class="fas fa-chevron-left"></i></a></li>
+                    {% endif %}
+                    {% for num in students.paginator.page_range %}
+                    <li class="page-item {% if students.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                    </li>
+                    {% endfor %}
+                    {% if students.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ students.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"><i class="fas fa-chevron-right"></i></a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div id="bulkActions" class="position-fixed bottom-0 start-50 translate-middle-x bg-dark text-white px-4 py-3 rounded-top shadow d-none" style="z-index:1050;">
+    <span id="selectedCount" class="me-3">0 selected</span>
+    <button class="btn btn-sm btn-outline-light me-2" onclick="bulkAction('email')">Email</button>
+    <button class="btn btn-sm btn-outline-warning me-2" onclick="bulkAction('export')">Export Selected</button>
+    <button class="btn btn-sm btn-outline-danger" onclick="bulkAction('delete')">Delete</button>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    var deptSelect = document.querySelector('select[name="department"]');
+    var yearSelect = document.querySelector('select[name="year"]');
+    var sectionSelect = document.querySelector('select[name="section"]');
+    var form = deptSelect?.closest('form');
+
+    deptSelect?.addEventListener('change', function(e) {
+        e.stopImmediatePropagation();
+        yearSelect.value = '';
+        sectionSelect.value = '';
+        form.submit();
+    });
+    yearSelect?.addEventListener('change', function(e) {
+        e.stopImmediatePropagation();
+        sectionSelect.value = '';
+        form.submit();
+    });
+    sectionSelect?.addEventListener('change', function(e) {
+        e.stopImmediatePropagation();
+        form.submit();
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Company Visits - {{ company.name }} - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'companies:company_list' %}">Companies</a></li>
+<li class="breadcrumb-item"><a href="{% url 'companies:company_detail' company.id %}">{{ company.name }}</a></li>
+<li class="breadcrumb-item active">Visits</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Company Visits</h2>
+        <p class="text-muted mb-0">Visit records for <strong>{{ company.name }}</strong></p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'companies:company_visit_create' company.id %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Log Visit
+        </a>
+        <a href="{% url 'companies:company_detail' company.id %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back to Company
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Visit Date</th>
+                        <th>Purpose</th>
+                        <th>Notes</th>
+                        <th>Status</th>
+                        <th>Conducted By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for visit in visits %}
+                    <tr>
+                        <td>
+                            <i class="fas fa-calendar-day text-primary me-1"></i>
+                            {{ visit.visit_date|date:"d-M-Y" }}
+                        </td>
+                        <td>{{ visit.purpose|default:"-" }}</td>
+                        <td>{{ visit.notes|truncatewords:15|default:"-" }}</td>
+                        <td>
+                            <span class="badge bg-{% if visit.status == 'completed' %}success{% elif visit.status == 'scheduled' %}primary{% elif visit.status == 'cancelled' %}danger{% else %}warning text-dark{% endif %}">
+                                {{ visit.get_status_display|default:visit.status }}
+                            </span>
+                        </td>
+                        <td>{{ visit.conducted_by|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">
+                            <i class="fas fa-calendar-times fa-3x mb-3 d-block"></i>
+                            No visits recorded for this company yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

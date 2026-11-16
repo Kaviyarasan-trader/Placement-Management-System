@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Semester Marks - {{ student.full_name }} - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+<li class="breadcrumb-item"><a href="{% url 'students:student_detail' student.id %}">{{ student.full_name }}</a></li>
+<li class="breadcrumb-item active">Semester Marks</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Semester Marks</h2>
+        <p class="text-muted mb-0">
+            <i class="fas fa-user-graduate me-1"></i>{{ student.full_name }} &mdash; {{ student.register_number }}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'students:semester_marks_create' student.id %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Add Mark
+        </a>
+        <a href="{% url 'students:student_detail' student.id %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-2x mb-2 opacity-75"></i>
+                <h3 class="mb-0">{{ student.cgpa|default:"N/A" }}</h3>
+                <small>Current CGPA</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-check-circle fa-2x mb-2 opacity-75"></i>
+                <h3 class="mb-0">{{ marks.count }}</h3>
+                <small>Semesters Recorded</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-exclamation-triangle fa-2x mb-2 opacity-75"></i>
+                <h3 class="mb-0">{{ total_arrears|default:"0" }}</h3>
+                <small>Total Arrears</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-award fa-2x mb-2 opacity-75"></i>
+                <h3 class="mb-0">{{ highest_sgpa|default:"N/A" }}</h3>
+                <small>Highest SGPA</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Semester</th>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                        <th>Grade</th>
+                        <th>CGPA</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for mark in marks %}
+                    <tr>
+                        <td><strong>Semester {{ mark.semester }}</strong></td>
+                        <td>{{ mark.subject|default:"-" }}</td>
+                        <td>
+                            <span class="badge bg-{% if mark.marks >= 80 %}success{% elif mark.marks >= 60 %}primary{% elif mark.marks >= 40 %}warning text-dark{% else %}danger{% endif %}">
+                                {{ mark.marks|default:"-" }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if mark.grade %}
+                            <span class="badge bg-secondary">{{ mark.grade }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ mark.cgpa|default:"-" }}</strong></td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'students:semester_marks_update' student.id mark.id %}" class="btn btn-outline-warning" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="fas fa-chart-bar fa-3x mb-3 d-block"></i>
+                            <h5>No Marks Recorded</h5>
+                            <p class="mb-3">Start by adding semester marks for this student.</p>
+                            <a href="{% url 'students:semester_marks_create' student.id %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i> Add First Mark
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

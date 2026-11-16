@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Projects - {{ student.full_name }} - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+<li class="breadcrumb-item"><a href="{% url 'students:student_detail' student.id %}">{{ student.full_name }}</a></li>
+<li class="breadcrumb-item active">Projects</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Projects</h2>
+        <p class="text-muted mb-0">
+            <i class="fas fa-user-graduate me-1"></i>{{ student.full_name }} &mdash; {{ student.register_number }}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'students:student_project_add' student.id %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Add Project
+        </a>
+        <a href="{% url 'students:student_detail' student.id %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-project-diagram fa-2x mb-2 opacity-75"></i>
+                <h3 class="mb-0">{{ projects.count }}</h3>
+                <small>Total Projects</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-calendar-check fa-2x mb-2 opacity-75"></i>
+                <h3 class="mb-0">{{ active_count|default:"0" }}</h3>
+                <small>Active Projects</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-check-double fa-2x mb-2 opacity-75"></i>
+                <h3 class="mb-0">{{ completed_count|default:"0" }}</h3>
+                <small>Completed Projects</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% for project in projects %}
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="fas fa-folder-open me-2 text-primary"></i>{{ project.title }}</h6>
+                {% if project.end_date %}
+                <span class="badge bg-success">Completed</span>
+                {% else %}
+                <span class="badge bg-warning text-dark">In Progress</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">{{ project.description|truncatewords:30|default:"No description provided." }}</p>
+
+                {% if project.technologies %}
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Technologies Used:</small>
+                    {% for tech in project.technologies %}
+                    <span class="badge bg-light text-dark border me-1 mb-1">{{ tech }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="row text-start">
+                    <div class="col-6">
+                        <small class="text-muted d-block">Start Date</small>
+                        <strong>{{ project.start_date|date:"d M Y"|default:"N/A" }}</strong>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted d-block">End Date</small>
+                        <strong>{{ project.end_date|date:"d M Y"|default:"Ongoing" }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5 text-muted">
+                <i class="fas fa-project-diagram fa-4x mb-3 d-block"></i>
+                <h5>No Projects Added</h5>
+                <p class="mb-3">Start by adding academic or personal projects to showcase skills.</p>
+                <a href="{% url 'students:student_project_add' student.id %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i> Add First Project
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

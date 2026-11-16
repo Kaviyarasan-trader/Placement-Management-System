@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Skills - {{ student.full_name }} - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Skills & Proficiency</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'students:student_detail' student.id %}">{{ student.full_name }}</a></li>
+                <li class="breadcrumb-item active">Skills</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'students:student_skill_add' student.id %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Add Skill
+        </a>
+        <a href="{% url 'students:student_detail' student.id %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-2">
+        <div class="card bg-success text-white text-center shadow-sm">
+            <div class="card-body py-3">
+                <h3 class="mb-0">{{ expert_count|default:"0" }}</h3>
+                <small>Expert</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-primary text-white text-center shadow-sm">
+            <div class="card-body py-3">
+                <h3 class="mb-0">{{ advanced_count|default:"0" }}</h3>
+                <small>Advanced</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-warning text-dark text-center shadow-sm">
+            <div class="card-body py-3">
+                <h3 class="mb-0">{{ intermediate_count|default:"0" }}</h3>
+                <small>Intermediate</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card bg-secondary text-white text-center shadow-sm">
+            <div class="card-body py-3">
+                <h3 class="mb-0">{{ beginner_count|default:"0" }}</h3>
+                <small>Beginner</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-dark text-white text-center shadow-sm">
+            <div class="card-body py-3">
+                <h3 class="mb-0">{{ skills.count }}</h3>
+                <small>Total Skills</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">All Skills</h5>
+        <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-primary active" onclick="filterSkills('all', this)">All</button>
+            <button class="btn btn-outline-success" onclick="filterSkills('expert', this)">Expert</button>
+            <button class="btn btn-outline-primary" onclick="filterSkills('advanced', this)">Advanced</button>
+            <button class="btn btn-outline-warning" onclick="filterSkills('intermediate', this)">Intermediate</button>
+            <button class="btn btn-outline-secondary" onclick="filterSkills('beginner', this)">Beginner</button>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if skills %}
+        <div class="row" id="skillsContainer">
+            {% for skill in skills %}
+            <div class="col-md-6 col-lg-4 mb-3 skill-item" data-proficiency="{{ skill.proficiency }}">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="card-title mb-1">{{ skill.name }}</h6>
+                                <span class="badge bg-{% if skill.skill_type == 'technical' %}info{% elif skill.skill_type == 'soft' %}primary{% else %}secondary{% endif %}">
+                                    {{ skill.get_skill_type_display|default:"General" }}
+                                </span>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-light" data-bs-toggle="dropdown">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="{% url 'students:student_skill_add' student.id skill.id %}"><i class="fas fa-edit me-2"></i>Edit</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="{% url 'students:student_skill_confirm_delete' student.id skill.id %}"><i class="fas fa-trash me-2"></i>Remove</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <small class="text-muted">Proficiency</small>
+                                <small class="text-muted">{{ skill.get_proficiency_display }}</small>
+                            </div>
+                            <div class="progress" style="height:8px;">
+                                <div class="progress-bar bg-{% if skill.proficiency == 'expert' %}success{% elif skill.proficiency == 'advanced' %}primary{% elif skill.proficiency == 'intermediate' %}warning{% else %}secondary{% endif %}" 
+                                     style="width:{% if skill.proficiency == 'expert' %}100{% elif skill.proficiency == 'advanced' %}75{% elif skill.proficiency == 'intermediate' %}50{% else %}25{% endif %}%">
+                                </div>
+                            </div>
+                        </div>
+                        {% if skill.years_of_experience %}
+                        <small class="text-muted d-block mt-2">
+                            <i class="fas fa-clock me-1"></i>{{ skill.years_of_experience }} year{{ skill.years_of_experience|pluralize }} experience
+                        </small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="fas fa-cogs fa-4x mb-3 d-block"></i>
+            <h5>No skills added yet</h5>
+            <p>Add technical and soft skills to build a comprehensive profile.</p>
+            <a href="{% url 'students:student_skill_add' student.id %}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i> Add First Skill
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterSkills(proficiency, btn) {
+    document.querySelectorAll('.btn-group .btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.skill-item').forEach(item => {
+        if (proficiency === 'all' || item.dataset.proficiency === proficiency) {
+            item.style.display = '';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

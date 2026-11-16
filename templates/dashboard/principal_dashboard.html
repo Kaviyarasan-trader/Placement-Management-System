@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Principal Dashboard - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Principal Dashboard</h2>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ total_students }}</h3>
+                <small>Total Students</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ total_placed }}</h3>
+                <small>Placed</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ total_companies }}</h3>
+                <small>Companies</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="mb-0 text-success">{{ placement_rate }}%</h3>
+                <small>Placement Rate</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Department-wise Breakdown</h5>
+    </div>
+    <div class="card-body">
+        <canvas id="deptChart" height="300"></canvas>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white"><h5 class="mb-0">Recent Placement Results</h5></div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark"><tr><th>Student</th><th>Company</th><th>Drive</th><th>Result</th><th>Date</th></tr></thead>
+            <tbody>
+                {% for r in recent_results %}
+                <tr>
+                    <td>{{ r.student.full_name|default:"-" }}</td>
+                    <td>{{ r.drive.company.name }}</td>
+                    <td>{{ r.drive.title }}</td>
+                    <td><span class="badge {% if r.result == 'SELECTED' %}bg-success{% else %}bg-danger{% endif %}">{{ r.result }}</span></td>
+                    <td>{{ r.created_at|date:"d M Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center py-4 text-muted">No results yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var ctx = document.getElementById('deptChart');
+if (ctx) {
+    var d = [{% for dept in dept_wise %}{name:'{{ dept.department__name|escapejs }}',v:{{ dept.total }}}{% if not forloop.last %},{% endif %}{% endfor %}];
+    new Chart(ctx,{type:'bar',data:{labels:d.map(x=>x.name),datasets:[{label:'Students',data:d.map(x=>x.v),backgroundColor:['#4e73df','#1cc88a','#36b9cc','#f6c23e']}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+}
+</script>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if section_obj %}Edit{% else %}Create{% endif %} Section - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">{% if section_obj %}Edit{% else %}Add{% endif %} Section</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'academics:department_list' %}">Academics</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'academics:section_list' %}">Sections</a></li>
+                <li class="breadcrumb-item active">{% if section_obj %}Edit{% else %}Create{% endif %}</li>
+            </ol>
+        </nav>
+    </div>
+    <a href="{% url 'academics:section_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Please correct the errors below.
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <br><strong>{{ field|title }}:</strong> {{ error }}
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <h6 class="text-muted border-bottom pb-2 mb-3"><i class="fas fa-info-circle me-2"></i>Section Information</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">Department</label>
+                            {{ form.department }}
+                        </div>
+                        {% if user.role != 'HOD' %}
+                        <div class="col-md-4">
+                            <label class="form-label">Select Existing Year <small class="text-muted">(optional)</small></label>
+                            <select id="id_existing_year" class="form-select">
+                                <option value="">-- Type Year Number instead --</option>
+                            </select>
+                        </div>
+                        {% endif %}
+                        <div class="col-md-4">
+                            <label class="form-label">Year Number <span class="text-danger">*</span></label>
+                            {{ form.year_number }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Year Name</label>
+                            {{ form.year_name }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Section Name <span class="text-danger">*</span></label>
+                            {{ form.name }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Academic Year</label>
+                            {{ form.academic_year }}
+                        </div>
+                    </div>
+
+                    <h6 class="text-muted border-bottom pb-2 mb-3"><i class="fas fa-user-tie me-2"></i>Class Advisor</h6>
+                    <div class="card bg-light border mb-4">
+                        <div class="card-body py-3">
+                            <h6 class="mb-3"><i class="fas fa-user-edit me-2 text-primary"></i>{% if section_obj %}Edit Advisor Account <small class="text-muted">{{ section_obj.class_advisor.email }}</small>{% else %}Create Class Advisor Account{% endif %}</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">First Name <span class="text-danger">*</span></label>
+                                    {{ form.advisor_first_name }}
+                                    {% if form.advisor_first_name.errors %}<div class="text-danger small">{{ form.advisor_first_name.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Last Name</label>
+                                    {{ form.advisor_last_name }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Email <span class="text-danger">*</span></label>
+                                    {{ form.advisor_email }}
+                                    {% if form.advisor_email.errors %}<div class="text-danger small">{{ form.advisor_email.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Password {% if not section_obj %}<span class="text-danger">*</span>{% endif %}</label>
+                                    {{ form.advisor_password }}
+                                    {% if form.advisor_password.errors %}<div class="text-danger small">{{ form.advisor_password.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Confirm Password {% if not section_obj %}<span class="text-danger">*</span>{% endif %}</label>
+                                    {{ form.advisor_confirm_password }}
+                                    {% if form.advisor_confirm_password.errors %}<div class="text-danger small">{{ form.advisor_confirm_password.errors.0 }}</div>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="text-muted border-bottom pb-2 mb-3"><i class="fas fa-cog me-2"></i>Configuration</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">Max Strength <span class="text-danger">*</span></label>
+                            {{ form.max_strength }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Room Number</label>
+                            {{ form.room_number }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Shift</label>
+                            {{ form.shift }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Lab Section</label>
+                            <div class="form-check form-switch mt-2">
+                                {{ form.is_lab_section }}
+                                <label class="form-check-label" for="id_is_lab_section">Lab Section</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Status</label>
+                            <div class="form-check form-switch mt-2">
+                                {{ form.is_active }}
+                                <label class="form-check-label" for="id_is_active">Active</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            {{ form.notes }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <a href="{% url 'academics:section_list' %}" class="btn btn-outline-danger">Cancel</a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-1"></i> {% if section_obj %}Update{% else %}Create{% endif %} Section
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const deptSelect = document.getElementById('id_department');
+const existingYearSelect = document.getElementById('id_existing_year');
+const yearNumberInput = document.getElementById('id_year_number');
+const yearNameInput = document.getElementById('id_year_name');
+
+function loadExistingYears(deptId) {
+    if (!existingYearSelect) return;
+    existingYearSelect.innerHTML = '<option value="">-- Type Year Number instead --</option>';
+    if (deptId) {
+        fetch(`/academics/api/all-years/?department_id=${deptId}`)
+            .then(r => r.json())
+            .then(data => {
+                data.years.forEach(y => {
+                    const opt = document.createElement('option');
+                    opt.value = y.id;
+                    opt.textContent = y.name + ' (Year ' + y.year_number + ')';
+                    opt.dataset.yearNumber = y.year_number;
+                    opt.dataset.yearName = y.name;
+                    existingYearSelect.appendChild(opt);
+                });
+            });
+    }
+}
+
+if (existingYearSelect) {
+    existingYearSelect.addEventListener('change', function() {
+        const opt = this.options[this.selectedIndex];
+        if (!opt || !opt.value) return;
+        if (yearNumberInput) yearNumberInput.value = opt.dataset.yearNumber || '';
+        if (yearNameInput) yearNameInput.value = opt.dataset.yearName || '';
+    });
+}
+
+if (deptSelect) {
+    deptSelect.addEventListener('change', function() {
+        loadExistingYears(this.value);
+    });
+    if (deptSelect.value) {
+        loadExistingYears(deptSelect.value);
+    }
+}
+</script>
+{% endblock %}

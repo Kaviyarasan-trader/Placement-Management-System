@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ alumni.user.get_full_name }} - Alumni - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'alumni:alumni_list' %}">Alumni</a></li>
+<li class="breadcrumb-item active">{{ alumni.user.get_full_name|truncatechars:30 }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">{{ alumni.user.get_full_name }}</h2>
+        <p class="text-muted mb-0">Alumni Profile</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'alumni:alumni_register' alumni.id %}" class="btn btn-primary">
+            <i class="fas fa-edit me-1"></i> Edit Profile
+        </a>
+        <a href="{% url 'alumni:alumni_list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    {% if alumni.user.profile_photo %}
+                    <img src="{{ alumni.user.profile_photo.url }}" alt="{{ alumni.user.get_full_name }}" class="rounded-circle" width="120" height="120" style="object-fit:cover;">
+                    {% else %}
+                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white mx-auto" style="width:120px;height:120px;">
+                        <i class="fas fa-user fa-3x"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                <h4 class="mb-1">{{ alumni.user.get_full_name }}</h4>
+                <p class="text-muted mb-2">{{ alumni.department.name }} | Batch of {{ alumni.graduation_year }}</p>
+                <span class="badge bg-{% if alumni.status == 'employed' %}success{% elif alumni.status == 'higher_studies' %}info{% elif alumni.status == 'entrepreneur' %}warning text-dark{% else %}secondary{% endif %} mb-3">
+                    {{ alumni.get_status_display|default:alumni.status }}
+                </span>
+                <div class="d-flex justify-content-center gap-2">
+                    {% if alumni.email %}
+                    <a href="mailto:{{ alumni.email }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-envelope"></i></a>
+                    {% endif %}
+                    {% if alumni.phone %}
+                    <a href="tel:{{ alumni.phone }}" class="btn btn-outline-success btn-sm"><i class="fas fa-phone"></i></a>
+                    {% endif %}
+                    {% if alumni.linkedin %}
+                    <a href="{{ alumni.linkedin }}" class="btn btn-outline-info btn-sm" target="_blank"><i class="fab fa-linkedin"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Actions</h5>
+            </div>
+            <div class="card-body d-grid gap-2">
+                <a href="{% url 'alumni:alumni_register' alumni.id %}" class="btn btn-outline-primary">
+                    <i class="fas fa-edit me-1"></i> Edit Profile
+                </a>
+                <a href="{% url 'alumni:alumni_feedback_add' %}?alumni={{ alumni.id }}" class="btn btn-outline-success">
+                    <i class="fas fa-comment me-1"></i> Record Feedback
+                </a>
+                <hr>
+                <a href="{% url 'alumni:alumni_list' alumni.id %}" class="btn btn-outline-danger" onclick="return confirm('Are you sure?')">
+                    <i class="fas fa-trash me-1"></i> Remove Alumni
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-user me-2"></i>Personal Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr><td class="text-muted" style="width:45%">Full Name</td><td><strong>{{ alumni.user.get_full_name }}</strong></td></tr>
+                            <tr><td class="text-muted">Register Number</td><td>{{ alumni.register_number|default:"N/A" }}</td></tr>
+                            <tr><td class="text-muted">Date of Birth</td><td>{{ alumni.date_of_birth|date:"d M Y"|default:"N/A" }}</td></tr>
+                            <tr><td class="text-muted">Gender</td><td>{{ alumni.get_gender_display|default:"N/A" }}</td></tr>
+                            <tr><td class="text-muted">Blood Group</td><td>{{ alumni.blood_group|default:"N/A" }}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr><td class="text-muted" style="width:45%">Email</td><td>{{ alumni.email|default:"N/A" }}</td></tr>
+                            <tr><td class="text-muted">Phone</td><td>{{ alumni.phone|default:"N/A" }}</td></tr>
+                            <tr><td class="text-muted">Address</td><td>{{ alumni.address|default:"N/A" }}</td></tr>
+                            <tr><td class="text-muted">LinkedIn</td><td>{% if alumni.linkedin %}<a href="{{ alumni.linkedin }}" target="_blank">Profile</a>{% else %}N/A{% endif %}</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>Academic Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr><td class="text-muted" style="width:45%">Department</td><td><strong>{{ alumni.department.name }}</strong></td></tr>
+                            <tr><td class="text-muted">Course</td><td>{{ alumni.course.name|default:"N/A" }}</td></tr>
+                            <tr><td class="text-muted">Graduation Year</td><td>{{ alumni.graduation_year }}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr><td class="text-muted" style="width:45%">CGPA</td><td>{{ alumni.cgpa|default:"N/A" }}</td></tr>
+                            <tr><td class="text-muted">10th %</td><td>{{ alumni.tenth_percentage|default:"N/A" }}</td></tr>
+                            <tr><td class="text-muted">12th %</td><td>{{ alumni.twelfth_percentage|default:"N/A" }}</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-briefcase me-2"></i>Professional Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr><td class="text-muted" style="width:45%">Current Status</td><td><span class="badge bg-{% if alumni.status == 'employed' %}success{% elif alumni.status == 'higher_studies' %}info{% elif alumni.status == 'entrepreneur' %}warning text-dark{% else %}secondary{% endif %}">{{ alumni.get_status_display|default:alumni.status }}</span></td></tr>
+                            <tr><td class="text-muted">Company</td><td>{{ alumni.current_company|default:"N/A" }}</td></tr>
+                            <tr><td class="text-muted">Designation</td><td>{{ alumni.designation|default:"N/A" }}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr><td class="text-muted" style="width:45%">CTC</td><td>{{ alumni.ctc|default:"N/A" }}</td></tr>
+                            <tr><td class="text-muted">Work Location</td><td>{{ alumni.work_location|default:"N/A" }}</td></tr>
+                            <tr><td class="text-muted">Years of Experience</td><td>{{ alumni.years_of_experience|default:"N/A" }}</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if alumni.skills %}
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-tools me-2"></i>Skills & Expertise</h5>
+            </div>
+            <div class="card-body">
+                {% for skill in alumni.skills_list %}
+                <span class="badge bg-primary me-1 mb-1">{{ skill }}</span>
+                {% empty %}
+                <p class="text-muted mb-0">No skills listed</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

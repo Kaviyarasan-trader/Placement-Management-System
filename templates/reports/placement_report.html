@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block title %}Placement Report - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'reports:report_dashboard' %}">Reports</a></li>
+<li class="breadcrumb-item active">Placement Report</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Placement Report</h2>
+        <p class="text-muted mb-0">Placement statistics and analysis</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'reports:report_dashboard' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i> Back</a>
+        <div class="btn-group">
+            <button class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown"><i class="fas fa-file-export me-1"></i> Export</button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{% url 'reports:export_placements' %}?format=pdf"><i class="fas fa-file-pdf me-2 text-danger"></i>PDF</a></li>
+                <li><a class="dropdown-item" href="{% url 'reports:export_placements' %}?format=excel"><i class="fas fa-file-excel me-2 text-success"></i>Excel</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-2">
+                <label for="academic_year" class="form-label">Academic Year</label>
+                <select name="academic_year" id="academic_year" class="form-select">
+                    <option value="">All Years</option>
+                    <option value="2025-2026" {% if request.GET.academic_year == '2025-2026' %}selected{% endif %}>2025-2026</option>
+                    <option value="2024-2025" {% if request.GET.academic_year == '2024-2025' %}selected{% endif %}>2024-2025</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="department" class="form-label">Department</label>
+                <select name="department" id="department" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}" {% if request.GET.department == dept.id|slugify %}selected{% endif %}>{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="company" class="form-label">Company</label>
+                <select name="company" id="company" class="form-select">
+                    <option value="">All Companies</option>
+                    {% for company in companies %}
+                    <option value="{{ company.id }}" {% if request.GET.company == company.id|slugify %}selected{% endif %}>{{ company.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i> Generate</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-primary">
+            <div class="card-body text-center">
+                <h3 class="text-primary mb-0">{{ total_placed|default:0 }}</h3>
+                <small class="text-muted">Total Placed</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-success">
+            <div class="card-body text-center">
+                <h3 class="text-success mb-0">{{ total_companies|default:0 }}</h3>
+                <small class="text-muted">Companies Visited</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-info">
+            <div class="card-body text-center">
+                <h3 class="text-info mb-0">{{ avg_package|default:"0" }} LPA</h3>
+                <small class="text-muted">Average Package</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-warning">
+            <div class="card-body text-center">
+                <h3 class="text-warning mb-0">{{ highest_package|default:"0" }} LPA</h3>
+                <small class="text-muted">Highest Package</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Placement Status</h5></div>
+            <div class="card-body"><canvas id="placementStatusChart" height="250"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Package Distribution</h5></div>
+            <div class="card-body"><canvas id="packageChart" height="250"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Department-wise Placement</h5></div>
+    <div class="card-body"><canvas id="deptPlacementChart" height="300"></canvas></div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header"><h5 class="mb-0"><i class="fas fa-building me-2"></i>Top Recruiting Companies</h5></div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Company</th>
+                        <th>Students Placed</th>
+                        <th>Avg Package</th>
+                        <th>Highest Package</th>
+                        <th>Sectors</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for company in top_companies %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><strong>{{ company.name }}</strong></td>
+                        <td><span class="badge bg-success">{{ company.placed_count }}</span></td>
+                        <td>{{ company.avg_package|floatformat:2 }} LPA</td>
+                        <td><strong class="text-success">{{ company.highest_package|floatformat:2 }} LPA</strong></td>
+                        <td>{{ company.sector|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center py-4 text-muted">No company data available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const statusCtx = document.getElementById('placementStatusChart');
+if (statusCtx) {
+    new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Placed', 'Not Placed', 'Opted Out'],
+            datasets: [{
+                data: [{{ placed_count|default:0 }}, {{ not_placed_count|default:0 }}, {{ opted_out_count|default:0 }}],
+                backgroundColor: ['#198754', '#dc3545', '#6c757d']
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+}
+const pkgCtx = document.getElementById('packageChart');
+if (pkgCtx) {
+    new Chart(pkgCtx, {
+        type: 'bar',
+        data: {
+            labels: ['< 3 LPA', '3-5 LPA', '5-8 LPA', '8-12 LPA', '12-20 LPA', '> 20 LPA'],
+            datasets: [{
+                label: 'Students',
+                data: [{% for range in package_ranges %}{{ range.count }},{% endfor %}],
+                backgroundColor: ['#dc3545', '#fd7e14', '#ffc107', '#198754', '#0d6efd', '#6f42c1']
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+}
+const deptCtx = document.getElementById('deptPlacementChart');
+if (deptCtx) {
+    new Chart(deptCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for dept in dept_placement_data %}'{{ dept.name }}',{% endfor %}],
+            datasets: [{
+                label: 'Placed',
+                data: [{% for dept in dept_placement_data %}{{ dept.placed }},{% endfor %}],
+                backgroundColor: '#198754'
+            }, {
+                label: 'Not Placed',
+                data: [{% for dept in dept_placement_data %}{{ dept.not_placed }},{% endfor %}],
+                backgroundColor: '#dc3545'
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
+    });
+}
+</script>
+{% endblock %}

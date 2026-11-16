@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+
+{% block title %}Placement Configuration - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Placement Eligibility Configuration</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'academics:department_list' %}">Academics</a></li>
+                <li class="breadcrumb-item active">Placement Config</li>
+            </ol>
+        </nav>
+    </div>
+    <a href="{% url 'academics:department_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back
+    </a>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>Academic Eligibility Criteria</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">CGPA Requirements</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Minimum CGPA to be Eligible</label>
+                                <input type="number" name="min_cgpa" class="form-control" value="{{ config.min_cgpa|default:'6.0' }}" step="0.01" min="0" max="10">
+                                <div class="form-text">Students below this CGPA will be marked ineligible</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Minimum CGPA for Top Companies</label>
+                                <input type="number" name="min_cgpa_premium" class="form-control" value="{{ config.min_cgpa_premium|default:'8.0' }}" step="0.01" min="0" max="10">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Minimum 10th Percentage</label>
+                                <input type="number" name="min_tenth_pct" class="form-control" value="{{ config.min_tenth_pct|default:'60' }}" min="0" max="100">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Minimum 12th/Diploma Percentage</label>
+                                <input type="number" name="min_twelfth_pct" class="form-control" value="{{ config.min_twelfth_pct|default:'60' }}" min="0" max="100">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Backlog Rules</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Maximum Active Backlogs Allowed</label>
+                                <input type="number" name="max_backlogs" class="form-control" value="{{ config.max_backlogs|default:'0' }}" min="0">
+                                <div class="form-text">Set 0 to disallow any active backlogs</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Maximum Total Backlogs (Cleared)</label>
+                                <input type="number" name="max_total_backlogs" class="form-control" value="{{ config.max_total_backlogs|default:'5' }}" min="0">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Allowed Arrears in Current Semester</label>
+                                <input type="number" name="max_current_arrears" class="form-control" value="{{ config.max_current_arrears|default:'0' }}" min="0">
+                            </div>
+                            <div class="form-check form-switch mt-4">
+                                <input type="checkbox" name="allow_cleared_backlogs" class="form-check-input" id="allowCleared" checked>
+                                <label class="form-check-label" for="allowCleared">Students with cleared backlogs are eligible</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Process Configuration</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Attendance & Disciplinary</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Minimum Attendance % Required</label>
+                                <input type="number" name="min_attendance" class="form-control" value="{{ config.min_attendance|default:'75' }}" min="0" max="100">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Maximum Detentions Allowed</label>
+                                <input type="number" name="max_detentions" class="form-control" value="{{ config.max_detentions|default:'3' }}" min="0">
+                            </div>
+                            <div class="form-check form-switch mb-3">
+                                <input type="checkbox" name="require_no_pending_disciplinary" class="form-check-input" id="discCheck" checked>
+                                <label class="form-check-label" for="discCheck">No pending disciplinary actions</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Registration Rules</h6>
+                            <div class="mb-3">
+                                <label class="form-label">Registration Deadline (days before drive)</label>
+                                <input type="number" name="registration_deadline_days" class="form-control" value="{{ config.registration_deadline_days|default:'3' }}" min="1">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Minimum Years of Study</label>
+                                <select name="min_year_of_study" class="form-select">
+                                    {% for i in "1,2,3,4" %}
+                                    <option value="{{ i }}" {% if config.min_year_of_study|stringformat:"d" == i %}selected{% endif %}>Year {{ i }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-check form-switch mb-3">
+                                <input type="checkbox" name="allow_multi_offers" class="form-check-input" id="multiOffer" checked>
+                                <label class="form-check-label" for="multiOffer">Allow students to hold multiple offers</label>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Max Offers Per Student</label>
+                                <input type="number" name="max_offers_per_student" class="form-control" value="{{ config.max_offers_per_student|default:'2' }}" min="1" max="10">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i>Required Documents</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Select the documents required from students before they can participate in placement drives.</p>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="doc_resume" class="form-check-input" id="docResume" checked>
+                                <label class="form-check-label" for="docResume">Updated Resume/CV</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="doc_photo" class="form-check-input" id="docPhoto" checked>
+                                <label class="form-check-label" for="docPhoto">Passport Size Photo</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="doc_marksheet" class="form-check-input" id="docMark" checked>
+                                <label class="form-check-label" for="docMark">All Semester Mark Sheets</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="doc_aadhaar" class="form-check-input" id="docAadhaar" checked>
+                                <label class="form-check-label" for="docAadhaar">Aadhaar Card</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="doc_pan" class="form-check-input" id="docPan">
+                                <label class="form-check-label" for="docPan">PAN Card</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="doc_tc" class="form-check-input" id="docTC">
+                                <label class="form-check-label" for="docTC">Transfer Certificate</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="doc_conduct" class="form-check-input" id="docConduct" checked>
+                                <label class="form-check-label" for="docConduct">Conduct Certificate</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="doc_noc" class="form-check-input" id="docNOC">
+                                <label class="form-check-label" for="docNOC">NOC from College</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="doc_bank" class="form-check-input" id="docBank" checked>
+                                <label class="form-check-label" for="docBank">Bank Passbook Copy</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-envelope me-2"></i>Notification Settings</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mb-3">
+                                <input type="checkbox" name="notify_email" class="form-check-input" id="notifyEmail" checked>
+                                <label class="form-check-label" for="notifyEmail">Send email notifications for drives</label>
+                            </div>
+                            <div class="form-check form-switch mb-3">
+                                <input type="checkbox" name="notify_sms" class="form-check-input" id="notifySMS">
+                                <label class="form-check-label" for="notifySMS">Send SMS notifications</label>
+                            </div>
+                            <div class="form-check form-switch mb-3">
+                                <input type="checkbox" name="notify_parent" class="form-check-input" id="notifyParent">
+                                <label class="form-check-label" for="notifyParent">Notify parents on selection</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Notify before drive (hours)</label>
+                                <input type="number" name="notify_before_hours" class="form-control" value="{{ config.notify_before_hours|default:'24' }}" min="1">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Auto-generate Offer Letters</label>
+                                <select name="auto_offer_letter" class="form-select">
+                                    <option value="true">Yes</option>
+                                    <option value="false" selected>No</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-eye me-2"></i>Preview Rules</h5>
+                </div>
+                <div class="card-body">
+                    <h6 class="text-muted">Eligibility Summary</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Min CGPA: <strong>6.0</strong></li>
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Max Active Backlogs: <strong>0</strong></li>
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Min Attendance: <strong>75%</strong></li>
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Min 10th %: <strong>60%</strong></li>
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Min Year: <strong>2nd Year</strong></li>
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Max Offers: <strong>2</strong></li>
+                    </ul>
+                    <hr>
+                    <h6 class="text-muted">Required Documents</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-1"><i class="fas fa-file-pdf text-danger me-2"></i>Updated Resume/CV</li>
+                        <li class="mb-1"><i class="fas fa-file-image text-primary me-2"></i>Passport Photo</li>
+                        <li class="mb-1"><i class="fas fa-file-alt text-info me-2"></i>All Mark Sheets</li>
+                        <li class="mb-1"><i class="fas fa-id-card text-warning me-2"></i>Aadhaar Card</li>
+                        <li class="mb-1"><i class="fas fa-file-alt text-success me-2"></i>Conduct Certificate</li>
+                        <li class="mb-1"><i class="fas fa-university text-secondary me-2"></i>Bank Passbook</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-save me-2"></i>Save Configuration
+                        </button>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'academics:department_list' %}" class="text-muted small">Cancel and go back</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

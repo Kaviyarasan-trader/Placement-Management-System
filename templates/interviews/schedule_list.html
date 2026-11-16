@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Interview Schedules - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Interview Schedules</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item active">Schedules</li>
+            </ol>
+        </nav>
+    </div>
+    <div>
+        <a href="{% url 'interviews:schedule_bulk_create' %}" class="btn btn-outline-primary me-2"><i class="fas fa-layer-group me-1"></i> Bulk Create</a>
+        <a href="{% url 'interviews:schedule_create' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Add Schedule</a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr><th>Student</th><th>Round</th><th>Date</th><th>Time</th><th>Venue</th><th>Status</th><th>Result</th></tr>
+                </thead>
+                <tbody>
+                    {% for schedule in schedules %}
+                    <tr>
+                        <td>{{ schedule.student.full_name|default:"-" }}</td>
+                        <td>{{ schedule.round.name|default:"-" }}</td>
+                        <td>{{ schedule.scheduled_date|date:"d M Y" }}</td>
+                        <td>{{ schedule.scheduled_time|time:"H:i" }}</td>
+                        <td>{{ schedule.venue|default:"-" }}</td>
+                        <td><span class="badge {% if schedule.status == 'COMPLETED' %}bg-success{% elif schedule.status == 'SCHEDULED' %}bg-primary{% elif schedule.status == 'CONFIRMED' %}bg-info{% elif schedule.status == 'CANCELLED' %}bg-danger{% else %}bg-secondary{% endif %}">{{ schedule.get_status_display }}</span></td>
+                        <td>-</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted"><i class="fas fa-calendar fa-3x mb-3 d-block"></i>No schedules found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

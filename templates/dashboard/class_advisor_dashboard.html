@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Class Advisor Dashboard - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Class Advisor Dashboard</h2>
+    <p class="text-muted">Section: {{ section.name|default:"Not Assigned" }}</p>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4"><div class="card bg-primary text-white shadow-sm"><div class="card-body text-center"><h3 class="mb-0">{{ total_students }}</h3><small>Total Students</small></div></div></div>
+    <div class="col-md-4"><div class="card bg-success text-white shadow-sm"><div class="card-body text-center"><h3 class="mb-0">{{ placed }}</h3><small>Placed</small></div></div></div>
+    <div class="col-md-4"><div class="card shadow-sm"><div class="card-body text-center"><h3 class="mb-0 text-success">{{ placement_rate }}%</h3><small>Placement Rate</small></div></div></div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white"><h5 class="mb-0">My Students</h5></div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark"><tr><th>Reg No</th><th>Name</th><th>Year</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>{{ s.register_number }}</td>
+                    <td>{{ s.full_name }}</td>
+                    <td>{{ s.current_year }}</td>
+                    <td><span class="badge bg-success">{{ s.status }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center py-4 text-muted">No students assigned.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

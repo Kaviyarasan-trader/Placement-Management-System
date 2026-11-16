@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Dashboard</h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="mb-0">{{ total_students }}</h3>
+                        <small>Total Students</small>
+                    </div>
+                    <i class="fas fa-user-graduate fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="mb-0">{{ total_placed }}</h3>
+                        <small>Students Placed</small>
+                    </div>
+                    <i class="fas fa-check-circle fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="mb-0">{{ total_companies }}</h3>
+                        <small>Partner Companies</small>
+                    </div>
+                    <i class="fas fa-building fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="mb-0">{{ active_drives }}</h3>
+                        <small>Active Drives</small>
+                    </div>
+                    <i class="fas fa-briefcase fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-secondary text-white shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ total_alumni }}</h3>
+                <small>Alumni</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6 class="mb-2">Placement Rate</h6>
+                <div class="progress" style="height: 25px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ placement_rate }}%">
+                        {{ placement_rate }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Department-wise Students</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="deptChart" height="300"></canvas>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Recent Placement Results</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-dark">
+                            <tr><th>Student</th><th>Company</th><th>Drive</th><th>Result</th><th>Date</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for result in recent_results %}
+                            <tr>
+                                <td>{{ result.student.full_name|default:"-" }}</td>
+                                <td>{{ result.drive.company.name }}</td>
+                                <td>{{ result.drive.title }}</td>
+                                <td><span class="badge {% if result.result == 'SELECTED' %}bg-success{% elif result.result == 'REJECTED' %}bg-danger{% else %}bg-warning{% endif %}">{{ result.result }}</span></td>
+                                <td>{{ result.created_at|date:"d M Y" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center py-4 text-muted">No results yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-calendar me-2"></i>Upcoming Drives</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for drive in upcoming_drives %}
+                <a href="{% url 'placements:drive_detail' drive.id %}" class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between">
+                        <h6 class="mb-1">{{ drive.company.name }}</h6>
+                        <span class="badge bg-info">{{ drive.status }}</span>
+                    </div>
+                    <small class="text-muted">{{ drive.title }} | {{ drive.drive_date|date:"d M Y" }}</small>
+                </a>
+                {% empty %}
+                <div class="list-group-item text-center text-muted py-4">No upcoming drives</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-rocket me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'students:student_list' %}" class="btn btn-outline-primary"><i class="fas fa-user-graduate me-2"></i>Manage Students</a>
+                    <a href="{% url 'placements:drive_create' %}" class="btn btn-outline-success"><i class="fas fa-plus me-2"></i>Create Drive</a>
+                    <a href="{% url 'companies:company_list' %}" class="btn btn-outline-info"><i class="fas fa-building me-2"></i>Companies</a>
+                    <a href="{% url 'reports:report_dashboard' %}" class="btn btn-outline-warning"><i class="fas fa-chart-bar me-2"></i>Reports</a>
+                    <a href="{% url 'analytics:placement_analytics' %}" class="btn btn-outline-secondary"><i class="fas fa-chart-line me-2"></i>Analytics</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+var ctx = document.getElementById('deptChart');
+if (ctx) {
+    var deptData = [
+        {% for dept in dept_wise %}
+        { name: '{{ dept.department__name|escapejs }}', count: {{ dept.total }} }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: deptData.map(d => d.name),
+            datasets: [{
+                label: 'Students',
+                data: deptData.map(d => d.count),
+                backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b', '#858796']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+}
+</script>
+{% endblock %}

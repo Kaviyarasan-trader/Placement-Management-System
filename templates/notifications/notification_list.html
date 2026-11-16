@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Notifications</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Notifications</h2>
+        <p class="text-muted mb-0">Manage and view all your notifications</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'notifications:notification_send_bulk' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-paper-plane me-1"></i> Bulk Send
+        </a>
+        <a href="{% url 'notifications:notification_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Send Notification
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Search notifications..." value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-2">
+                <select name="type" class="form-select">
+                    <option value="">All Types</option>
+                    <option value="info" {% if request.GET.type == 'info' %}selected{% endif %}>Info</option>
+                    <option value="success" {% if request.GET.type == 'success' %}selected{% endif %}>Success</option>
+                    <option value="warning" {% if request.GET.type == 'warning' %}selected{% endif %}>Warning</option>
+                    <option value="danger" {% if request.GET.type == 'danger' %}selected{% endif %}>Danger</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="unread" {% if request.GET.status == 'unread' %}selected{% endif %}>Unread</option>
+                    <option value="read" {% if request.GET.status == 'read' %}selected{% endif %}>Read</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="date_from" class="form-control" value="{{ request.GET.date_from }}" placeholder="From Date">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i> Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="fas fa-bell me-2"></i>All Notifications</h5>
+        <div class="d-flex align-items-center gap-3">
+            <span class="badge bg-primary">{{ unread_count|default:0 }} Unread</span>
+            {% if notifications %}
+            <form method="post" action="{% url 'notifications:notification_mark_all_read' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-success">
+                    <i class="fas fa-check-double me-1"></i> Mark All Read
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    <div class="card-body p-0">
+        {% if notifications %}
+        <div class="list-group list-group-flush">
+            {% for notification in notifications %}
+            <a href="{% url 'notifications:notification_detail' notification.id %}" class="list-group-item list-group-item-action d-flex align-items-start py-3 {% if not notification.is_read %}list-group-item-light border-start border-primary border-3{% endif %}">
+                <div class="me-3">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center {% if notification.type == 'success' %}bg-success{% elif notification.type == 'warning' %}bg-warning{% elif notification.type == 'danger' %}bg-danger{% else %}bg-primary{% endif %}" style="width:45px;height:45px;">
+                        <i class="fas fa-{{ notification.icon|default:'info-circle' }} text-white"></i>
+                    </div>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="mb-1 {% if not notification.is_read %}fw-bold{% endif %}">
+                                {{ notification.title }}
+                                {% if not notification.is_read %}
+                                <span class="badge bg-primary ms-2" style="font-size:0.6rem;">NEW</span>
+                                {% endif %}
+                            </h6>
+                            <p class="mb-1 text-muted">{{ notification.message|truncatewords:30 }}</p>
+                        </div>
+                        <small class="text-muted text-nowrap ms-3">
+                            <i class="fas fa-clock me-1"></i>{{ notification.created_at|timesince }} ago
+                        </small>
+                    </div>
+                    {% if notification.sender %}
+                    <small class="text-muted">
+                        <i class="fas fa-user me-1"></i>From: {{ notification.sender.get_full_name|default:notification.sender.username }}
+                    </small>
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-bell-slash fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No Notifications Found</h5>
+            <p class="text-muted">You're all caught up!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if notifications.has_other_pages %}
+<div class="d-flex justify-content-between align-items-center mt-3">
+    <div class="text-muted">
+        Showing {{ notifications.start_index }} to {{ notifications.end_index }} of {{ notifications.paginator.count }} notifications
+    </div>
+    <nav>
+        <ul class="pagination mb-0">
+            {% if notifications.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ notifications.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"><i class="fas fa-chevron-left"></i></a></li>
+            {% endif %}
+            {% for num in notifications.paginator.page_range %}
+            <li class="page-item {% if notifications.number == num %}active{% endif %}">
+                <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+            </li>
+            {% endfor %}
+            {% if notifications.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ notifications.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"><i class="fas fa-chevron-right"></i></a></li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+{% endif %}
+{% endblock %}

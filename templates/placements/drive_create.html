@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if drive %}Edit{% else %}Create{% endif %} Placement Drive - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'placements:drive_list' %}">Placement Drives</a></li>
+<li class="breadcrumb-item active">{% if drive %}Edit{% else %}Create{% endif %} Drive</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">{% if drive %}Edit Drive{% else %}Create Placement Drive{% endif %}</h2>
+        <p class="text-muted mb-0">{% if drive %}Update drive details{% else %}Set up a new recruitment drive{% endif %}</p>
+    </div>
+    <a href="{% url 'placements:drive_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back to List
+    </a>
+</div>
+
+{% if form.non_field_errors %}
+<div class="alert alert-danger">
+    <i class="fas fa-exclamation-triangle me-2"></i>
+    {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-briefcase me-2"></i>Drive Details</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <h6 class="text-muted border-bottom pb-2 mb-3"><i class="fas fa-building me-2"></i>Company & Drive Info</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Company <span class="text-danger">*</span></label>
+                            {{ form.company }}
+                            {% if form.company.errors %}<div class="invalid-feedback d-block">{{ form.company.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Drive Title <span class="text-danger">*</span></label>
+                            {{ form.title }}
+                            {% if form.title.errors %}<div class="invalid-feedback d-block">{{ form.title.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Description</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}<div class="invalid-feedback d-block">{{ form.description.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <h6 class="text-muted border-bottom pb-2 mb-3"><i class="fas fa-calendar me-2"></i>Schedule</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Academic Year</label>
+                            {{ form.academic_year }}
+                            {% if form.academic_year.errors %}<div class="invalid-feedback d-block">{{ form.academic_year.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}<div class="invalid-feedback d-block">{{ form.status.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Drive Date <span class="text-danger">*</span></label>
+                            {{ form.drive_date }}
+                            {% if form.drive_date.errors %}<div class="invalid-feedback d-block">{{ form.drive_date.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Registration Deadline</label>
+                            {{ form.registration_deadline }}
+                            {% if form.registration_deadline.errors %}<div class="invalid-feedback d-block">{{ form.registration_deadline.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <h6 class="text-muted border-bottom pb-2 mb-3"><i class="fas fa-criteria me-2"></i>Job & Eligibility</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Job Role <span class="text-danger">*</span></label>
+                            {{ form.job_role }}
+                            {% if form.job_role.errors %}<div class="invalid-feedback d-block">{{ form.job_role.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Job Description</label>
+                            {{ form.job_description }}
+                            {% if form.job_description.errors %}<div class="invalid-feedback d-block">{{ form.job_description.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Minimum Package (LPA)</label>
+                            {{ form.package_min }}
+                            {% if form.package_min.errors %}<div class="invalid-feedback d-block">{{ form.package_min.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Maximum Package (LPA)</label>
+                            {{ form.package_max }}
+                            {% if form.package_max.errors %}<div class="invalid-feedback d-block">{{ form.package_max.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Experience Required</label>
+                            {{ form.experience_required }}
+                            {% if form.experience_required.errors %}<div class="invalid-feedback d-block">{{ form.experience_required.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Skills Required</label>
+                            {{ form.skills_required }}
+                            {% if form.skills_required.errors %}<div class="invalid-feedback d-block">{{ form.skills_required.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Bond Details</label>
+                            {{ form.bond_details }}
+                            {% if form.bond_details.errors %}<div class="invalid-feedback d-block">{{ form.bond_details.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Eligible Years (comma-separated)</label>
+                            {{ form.eligible_years }}
+                            {% if form.eligible_years.errors %}<div class="invalid-feedback d-block">{{ form.eligible_years.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Min 10th %</label>
+                            <div class="input-group">
+                                {{ form.min_10th_percentage }}
+                                <span class="input-group-text">%</span>
+                            </div>
+                            {% if form.min_10th_percentage.errors %}<div class="invalid-feedback d-block">{{ form.min_10th_percentage.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Min 11th %</label>
+                            <div class="input-group">
+                                {{ form.min_11th_percentage }}
+                                <span class="input-group-text">%</span>
+                            </div>
+                            {% if form.min_11th_percentage.errors %}<div class="invalid-feedback d-block">{{ form.min_11th_percentage.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Min 12th %</label>
+                            <div class="input-group">
+                                {{ form.min_12th_percentage }}
+                                <span class="input-group-text">%</span>
+                            </div>
+                            {% if form.min_12th_percentage.errors %}<div class="invalid-feedback d-block">{{ form.min_12th_percentage.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Eligible Departments</label>
+                            <div class="row g-2">
+                                {% for dept in departments %}
+                                <div class="col-md-4 col-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="departments" value="{{ dept.id }}" id="dept-{{ dept.id }}" {% if dept.id in selected_departments %}checked{% endif %}>
+                                        <label class="form-check-label" for="dept-{{ dept.id }}">{{ dept.name }}</label>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <p class="text-muted">No departments available</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'placements:drive_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i> {% if drive %}Update Drive{% else %}Create Drive{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Guidelines</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Select the correct company</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Set eligibility criteria carefully</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Drive date should be in the future</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Registration deadline before drive date</li>
+                    <li><i class="fas fa-exclamation-triangle text-warning me-2"></i> Generate eligibility after creating the drive</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

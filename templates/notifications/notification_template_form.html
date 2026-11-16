@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if template %}Edit Template{% else %}Create Template{% endif %} - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'notifications:notification_list' %}">Notifications</a></li>
+<li class="breadcrumb-item"><a href="{% url 'notifications:notification_template_list' %}">Templates</a></li>
+<li class="breadcrumb-item active">{% if template %}Edit{% else %}Create{% endif %} Template</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">{% if template %}Edit Template{% else %}Create Template{% endif %}</h2>
+        <p class="text-muted mb-0">{% if template %}Update the notification template{% else %}Create a new reusable notification template{% endif %}</p>
+    </div>
+    <a href="{% url 'notifications:notification_template_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back to Templates
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i>Template Details</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Template Name <span class="text-danger">*</span></label>
+                        <input type="text" name="name" id="name" class="form-control {% if form.name.errors %}is-invalid{% endif %}" value="{{ form.name.value|default:'' }}" placeholder="e.g., Placement Drive Alert" required>
+                        {% if form.name.errors %}
+                        <div class="invalid-feedback">{{ form.name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
+                            <select name="category" id="category" class="form-select {% if form.category.errors %}is-invalid{% endif %}" required>
+                                <option value="">Select Category</option>
+                                <option value="placement" {% if form.category.value == 'placement' %}selected{% endif %}>Placement</option>
+                                <option value="training" {% if form.category.value == 'training' %}selected{% endif %}>Training</option>
+                                <option value="academic" {% if form.category.value == 'academic' %}selected{% endif %}>Academic</option>
+                                <option value="event" {% if form.category.value == 'event' %}selected{% endif %}>Event</option>
+                                <option value="general" {% if form.category.value == 'general' %}selected{% endif %}>General</option>
+                            </select>
+                            {% if form.category.errors %}
+                            <div class="invalid-feedback">{{ form.category.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="type" class="form-label">Notification Type <span class="text-danger">*</span></label>
+                            <select name="type" id="type" class="form-select {% if form.type.errors %}is-invalid{% endif %}" required>
+                                <option value="">Select Type</option>
+                                <option value="info" {% if form.type.value == 'info' %}selected{% endif %}>Info</option>
+                                <option value="success" {% if form.type.value == 'success' %}selected{% endif %}>Success</option>
+                                <option value="warning" {% if form.type.value == 'warning' %}selected{% endif %}>Warning</option>
+                                <option value="danger" {% if form.type.value == 'danger' %}selected{% endif %}>Danger</option>
+                            </select>
+                            {% if form.type.errors %}
+                            <div class="invalid-feedback">{{ form.type.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="subject" class="form-label">Subject <span class="text-danger">*</span></label>
+                        <input type="text" name="subject" id="subject" class="form-control {% if form.subject.errors %}is-invalid{% endif %}" value="{{ form.subject.value|default:'' }}" placeholder="Email/notification subject line" required>
+                        {% if form.subject.errors %}
+                        <div class="invalid-feedback">{{ form.subject.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="body" class="form-label">Message Body <span class="text-danger">*</span></label>
+                        <textarea name="body" id="body" class="form-control {% if form.body.errors %}is-invalid{% endif %}" rows="8" placeholder="Enter the notification body. You can use variables like {student_name}, {company_name}, {date}..." required>{{ form.body.value|default:'' }}</textarea>
+                        {% if form.body.errors %}
+                        <div class="invalid-feedback">{{ form.body.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Use <code>{variable_name}</code> for dynamic content. Common variables: <code>{student_name}</code>, <code>{company_name}</code>, <code>{date}</code>, <code>{time}</code>, <code>{venue}</code>, <code>{deadline}</code>.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <input type="text" name="description" id="description" class="form-control" value="{{ form.description.value|default:'' }}" placeholder="Brief description of when to use this template">
+                    </div>
+
+                    <hr>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'notifications:notification_template_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i> {% if template %}Update Template{% else %}Create Template{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-eye me-2"></i>Preview</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info mb-0" id="templatePreview">
+                    <h6 id="previewSubject">{{ form.subject.value|default:"Template Subject" }}</h6>
+                    <hr>
+                    <p id="previewBody">{{ form.body.value|default:"Template body will appear here..." }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-question-circle me-2"></i>Available Variables</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><code>{student_name}</code> <small class="text-muted">- Student full name</small></li>
+                    <li class="mb-2"><code>{company_name}</code> <small class="text-muted">- Company name</small></li>
+                    <li class="mb-2"><code>{date}</code> <small class="text-muted">- Event date</small></li>
+                    <li class="mb-2"><code>{time}</code> <small class="text-muted">- Event time</small></li>
+                    <li class="mb-2"><code>{venue}</code> <small class="text-muted">- Venue/location</small></li>
+                    <li class="mb-2"><code>{deadline}</code> <small class="text-muted">- Application deadline</small></li>
+                    <li class="mb-2"><code>{package}</code> <small class="text-muted">- Package amount</small></li>
+                    <li><code>{dept}</code> <small class="text-muted">- Department name</small></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('subject')?.addEventListener('input', function() {
+    document.getElementById('previewSubject').textContent = this.value || 'Template Subject';
+});
+document.getElementById('body')?.addEventListener('input', function() {
+    document.getElementById('previewBody').textContent = this.value || 'Template body will appear here...';
+});
+</script>
+{% endblock %}

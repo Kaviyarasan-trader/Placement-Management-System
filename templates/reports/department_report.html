@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}Department Report - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'reports:report_dashboard' %}">Reports</a></li>
+<li class="breadcrumb-item active">Department Report</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Department Report</h2>
+        <p class="text-muted mb-0">Department-wise statistics and comparisons</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'reports:report_dashboard' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i> Back</a>
+        <div class="btn-group">
+            <button class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown"><i class="fas fa-file-export me-1"></i> Export</button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{% url 'reports:export_students' %}?format=pdf"><i class="fas fa-file-pdf me-2 text-danger"></i>PDF</a></li>
+                <li><a class="dropdown-item" href="{% url 'reports:export_students' %}?format=excel"><i class="fas fa-file-excel me-2 text-success"></i>Excel</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label for="academic_year" class="form-label">Academic Year</label>
+                <select name="academic_year" id="academic_year" class="form-select">
+                    <option value="">All Years</option>
+                    <option value="2025-2026" {% if request.GET.academic_year == '2025-2026' %}selected{% endif %}>2025-2026</option>
+                    <option value="2024-2025" {% if request.GET.academic_year == '2024-2025' %}selected{% endif %}>2024-2025</option>
+                    <option value="2023-2024" {% if request.GET.academic_year == '2023-2024' %}selected{% endif %}>2023-2024</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="department" class="form-label">Department</label>
+                <select name="department" id="department" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}" {% if request.GET.department == dept.id|slugify %}selected{% endif %}>{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i> Generate</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-primary">
+            <div class="card-body text-center">
+                <h3 class="text-primary mb-0">{{ departments_data|length|default:0 }}</h3>
+                <small class="text-muted">Departments</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-success">
+            <div class="card-body text-center">
+                <h3 class="text-success mb-0">{{ total_students|default:0 }}</h3>
+                <small class="text-muted">Total Students</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-info">
+            <div class="card-body text-center">
+                <h3 class="text-info mb-0">{{ avg_placement_rate|default:"0%" }}</h3>
+                <small class="text-muted">Avg Placement Rate</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-warning">
+            <div class="card-body text-center">
+                <h3 class="text-warning mb-0">{{ avg_cgpa|default:"0.0" }}</h3>
+                <small class="text-muted">Overall Avg CGPA</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Placement Rate by Department</h5>
+    </div>
+    <div class="card-body">
+        <canvas id="deptPlacementChart" height="300"></canvas>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-table me-2"></i>Department-wise Data</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Department</th>
+                        <th>Total Students</th>
+                        <th>Active</th>
+                        <th>Placed</th>
+                        <th>Placement %</th>
+                        <th>Avg CGPA</th>
+                        <th>Avg Package</th>
+                        <th>Highest Package</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dept in departments_data %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><strong>{{ dept.name }}</strong></td>
+                        <td>{{ dept.total_students }}</td>
+                        <td>{{ dept.active_students }}</td>
+                        <td><span class="badge bg-success">{{ dept.placed_students }}</span></td>
+                        <td>
+                            <div class="progress" style="height:20px;min-width:100px;">
+                                <div class="progress-bar bg-{% if dept.placement_rate >= 80 %}success{% elif dept.placement_rate >= 60 %}primary{% elif dept.placement_rate >= 40 %}warning{% else %}danger{% endif %}" style="width:{{ dept.placement_rate }}%">{{ dept.placement_rate|floatformat:1 }}%</div>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-primary">{{ dept.avg_cgpa|floatformat:2 }}</span></td>
+                        <td>{{ dept.avg_package|floatformat:2 }} LPA</td>
+                        <td><strong class="text-success">{{ dept.highest_package|floatformat:2 }} LPA</strong></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-4 text-muted">No department data available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const ctx = document.getElementById('deptPlacementChart');
+if (ctx) {
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: [{% for dept in departments_data %}'{{ dept.name }}',{% endfor %}],
+            datasets: [{
+                label: 'Placement Rate (%)',
+                data: [{% for dept in departments_data %}{{ dept.placement_rate }},{% endfor %}],
+                backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }, {
+                label: 'Avg CGPA (x10)',
+                data: [{% for dept in departments_data %}{{ dept.avg_cgpa|floatformat:2|multiply:10 }},{% endfor %}],
+                backgroundColor: 'rgba(255, 206, 86, 0.7)',
+                borderColor: 'rgba(255, 206, 86, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 100 } },
+            plugins: { legend: { position: 'top' } }
+        }
+    });
+}
+</script>
+{% endblock %}

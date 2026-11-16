@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ company.name }} - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'companies:company_list' %}">Companies</a></li>
+<li class="breadcrumb-item active">{{ company.name }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">{{ company.name }}</h2>
+        <p class="text-muted mb-0">
+            <span class="badge bg-{% if company.is_active %}success{% else %}secondary{% endif %} me-2">
+                {{ company.is_active|yesno:"Active,Inactive" }}
+            </span>
+            {% if company.industry %}<span class="text-muted">{{ company.industry }}</span>{% endif %}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'companies:company_update' company.id %}" class="btn btn-warning">
+            <i class="fas fa-edit me-1"></i> Edit
+        </a>
+        <a href="{% url 'companies:company_delete' company.id %}" class="btn btn-outline-danger">
+            <i class="fas fa-trash me-1"></i> Delete
+        </a>
+        <a href="{% url 'companies:company_list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center">
+                <div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center text-white mb-3" style="width:100px;height:100px;">
+                    <i class="fas fa-building fa-3x"></i>
+                </div>
+                <h4 class="mb-1">{{ company.name }}</h4>
+                <p class="text-muted mb-3">{{ company.industry|default:"Industry not specified" }}</p>
+
+                <div class="row text-start mt-3 border-top pt-3">
+                    <div class="col-12 mb-2">
+                        <small class="text-muted d-block">Website</small>
+                        {% if company.website %}
+                        <a href="{{ company.website }}" target="_blank" class="text-break"><i class="fas fa-external-link-alt me-1"></i>{{ company.website }}</a>
+                        {% else %}<strong>N/A</strong>{% endif %}
+                    </div>
+                    <div class="col-12 mb-2">
+                        <small class="text-muted d-block">City</small>
+                        <strong>{{ company.city|default:"N/A" }}, {{ company.state|default:"" }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-dark text-white">
+                <h6 class="mb-0"><i class="fas fa-link me-2"></i>Quick Actions</h6>
+            </div>
+            <div class="list-group list-group-flush">
+                <a href="{% url 'companies:company_hr_create' company.id %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-user-plus me-2 text-primary"></i>Add HR Contact
+                </a>
+                <a href="{% url 'companies:company_document_upload' company.id %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-file-upload me-2 text-success"></i>Upload Document
+                </a>
+                <a href="{% url 'companies:company_visit_create' company.id %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-calendar-plus me-2 text-warning"></i>Log Visit
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <ul class="nav nav-tabs card-header-tabs" id="companyTabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#overview" type="button">
+                            <i class="fas fa-home me-1"></i> Overview
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#hrs" type="button">
+                            <i class="fas fa-users me-1"></i> HR Contacts
+                            <span class="badge bg-primary ms-1">{{ company_hrs|length }}</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#visits" type="button">
+                            <i class="fas fa-calendar me-1"></i> Visits
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="overview">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <h6 class="text-muted border-bottom pb-2">Company Information</h6>
+                                <table class="table table-sm table-borderless">
+                                    <tr><td class="text-muted" style="width:45%">Company Name</td><td><strong>{{ company.name }}</strong></td></tr>
+                                    <tr><td class="text-muted">Industry</td><td>{{ company.industry|default:"N/A" }}</td></tr>
+                                    <tr><td class="text-muted">Website</td><td>{% if company.website %}<a href="{{ company.website }}" target="_blank">{{ company.website }}</a>{% else %}N/A{% endif %}</td></tr>
+                                    <tr><td class="text-muted">Description</td><td>{{ company.description|default:"N/A" }}</td></tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted border-bottom pb-2">Address</h6>
+                                <table class="table table-sm table-borderless">
+                                    <tr><td class="text-muted" style="width:45%">Address</td><td>{{ company.address|default:"N/A" }}</td></tr>
+                                    <tr><td class="text-muted">City</td><td>{{ company.city|default:"N/A" }}</td></tr>
+                                    <tr><td class="text-muted">State</td><td>{{ company.state|default:"N/A" }}</td></tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted border-bottom pb-2">Contact</h6>
+                                <table class="table table-sm table-borderless">
+                                    <tr><td class="text-muted" style="width:45%">Email</td><td>{{ company.email|default:"N/A" }}</td></tr>
+                                    <tr><td class="text-muted">Phone</td><td>{{ company.phone|default:"N/A" }}</td></tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="hrs">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">HR Contacts</h6>
+                            <a href="{% url 'companies:company_hr_create' company.id %}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-plus me-1"></i> Add HR
+                            </a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light">
+                                    <tr><th>Name</th><th>Email</th><th>Phone</th><th>Primary</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for hr in company_hrs %}
+                                    <tr>
+                                        <td><strong>{{ hr.name }}</strong></td>
+                                        <td>{{ hr.email|default:"-" }}</td>
+                                        <td>{{ hr.phone|default:"-" }}</td>
+                                        <td>
+                                            {% if hr.is_primary %}
+                                            <span class="badge bg-success"><i class="fas fa-check me-1"></i>Primary</span>
+                                            {% else %}
+                                            <span class="badge bg-secondary">No</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr><td colspan="4" class="text-center text-muted">No HR contacts added yet</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="visits">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">Company Visits</h6>
+                            <a href="{% url 'companies:company_visit_create' company.id %}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-plus me-1"></i> Log Visit
+                            </a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light">
+                                    <tr><th>Date</th><th>Purpose</th><th>Status</th><th>Conducted By</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for visit in recent_visits %}
+                                    <tr>
+                                        <td>{{ visit.visit_date|date:"d-M-Y" }}</td>
+                                        <td>{{ visit.purpose|truncatewords:10 }}</td>
+                                        <td>
+                                            <span class="badge bg-{% if visit.status == 'completed' %}success{% elif visit.status == 'scheduled' %}primary{% elif visit.status == 'cancelled' %}danger{% else %}warning text-dark{% endif %}">
+                                                {{ visit.get_status_display|default:visit.status }}
+                                            </span>
+                                        </td>
+                                        <td>{{ visit.conducted_by|default:"-" }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr><td colspan="4" class="text-center text-muted">No visits recorded yet</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block title %}Staff - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Staff</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Staff Management</h2>
+        <p class="text-muted mb-0">Manage all staff members and their roles</p>
+    </div>
+    {% if user.role != 'HOD' %}
+    <div class="d-flex gap-2">
+        <a href="{% url 'staff:staff_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Add Staff
+        </a>
+        <a href="{% url 'staff:staff_delete_all' %}" class="btn btn-outline-danger">
+            <i class="fas fa-trash me-1"></i> Delete All
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end staff-filter-form">
+            <div class="col-md-3">
+                <label class="form-label small text-muted">Search</label>
+                <input type="text" name="search" class="form-control" placeholder="Search by name or employee ID..." value="{{ request.GET.search }}">
+            </div>
+            {% if user.role != 'HOD' %}
+            <div class="col-md-2">
+                <label class="form-label small text-muted">Department</label>
+                <select name="department" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}" {% if request.GET.department == dept.id|slugify %}selected{% endif %}>{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted">Role</label>
+                <select name="role" class="form-select">
+                    <option value="">All Roles</option>
+                    <option value="PLACEMENT_OFFICER" {% if request.GET.role == 'PLACEMENT_OFFICER' %}selected{% endif %}>Placement Officer</option>
+                    <option value="HOD" {% if request.GET.role == 'HOD' %}selected{% endif %}>HOD</option>
+                    <option value="CLASS_ADVISOR" {% if request.GET.role == 'CLASS_ADVISOR' %}selected{% endif %}>Class Advisor</option>
+                    <option value="PRINCIPAL" {% if request.GET.role == 'PRINCIPAL' %}selected{% endif %}>Principal</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                </select>
+            </div>
+            {% endif %}
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i> Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-primary">
+            <div class="card-body text-center">
+                <h4 class="text-primary mb-0">{{ total_staff|default:0 }}</h4>
+                <small class="text-muted">Total Staff</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-success">
+            <div class="card-body text-center">
+                <h4 class="text-success mb-0">{{ active_staff|default:0 }}</h4>
+                <small class="text-muted">Active</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-info">
+            <div class="card-body text-center">
+                <h4 class="text-info mb-0">{{ placement_officers|default:0 }}</h4>
+                <small class="text-muted">Placement Officers</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-warning">
+            <div class="card-body text-center">
+                <h4 class="text-warning mb-0">{{ departments_count|default:0 }}</h4>
+                <small class="text-muted">Departments</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th><input type="checkbox" id="selectAll" class="form-check-input"></th>
+                        <th>Photo</th>
+                        <th>Employee ID</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for staff in staff_list %}
+                    <tr>
+                        <td><input type="checkbox" name="selected_staff" value="{{ staff.id }}" class="form-check-input staff-checkbox"></td>
+                        <td>
+                            {% if staff.user.profile_photo %}
+                            <img src="{{ staff.user.profile_photo.url }}" alt="{{ staff.user.get_full_name }}" class="rounded-circle" width="40" height="40" style="object-fit:cover;">
+                            {% else %}
+                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white" style="width:40px;height:40px;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ staff.employee_id }}</strong></td>
+                        <td>{{ staff.user.get_full_name }}</td>
+                        <td>{{ staff.department.name|default:"-" }}</td>
+                        <td>{{ staff.designation|default:"-" }}</td>
+                        <td>
+                            <span class="badge bg-{% if staff.user.role == 'PLACEMENT_OFFICER' %}primary{% elif staff.user.role == 'HOD' %}info{% elif staff.user.role == 'PRINCIPAL' %}warning text-dark{% elif staff.user.role == 'CLASS_ADVISOR' %}success{% else %}secondary{% endif %}">
+                                {{ staff.user.get_role_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if staff.is_active %}success{% else %}danger{% endif %}">
+                                {% if staff.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'staff:staff_detail' staff.id %}" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
+                                <a href="{% url 'staff:staff_update' staff.id %}" class="btn btn-outline-warning" title="Edit"><i class="fas fa-edit"></i></a>
+                                {% if user.role == 'HOD' and staff.user.role == 'CLASS_ADVISOR' %}
+                                <a href="{% url 'staff:staff_delete' staff.id %}" class="btn btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></a>
+                                {% elif user.role != 'HOD' %}
+                                <a href="{% url 'staff:staff_deactivate' staff.id %}" class="btn btn-outline-secondary" title="Deactivate"><i class="fas fa-user-slash"></i></a>
+                                <a href="{% url 'staff:staff_delete' staff.id %}" class="btn btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-4 text-muted">
+                            <i class="fas fa-chalkboard-teacher fa-3x mb-3 d-block"></i>
+                            No staff members found matching your criteria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if staff_list.has_other_pages %}
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="text-muted">
+                Showing {{ staff_list.start_index }} to {{ staff_list.end_index }} of {{ staff_list.paginator.count }} staff
+            </div>
+            <nav>
+                <ul class="pagination mb-0">
+                    {% if staff_list.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ staff_list.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"><i class="fas fa-chevron-left"></i></a></li>
+                    {% endif %}
+                    {% for num in staff_list.paginator.page_range %}
+                    <li class="page-item {% if staff_list.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                    </li>
+                    {% endfor %}
+                    {% if staff_list.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ staff_list.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"><i class="fas fa-chevron-right"></i></a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('selectAll')?.addEventListener('change', function() {
+    document.querySelectorAll('.staff-checkbox').forEach(cb => cb.checked = this.checked);
+});
+</script>
+{% endblock %}

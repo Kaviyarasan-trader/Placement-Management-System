@@ -1,0 +1,357 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ student.full_name }} - Student Profile{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Student Profile</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+                <li class="breadcrumb-item active">{{ student.full_name }}</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'students:student_update' student.id %}" class="btn btn-warning"><i class="fas fa-edit me-1"></i> Edit</a>
+        <a href="{% url 'students:student_confirm_delete' student.id %}" class="btn btn-outline-danger"><i class="fas fa-trash me-1"></i> Delete</a>
+        <a href="{% url 'students:student_list' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i> Back</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center">
+                {% if student.profile_photo %}
+                <img src="{{ student.profile_photo.url }}" alt="{{ student.full_name }}" class="rounded-circle mb-3" width="120" height="120" style="object-fit:cover; border: 4px solid #dee2e6;">
+                {% else %}
+                <div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center text-white mb-3" style="width:120px;height:120px;font-size:3rem;">
+                    <i class="fas fa-user"></i>
+                </div>
+                {% endif %}
+                <h4 class="mb-1">{{ student.full_name }}</h4>
+                <p class="text-muted mb-2">{{ student.register_number }}</p>
+                <span class="badge {% if student.status == 'active' %}bg-success{% elif student.status == 'placed' %}bg-info{% else %}bg-secondary{% endif %} fs-6 mb-3">
+                    {{ student.get_status_display }}
+                </span>
+
+                <div class="row text-start mt-3 border-top pt-3">
+                    <div class="col-6 mb-2">
+                        <small class="text-muted d-block">Department</small>
+                        <strong>{{ student.department.name }}</strong>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <small class="text-muted d-block">Year / Section</small>
+                        <strong>{{ student.current_year }} / {{ student.section.name }}</strong>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <small class="text-muted d-block">CGPA</small>
+                        <strong class="{% if student.cgpa >= 8.5 %}text-success{% elif student.cgpa >= 7.0 %}text-primary{% else %}text-warning{% endif %}">
+                            {{ student.cgpa|default:"N/A" }}
+                        </strong>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <small class="text-muted d-block">Backlogs</small>
+                        <strong class="{% if student.arrear_count > 0 %}text-danger{% else %}text-success{% endif %}">
+                            {{ student.arrear_count|default:"0" }}
+                        </strong>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <small class="text-muted d-block">Phone</small>
+                        <strong>{{ student.phone|default:"N/A" }}</strong>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <small class="text-muted d-block">Email</small>
+                        <strong class="text-break">{{ student.email|default:"N/A" }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-dark text-white">
+                <h6 class="mb-0"><i class="fas fa-link me-2"></i>Quick Links</h6>
+            </div>
+            <div class="list-group list-group-flush">
+                <a href="{% url 'students:semester_marks_list' student.id %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-chart-bar me-2 text-primary"></i>View Marks
+                </a>
+                <a href="{% url 'students:student_skills_list' student.id %}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-cogs me-2 text-success"></i>Manage Skills
+                </a>
+                <a href="#" class="list-group-item list-group-item-action">
+                    <i class="fas fa-file-alt me-2 text-info"></i>Documents
+                </a>
+                <a href="#" class="list-group-item list-group-item-action">
+                    <i class="fas fa-project-diagram me-2 text-warning"></i>Projects
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <ul class="nav nav-tabs card-header-tabs" id="profileTabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#overview" type="button">
+                            <i class="fas fa-home me-1"></i> Overview
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#marks" type="button">
+                            <i class="fas fa-chart-bar me-1"></i> Marks
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#skills" type="button">
+                            <i class="fas fa-cogs me-1"></i> Skills
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#projects" type="button">
+                            <i class="fas fa-project-diagram me-1"></i> Projects
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#certifications" type="button">
+                            <i class="fas fa-certificate me-1"></i> Certifications
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#placement" type="button">
+                            <i class="fas fa-briefcase me-1"></i> Placement
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#documents" type="button">
+                            <i class="fas fa-file me-1"></i> Documents
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="overview">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <h6 class="text-muted border-bottom pb-2">Personal Details</h6>
+                                <table class="table table-sm table-borderless">
+                                    {% if student.date_of_birth %}<tr><td class="text-muted" style="width:40%">Date of Birth</td><td>{{ student.date_of_birth }}</td></tr>{% endif %}
+                                    {% if student.gender %}<tr><td class="text-muted">Gender</td><td>{{ student.get_gender_display }}</td></tr>{% endif %}
+                                    {% if student.blood_group %}<tr><td class="text-muted">Blood Group</td><td>{{ student.blood_group }}</td></tr>{% endif %}
+                                    {% if student.community %}<tr><td class="text-muted">Community</td><td>{{ student.community }}</td></tr>{% endif %}
+                                    {% if student.pan_number %}<tr><td class="text-muted">PAN Number</td><td>{{ student.pan_number }}</td></tr>{% endif %}
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted border-bottom pb-2">Academic Details</h6>
+                                <table class="table table-sm table-borderless">
+                                    {% if student.admission_date %}<tr><td class="text-muted" style="width:40%">Admission Date</td><td>{{ student.admission_date }}</td></tr>{% endif %}
+                                    {% if student.sslc_percentage %}<tr><td class="text-muted">10th %</td><td>{{ student.sslc_percentage }}%</td></tr>{% endif %}
+                                    {% if student.sslc_board %}<tr><td class="text-muted">10th Board</td><td>{{ student.sslc_board }}</td></tr>{% endif %}
+                                    {% if student.sslc_year_of_passing %}<tr><td class="text-muted">10th YOP</td><td>{{ student.sslc_year_of_passing }}</td></tr>{% endif %}
+                                    {% if student.hsc_percentage %}<tr><td class="text-muted">12th %</td><td>{{ student.hsc_percentage }}%</td></tr>{% endif %}
+                                    {% if student.hsc_board %}<tr><td class="text-muted">12th Board</td><td>{{ student.hsc_board }}</td></tr>{% endif %}
+                                    {% if student.hsc_year_of_passing %}<tr><td class="text-muted">12th YOP</td><td>{{ student.hsc_year_of_passing }}</td></tr>{% endif %}
+                                    {% if student.ug_cgpa %}<tr><td class="text-muted">UG CGPA</td><td>{{ student.ug_cgpa }}</td></tr>{% endif %}
+                                    {% if student.ug_year_of_passing %}<tr><td class="text-muted">UG YOP</td><td>{{ student.ug_year_of_passing }}</td></tr>{% endif %}
+                                    {% if student.cgpa %}<tr><td class="text-muted">Current CGPA</td><td><strong>{{ student.cgpa }}</strong></td></tr>{% endif %}
+                                    {% if student.arrear_status %}<tr><td class="text-muted">Arrear Status</td><td>{{ student.arrear_status }}</td></tr>{% endif %}
+                                    {% if student.arrear_count %}<tr><td class="text-muted">Arrear Count</td><td>{{ student.arrear_count }}</td></tr>{% endif %}
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted border-bottom pb-2">Contact Details</h6>
+                                <table class="table table-sm table-borderless">
+                                    {% if student.phone %}<tr><td class="text-muted" style="width:40%">Phone</td><td>{{ student.phone }}</td></tr>{% endif %}
+                                    {% if student.email %}<tr><td class="text-muted">Email</td><td>{{ student.email }}</td></tr>{% endif %}
+                                    {% if student.user.email %}<tr><td class="text-muted">College Email</td><td>{{ student.user.email }}</td></tr>{% endif %}
+                                    {% if student.address_line1 %}<tr><td class="text-muted">Address</td><td>{{ student.address_line1 }}</td></tr>{% endif %}
+                                    {% if student.city %}<tr><td class="text-muted">City</td><td>{{ student.city }}</td></tr>{% endif %}
+                                    {% if student.state %}<tr><td class="text-muted">State</td><td>{{ student.state }}</td></tr>{% endif %}
+                                    {% if student.pincode %}<tr><td class="text-muted">Pincode</td><td>{{ student.pincode }}</td></tr>{% endif %}
+                                    {% if student.alternate_phone %}<tr><td class="text-muted">Alternate Phone</td><td>{{ student.alternate_phone }}</td></tr>{% endif %}
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted border-bottom pb-2">Placement Info</h6>
+                                <table class="table table-sm table-borderless">
+                                    <tr><td class="text-muted" style="width:40%">Placement Eligible</td><td>{% if student.is_placement_eligible %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-danger">No</span>{% endif %}</td></tr>
+                                    <tr><td class="text-muted">Placement Willing</td><td>{% if student.placement_willing %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-danger">No</span>{% endif %}</td></tr>
+                                    {% if student.placement_reason %}<tr><td class="text-muted">Reason</td><td>{{ student.placement_reason }}</td></tr>{% endif %}
+                                    <tr><td class="text-muted">Status</td><td><span class="badge {% if student.status == 'active' %}bg-success{% elif student.status == 'placed' %}bg-info{% else %}bg-secondary{% endif %}">{{ student.get_status_display }}</span></td></tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="marks">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">Semester-wise Marks</h6>
+                            <a href="{% url 'students:semester_marks_create' student.id %}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-plus me-1"></i> Add Marks
+                            </a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Semester</th>
+                                        <th>Subjects</th>
+                                        <th>Credits</th>
+                                        <th>SGPA</th>
+                                        <th>CGPA</th>
+                                        <th>Arrears</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for mark in student.marks.all %}
+                                    <tr>
+                                        <td>Sem {{ mark.semester }}</td>
+                                        <td>{{ mark.total_subjects }}</td>
+                                        <td>{{ mark.total_credits }}</td>
+                                        <td><strong>{{ mark.sgpa }}</strong></td>
+                                        <td>{{ mark.cgpa }}</td>
+                                        <td>
+                                            <span class="badge {% if mark.arrears > 0 %}bg-danger{% else %}bg-success{% endif %}">
+                                                {{ mark.arrears }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr><td colspan="6" class="text-center text-muted">No marks recorded yet</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="skills">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">Technical & Soft Skills</h6>
+                            <a href="{% url 'students:student_skill_add' student.id %}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-plus me-1"></i> Add Skill
+                            </a>
+                        </div>
+                        <div class="row">
+                            {% for skill in student.skills.all %}
+                            <div class="col-md-4 mb-2">
+                                <div class="d-flex justify-content-between align-items-center border rounded p-2">
+                                    <span>{{ skill.name }}</span>
+                                    <span class="badge {% if skill.proficiency == 'expert' %}bg-success{% elif skill.proficiency == 'advanced' %}bg-primary{% elif skill.proficiency == 'intermediate' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                        {{ skill.get_proficiency_display }}
+                                    </span>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="col-12 text-center text-muted py-4">No skills added yet</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="projects">
+                        <h6 class="mb-3">Projects</h6>
+                        <div class="row">
+                            {% for project in student.projects.all %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">{{ project.title }}</h6>
+                                        <p class="card-text small text-muted">{{ project.description|truncatewords:20 }}</p>
+                                        {% if project.technologies %}
+                                        <div>
+                                            {% for tech in project.technologies_list %}
+                                            <span class="badge bg-light text-dark me-1">{{ tech }}</span>
+                                            {% endfor %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="col-12 text-center text-muted py-4">No projects added yet</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="certifications">
+                        <h6 class="mb-3">Certifications</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light">
+                                    <tr><th>Certificate</th><th>Issuing Organization</th><th>Date</th><th>Validity</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for cert in student.certifications.all %}
+                                    <tr>
+                                        <td>{{ cert.name }}</td>
+                                        <td>{{ cert.issuing_org }}</td>
+                                        <td>{{ cert.issue_date }}</td>
+                                        <td>{{ cert.expiry_date|default:"Lifetime" }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr><td colspan="4" class="text-center text-muted">No certifications recorded</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="placement">
+                        <h6 class="mb-3">Placement History</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light">
+                                    <tr><th>Company</th><th>Role</th><th>Date</th><th>Package</th><th>Status</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for drive in student.placement_history.all %}
+                                    <tr>
+                                        <td><strong>{{ drive.company.name }}</strong></td>
+                                        <td>{{ drive.role }}</td>
+                                        <td>{{ drive.drive_date }}</td>
+                                        <td>{{ drive.package }} LPA</td>
+                                        <td>
+                                            <span class="badge {% if drive.status == 'selected' %}bg-success{% elif drive.status == 'pending' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                                {{ drive.get_status_display }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr><td colspan="5" class="text-center text-muted">No placement history</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="documents">
+                        <h6 class="mb-3">Uploaded Documents</h6>
+                        <div class="list-group">
+                            {% for doc in student.documents.all %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fas fa-file-pdf text-danger me-2"></i>
+                                    <span>{{ doc.name }}</span>
+                                    <small class="text-muted ms-2">({{ doc.uploaded_at|date:"d-M-Y" }})</small>
+                                </div>
+                                <a href="{{ doc.file.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                    <i class="fas fa-download"></i>
+                                </a>
+                            </div>
+                            {% empty %}
+                            <div class="text-center text-muted py-4">No documents uploaded</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

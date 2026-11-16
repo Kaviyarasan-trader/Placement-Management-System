@@ -1,0 +1,3 @@
+# Optional MySQL driver (install only if DB_ENGINE=mysql)
+-r requirements.txt
+mysqlclient>=2.2

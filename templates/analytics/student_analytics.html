@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Analytics - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'analytics:placement_analytics' %}">Analytics</a></li>
+<li class="breadcrumb-item active">Student Analytics</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Student Analytics</h2>
+        <p class="text-muted mb-0">Student demographics, enrollment, and performance analytics</p>
+    </div>
+    <a href="{% url 'analytics:placement_analytics' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i> Back</a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-primary h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                <h3 class="text-primary mb-0">{{ total_students|default:0 }}</h3>
+                <small class="text-muted">Total Students</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-success h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-user-check fa-2x text-success mb-2"></i>
+                <h3 class="text-success mb-0">{{ active_students|default:0 }}</h3>
+                <small class="text-muted">Active Students</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-info h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-graduation-cap fa-2x text-info mb-2"></i>
+                <h3 class="text-info mb-0">{{ avg_cgpa|default:"0.0" }}</h3>
+                <small class="text-muted">Average CGPA</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-warning h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-building fa-2x text-warning mb-2"></i>
+                <h3 class="text-warning mb-0">{{ total_departments|default:0 }}</h3>
+                <small class="text-muted">Departments</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-venus-mars me-2"></i>Gender Distribution</h5></div>
+            <div class="card-body"><canvas id="genderChart" height="250"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-building me-2"></i>Department-wise Students</h5></div>
+            <div class="card-body"><canvas id="deptChart" height="250"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-calendar me-2"></i>Year-wise Distribution</h5></div>
+            <div class="card-body"><canvas id="yearChart" height="250"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>CGPA Distribution</h5></div>
+            <div class="card-body"><canvas id="cgpaChart" height="250"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Enrollment Trend (Year-wise)</h5></div>
+            <div class="card-body"><canvas id="enrollmentTrend" height="250"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Department-wise CGPA Comparison</h5></div>
+    <div class="card-body"><canvas id="deptCgpaChart" height="300"></canvas></div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header"><h5 class="mb-0"><i class="fas fa-table me-2"></i>Department Summary</h5></div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Department</th>
+                        <th>Total Students</th>
+                        <th>Male</th>
+                        <th>Female</th>
+                        <th>Avg CGPA</th>
+                        <th>Placement Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dept in dept_summary %}
+                    <tr>
+                        <td><strong>{{ dept.name }}</strong></td>
+                        <td>{{ dept.total }}</td>
+                        <td>{{ dept.male }}</td>
+                        <td>{{ dept.female }}</td>
+                        <td><span class="badge bg-primary">{{ dept.avg_cgpa|floatformat:2 }}</span></td>
+                        <td>
+                            <div class="progress" style="height:20px;min-width:80px;">
+                                <div class="progress-bar bg-{% if dept.placement_rate >= 80 %}success{% elif dept.placement_rate >= 60 %}primary{% else %}warning{% endif %}" style="width:{{ dept.placement_rate }}%">{{ dept.placement_rate|floatformat:1 }}%</div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const genderCtx = document.getElementById('genderChart');
+if (genderCtx) {
+    new Chart(genderCtx, {
+        type: 'doughnut',
+        data: { labels: ['Male', 'Female', 'Other'], datasets: [{ data: [{{ male_count|default:0 }}, {{ female_count|default:0 }}, {{ other_count|default:0 }}], backgroundColor: ['#0d6efd', '#e83e8c', '#6c757d'] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+}
+const deptCtx = document.getElementById('deptChart');
+if (deptCtx) {
+    new Chart(deptCtx, {
+        type: 'bar',
+        data: { labels: [{% for dept in dept_summary %}'{{ dept.name }}',{% endfor %}], datasets: [{ label: 'Students', data: [{% for dept in dept_summary %}{{ dept.total }},{% endfor %}], backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1', '#0dcaf0'] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+}
+const yearCtx = document.getElementById('yearChart');
+if (yearCtx) {
+    new Chart(yearCtx, {
+        type: 'doughnut',
+        data: { labels: ['1st Year', '2nd Year', '3rd Year', '4th Year'], datasets: [{ data: [{{ year_1|default:0 }}, {{ year_2|default:0 }}, {{ year_3|default:0 }}, {{ year_4|default:0 }}], backgroundColor: ['#0dcaf0', '#0d6efd', '#6f42c1', '#198754'] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+}
+const cgpaCtx = document.getElementById('cgpaChart');
+if (cgpaCtx) {
+    new Chart(cgpaCtx, {
+        type: 'bar',
+        data: { labels: ['< 5.0', '5.0-6.0', '6.0-7.0', '7.0-8.0', '8.0-9.0', '9.0-10.0'], datasets: [{ label: 'Students', data: [{{ cgpa_dist_1|default:0 }}, {{ cgpa_dist_2|default:0 }}, {{ cgpa_dist_3|default:0 }}, {{ cgpa_dist_4|default:0 }}, {{ cgpa_dist_5|default:0 }}, {{ cgpa_dist_6|default:0 }}], backgroundColor: ['#dc3545', '#fd7e14', '#ffc107', '#20c997', '#198754', '#0d6efd'] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+}
+const enrollCtx = document.getElementById('enrollmentTrend');
+if (enrollCtx) {
+    new Chart(enrollCtx, {
+        type: 'line',
+        data: { labels: [{% for y in enrollment_trends %}'{{ y.year }}',{% endfor %}], datasets: [{ label: 'Enrolled', data: [{% for y in enrollment_trends %}{{ y.count }},{% endfor %}], borderColor: '#0d6efd', backgroundColor: 'rgba(13,110,253,0.1)', fill: true, tension: 0.3 }] },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+}
+const deptCgpaCtx = document.getElementById('deptCgpaChart');
+if (deptCgpaCtx) {
+    new Chart(deptCgpaCtx, {
+        type: 'bar',
+        data: { labels: [{% for dept in dept_summary %}'{{ dept.name }}',{% endfor %}], datasets: [{ label: 'Avg CGPA', data: [{% for dept in dept_summary %}{{ dept.avg_cgpa }},{% endfor %}], backgroundColor: 'rgba(54,162,235,0.7)' }, { label: 'Max CGPA', data: [{% for dept in dept_summary %}{{ dept.max_cgpa|default:10 }},{% endfor %}], backgroundColor: 'rgba(255,99,132,0.5)' }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 10 } } }
+    });
+}
+</script>
+{% endblock %}

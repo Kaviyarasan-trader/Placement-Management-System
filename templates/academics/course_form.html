@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if course %}Edit{% else %}Create{% endif %} Course - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">{% if course %}Edit{% else %}Add{% endif %} Course</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'academics:department_list' %}">Academics</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'academics:course_list' %}">Courses</a></li>
+                <li class="breadcrumb-item active">{% if course %}Edit{% else %}Create{% endif %}</li>
+            </ol>
+        </nav>
+    </div>
+    <a href="{% url 'academics:course_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Please correct the errors below.
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <br><strong>{{ field|title }}:</strong> {{ error }}
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <h6 class="text-muted border-bottom pb-2 mb-3"><i class="fas fa-info-circle me-2"></i>Course Details</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-8">
+                            <label class="form-label">Course Name <span class="text-danger">*</span></label>
+                            {{ form.name }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Course Code <span class="text-danger">*</span></label>
+                            {{ form.code }}
+                        </div>
+                    </div>
+
+                    <h6 class="text-muted border-bottom pb-2 mb-3"><i class="fas fa-graduation-cap me-2"></i>Programme Information</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">Department <span class="text-danger">*</span></label>
+                            {{ form.department }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Programme Type <span class="text-danger">*</span></label>
+                            {{ form.programme_type }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Degree <span class="text-danger">*</span></label>
+                            {{ form.degree }}
+                        </div>
+                    </div>
+
+                    <h6 class="text-muted border-bottom pb-2 mb-3"><i class="fas fa-clock me-2"></i>Duration & Credits</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <label class="form-label">Duration (Years) <span class="text-danger">*</span></label>
+                            {{ form.duration_years }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Total Semesters <span class="text-danger">*</span></label>
+                            {{ form.total_semesters }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Total Credits</label>
+                            {{ form.total_credits }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Intake Capacity</label>
+                            {{ form.intake }}
+                        </div>
+                    </div>
+
+                    <h6 class="text-muted border-bottom pb-2 mb-3"><i class="fas fa-cog me-2"></i>Additional Settings</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">Affiliated University</label>
+                            {{ form.affiliated_university }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Accreditation Body</label>
+                            {{ form.accreditation }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Status</label>
+                            <div class="form-check form-switch mt-2">
+                                {{ form.is_active }}
+                                <label class="form-check-label" for="id_is_active">Active</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description</label>
+                            {{ form.description }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <a href="{% url 'academics:course_list' %}" class="btn btn-outline-danger">Cancel</a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-1"></i> {% if course %}Update{% else %}Create{% endif %} Course
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

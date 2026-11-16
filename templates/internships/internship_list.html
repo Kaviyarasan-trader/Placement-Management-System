@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Internships - KSR CDC ERP{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Internships</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item active">Internships</li>
+            </ol>
+        </nav>
+    </div>
+    <a href="{% url 'internships:internship_create' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Add Internship</a>
+</div>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr><th>Title</th><th>Company</th><th>Duration</th><th>Stipend</th><th>Status</th><th>Applications</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for internship in internships %}
+                    <tr>
+                        <td><strong>{{ internship.title }}</strong></td>
+                        <td>{{ internship.company.name }}</td>
+                        <td>{{ internship.duration_months }} months</td>
+                        <td>{{ internship.stipend|default:"Unpaid" }}</td>
+                        <td><span class="badge {% if internship.status == 'OPEN' %}bg-success{% elif internship.status == 'CLOSED' %}bg-danger{% else %}bg-secondary{% endif %}">{{ internship.get_status_display }}</span></td>
+                        <td>{{ internship.applications.count|default:"0" }}</td>
+                        <td><a href="{% url 'internships:internship_detail' internship.id %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted"><i class="fas fa-handshake fa-3x mb-3 d-block"></i>No internships found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

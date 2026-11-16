@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Drive Results - {{ drive.title }} - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'placements:drive_list' %}">Placement Drives</a></li>
+<li class="breadcrumb-item"><a href="{% url 'placements:drive_detail' drive.id %}">{{ drive.title }}</a></li>
+<li class="breadcrumb-item active">Results</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Drive Results</h2>
+        <p class="text-muted mb-0">
+            <i class="fas fa-building me-1"></i>{{ drive.company.name }} &mdash; {{ drive.title }}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'placements:result_create' drive.id %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Add Result
+        </a>
+        <a href="{% url 'placements:drive_detail' drive.id %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back to Drive
+        </a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-primary">
+            <div class="card-body text-center">
+                <h4 class="text-primary mb-0">{{ total_results|default:results|length }}</h4>
+                <small class="text-muted">Total Results</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-success">
+            <div class="card-body text-center">
+                <h4 class="text-success mb-0">{{ selected_count|default:0 }}</h4>
+                <small class="text-muted">Selected</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body text-center">
+                <h4 class="text-danger mb-0">{{ rejected_count|default:0 }}</h4>
+                <small class="text-muted">Rejected</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-warning">
+            <div class="card-body text-center">
+                <h4 class="text-warning mb-0">{{ pending_count|default:0 }}</h4>
+                <small class="text-muted">Pending</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Register No</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Offer Letter</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white me-2" style="width:32px;height:32px;">
+                                    <i class="fas fa-user" style="font-size:0.7rem;"></i>
+                                </div>
+                                <strong>{{ result.student.user.get_full_name|default:result.student }}</strong>
+                            </div>
+                        </td>
+                        <td>{{ result.student.register_number }}</td>
+                        <td>{{ result.student.department.name }}</td>
+                        <td>
+                            <span class="badge bg-{% if result.status == 'selected' %}success{% elif result.status == 'rejected' %}danger{% else %}warning text-dark{% endif %}">
+                                {{ result.get_status_display|default:result.status }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if result.offer_letter %}
+                            <span class="badge bg-success"><i class="fas fa-check me-1"></i>Issued</span>
+                            {% else %}
+                            <span class="badge bg-secondary"><i class="fas fa-times me-1"></i>Not Issued</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'placements:result_create' drive.id %}?result_id={{ result.id }}" class="btn btn-outline-warning" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            <i class="fas fa-chart-bar fa-3x mb-3 d-block"></i>
+                            No results added for this drive yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

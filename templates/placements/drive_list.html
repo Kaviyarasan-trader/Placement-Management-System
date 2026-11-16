@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Placement Drives - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Placement Drives</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Placement Drives</h2>
+        <p class="text-muted mb-0">Manage all placement drives and recruitment events</p>
+    </div>
+    <a href="{% url 'placements:drive_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i> Add Drive
+    </a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-primary">
+            <div class="card-body text-center">
+                <h4 class="text-primary mb-0">{{ total_drives|default:0 }}</h4>
+                <small class="text-muted">Total Drives</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-success">
+            <div class="card-body text-center">
+                <h4 class="text-success mb-0">{{ upcoming_drives|default:0 }}</h4>
+                <small class="text-muted">Upcoming</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-info">
+            <div class="card-body text-center">
+                <h4 class="text-info mb-0">{{ completed_drives|default:0 }}</h4>
+                <small class="text-muted">Completed</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-warning">
+            <div class="card-body text-center">
+                <h4 class="text-warning mb-0">{{ total_selected|default:0 }}</h4>
+                <small class="text-muted">Students Selected</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="get" class="row g-3 mb-4">
+            <div class="col-md-3">
+                <input type="text" name="search" class="form-control" placeholder="Search by company or title..." value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="DRAFT" {% if request.GET.status == 'DRAFT' %}selected{% endif %}>Draft</option>
+                    <option value="REGISTRATION_OPEN" {% if request.GET.status == 'REGISTRATION_OPEN' %}selected{% endif %}>Registration Open</option>
+                    <option value="REGISTRATION_CLOSED" {% if request.GET.status == 'REGISTRATION_CLOSED' %}selected{% endif %}>Registration Closed</option>
+                    <option value="IN_PROGRESS" {% if request.GET.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                    <option value="COMPLETED" {% if request.GET.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                    <option value="CANCELLED" {% if request.GET.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i> Search</button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Company Name</th>
+                        <th>Drive Title</th>
+                        <th>Drive Date</th>
+                        <th>Status</th>
+                        <th>Eligible Students</th>
+                        <th>Registered</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for drive in drives %}
+                    <tr>
+                        <td>
+                            <strong>
+                                <i class="fas fa-building me-1 text-primary"></i>
+                                {{ drive.company.name }}
+                            </strong>
+                        </td>
+                        <td>{{ drive.title }}</td>
+                        <td>
+                            <i class="fas fa-calendar-day me-1 text-muted"></i>
+                            {{ drive.drive_date|date:"d-M-Y" }}
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if drive.status == 'REGISTRATION_OPEN' %}primary{% elif drive.status == 'IN_PROGRESS' %}success{% elif drive.status == 'COMPLETED' %}info{% elif drive.status == 'CANCELLED' %}danger{% elif drive.status == 'DRAFT' %}secondary{% else %}warning text-dark{% endif %}">
+                                {{ drive.get_status_display|default:drive.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark">
+                                <i class="fas fa-users me-1"></i>{{ drive.eligible_students.count|default:0 }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark">
+                                <i class="fas fa-user-check me-1"></i>{{ drive.registrations.count|default:0 }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'placements:drive_detail' drive.id %}" class="btn btn-outline-primary" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'placements:drive_update' drive.id %}" class="btn btn-outline-warning" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'placements:drive_delete' drive.id %}" class="btn btn-outline-danger" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            <i class="fas fa-briefcase fa-3x mb-3 d-block"></i>
+                            No placement drives found matching your criteria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if drives.has_other_pages %}
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="text-muted">
+                Showing {{ drives.start_index }} to {{ drives.end_index }} of {{ drives.paginator.count }} drives
+            </div>
+            <nav>
+                <ul class="pagination mb-0">
+                    {% if drives.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ drives.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"><i class="fas fa-chevron-left"></i></a></li>
+                    {% endif %}
+                    {% for num in drives.paginator.page_range %}
+                    <li class="page-item {% if drives.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                    </li>
+                    {% endfor %}
+                    {% if drives.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ drives.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"><i class="fas fa-chevron-right"></i></a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

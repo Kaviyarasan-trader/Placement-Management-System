@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Bulk Send Notification - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'notifications:notification_list' %}">Notifications</a></li>
+<li class="breadcrumb-item active">Bulk Send</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Bulk Send Notification</h2>
+        <p class="text-muted mb-0">Send notifications to multiple recipients at once</p>
+    </div>
+    <a href="{% url 'notifications:notification_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back to List
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-paper-plane me-2"></i>Notification Details</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                        <div><i class="fas fa-exclamation-circle me-1"></i>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">
+                            Title <span class="text-danger">*</span>
+                        </label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for error in form.title.errors %}
+                            <div><i class="fas fa-exclamation-triangle me-1"></i>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.message.id_for_label }}" class="form-label">
+                            Message <span class="text-danger">*</span>
+                        </label>
+                        {{ form.message }}
+                        {% if form.message.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for error in form.message.errors %}
+                            <div><i class="fas fa-exclamation-triangle me-1"></i>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.recipient_role.id_for_label }}" class="form-label">
+                                Recipient Role <span class="text-danger">*</span>
+                            </label>
+                            {{ form.recipient_role }}
+                            {% if form.recipient_role.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.recipient_role.errors %}
+                                <div><i class="fas fa-exclamation-triangle me-1"></i>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.priority.id_for_label }}" class="form-label">Priority</label>
+                            {{ form.priority }}
+                            {% if form.priority.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.priority.errors %}
+                                <div><i class="fas fa-exclamation-triangle me-1"></i>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <a href="{% url 'notifications:notification_list' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-1"></i> Send Bulk Notification
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-eye me-2"></i>Preview</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info mb-0" id="notificationPreview">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-bullhorn me-2"></i>
+                        <strong id="previewTitle">Notification Title</strong>
+                    </div>
+                    <hr>
+                    <p class="mb-0" id="previewMessage">Notification message will appear here...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Tips</h5>
+            </div>
+            <div class="card-body small">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Keep messages concise and clear</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Use appropriate priority levels</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Include actionable information</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Verify recipients before sending</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('id_title')?.addEventListener('input', function() {
+    document.getElementById('previewTitle').textContent = this.value || 'Notification Title';
+});
+document.getElementById('id_message')?.addEventListener('input', function() {
+    document.getElementById('previewMessage').textContent = this.value || 'Notification message will appear here...';
+});
+</script>
+{% endblock %}

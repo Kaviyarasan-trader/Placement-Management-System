@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Interview Results - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Interview Results</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item active">Results</li>
+            </ol>
+        </nav>
+    </div>
+    <a href="{% url 'interviews:result_enter' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Enter Result</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr><th>Student</th><th>Round</th><th>Status</th><th>Score</th><th>Feedback</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <td>{{ result.student.full_name|default:"-" }}</td>
+                        <td>{{ result.round.name|default:"-" }}</td>
+                        <td>
+                            <span class="badge {% if result.status == 'SELECTED' %}bg-success{% elif result.status == 'REJECTED' %}bg-danger{% else %}bg-warning{% endif %}">
+                                {{ result.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ result.marks_obtained|default:"-" }}</td>
+                        <td>{{ result.remarks|truncatewords:10|default:"-" }}</td>
+                        <td><a href="{% url 'interviews:result_update' result.id %}" class="btn btn-sm btn-outline-warning"><i class="fas fa-edit"></i></a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center py-4 text-muted"><i class="fas fa-clipboard-list fa-3x mb-3 d-block"></i>No results entered yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

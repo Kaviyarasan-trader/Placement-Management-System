@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Reports</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Reports</h2>
+        <p class="text-muted mb-0">Generate and view comprehensive reports</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 col-lg-4 mb-4">
+        <a href="{% url 'reports:student_report' %}" class="text-decoration-none">
+            <div class="card shadow-sm h-100 report-card border-primary">
+                <div class="card-body text-center py-4">
+                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white mx-auto mb-3" style="width:70px;height:70px;">
+                        <i class="fas fa-user-graduate fa-2x"></i>
+                    </div>
+                    <h5 class="text-dark mb-2">Student Reports</h5>
+                    <p class="text-muted mb-0">Demographics, performance, placement status, attendance, and academic records</p>
+                    <div class="mt-3">
+                        <span class="badge bg-primary">Demographics</span>
+                        <span class="badge bg-primary">Performance</span>
+                        <span class="badge bg-primary">Placement</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4 mb-4">
+        <a href="{% url 'reports:department_report' %}" class="text-decoration-none">
+            <div class="card shadow-sm h-100 report-card border-info">
+                <div class="card-body text-center py-4">
+                    <div class="rounded-circle bg-info d-flex align-items-center justify-content-center text-white mx-auto mb-3" style="width:70px;height:70px;">
+                        <i class="fas fa-building fa-2x"></i>
+                    </div>
+                    <h5 class="text-dark mb-2">Department Reports</h5>
+                    <p class="text-muted mb-0">Department-wise statistics, performance comparisons, and placement analytics</p>
+                    <div class="mt-3">
+                        <span class="badge bg-info">Department Stats</span>
+                        <span class="badge bg-info">Comparisons</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4 mb-4">
+        <a href="{% url 'reports:placement_report' %}" class="text-decoration-none">
+            <div class="card shadow-sm h-100 report-card border-success">
+                <div class="card-body text-center py-4">
+                    <div class="rounded-circle bg-success d-flex align-items-center justify-content-center text-white mx-auto mb-3" style="width:70px;height:70px;">
+                        <i class="fas fa-briefcase fa-2x"></i>
+                    </div>
+                    <h5 class="text-dark mb-2">Placement Reports</h5>
+                    <p class="text-muted mb-0">Placement statistics, company-wise data, package analysis, and trends</p>
+                    <div class="mt-3">
+                        <span class="badge bg-success">Statistics</span>
+                        <span class="badge bg-success">Companies</span>
+                        <span class="badge bg-success">Packages</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4 mb-4">
+        <a href="{% url 'reports:report_dashboard' %}" class="text-decoration-none">
+            <div class="card shadow-sm h-100 report-card border-warning">
+                <div class="card-body text-center py-4">
+                    <div class="rounded-circle bg-warning d-flex align-items-center justify-content-center text-white mx-auto mb-3" style="width:70px;height:70px;">
+                        <i class="fas fa-laptop-code fa-2x"></i>
+                    </div>
+                    <h5 class="text-dark mb-2">Training Reports</h5>
+                    <p class="text-muted mb-0">Training sessions, completion rates, scores, and skill development progress</p>
+                    <div class="mt-3">
+                        <span class="badge bg-warning text-dark">Sessions</span>
+                        <span class="badge bg-warning text-dark">Scores</span>
+                        <span class="badge bg-warning text-dark">Progress</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4 mb-4">
+        <a href="{% url 'reports:report_dashboard' %}" class="text-decoration-none">
+            <div class="card shadow-sm h-100 report-card border-secondary">
+                <div class="card-body text-center py-4">
+                    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white mx-auto mb-3" style="width:70px;height:70px;">
+                        <i class="fas fa-handshake fa-2x"></i>
+                    </div>
+                    <h5 class="text-dark mb-2">Internship Reports</h5>
+                    <p class="text-muted mb-0">Internship placements, duration, stipend analysis, and conversion rates</p>
+                    <div class="mt-3">
+                        <span class="badge bg-secondary">Placements</span>
+                        <span class="badge bg-secondary">Stipends</span>
+                        <span class="badge bg-secondary">Conversion</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4 mb-4">
+        <a href="{% url 'reports:placement_report' %}" class="text-decoration-none">
+            <div class="card shadow-sm h-100 report-card border-danger">
+                <div class="card-body text-center py-4">
+                    <div class="rounded-circle bg-danger d-flex align-items-center justify-content-center text-white mx-auto mb-3" style="width:70px;height:70px;">
+                        <i class="fas fa-building-columns fa-2x"></i>
+                    </div>
+                    <h5 class="text-dark mb-2">Company Reports</h5>
+                    <p class="text-muted mb-0">Company visits, hiring patterns, offer details, and recruitment analytics</p>
+                    <div class="mt-3">
+                        <span class="badge bg-danger">Visits</span>
+                        <span class="badge bg-danger">Hiring</span>
+                        <span class="badge bg-danger">Offers</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4 mb-4">
+        <a href="{% url 'reports:naac_report' %}" class="text-decoration-none">
+            <div class="card shadow-sm h-100 report-card border-dark">
+                <div class="card-body text-center py-4">
+                    <div class="rounded-circle bg-dark d-flex align-items-center justify-content-center text-white mx-auto mb-3" style="width:70px;height:70px;">
+                        <i class="fas fa-award fa-2x"></i>
+                    </div>
+                    <h5 class="text-dark mb-2">NAAC Reports</h5>
+                    <p class="text-muted mb-0">NAAC criteria-wise data, performance indicators, and compliance status</p>
+                    <div class="mt-3">
+                        <span class="badge bg-dark">Criteria</span>
+                        <span class="badge bg-dark">Indicators</span>
+                        <span class="badge bg-dark">Compliance</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-4 mb-4">
+        <a href="{% url 'reports:nirf_report' %}" class="text-decoration-none">
+            <div class="card shadow-sm h-100 report-card border-info">
+                <div class="card-body text-center py-4">
+                    <div class="rounded-circle bg-info d-flex align-items-center justify-content-center text-white mx-auto mb-3" style="width:70px;height:70px;">
+                        <i class="fas fa-chart-line fa-2x"></i>
+                    </div>
+                    <h5 class="text-dark mb-2">NIRF Reports</h5>
+                    <p class="text-muted mb-0">NIRF metrics, ranking parameters, and institutional performance data</p>
+                    <div class="mt-3">
+                        <span class="badge bg-info">Metrics</span>
+                        <span class="badge bg-info">Ranking</span>
+                        <span class="badge bg-info">Performance</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}

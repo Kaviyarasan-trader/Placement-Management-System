@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Courses - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Courses</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'academics:department_list' %}">Academics</a></li>
+                <li class="breadcrumb-item active">Courses</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex gap-2">
+        {% if not selected_dept %}
+        <form method="get" class="d-flex gap-2">
+            <select name="department" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Departments</option>
+                {% for dept in departments %}
+                <option value="{{ dept.id }}" {% if request.GET.department == dept.id|slugify %}selected{% endif %}>{{ dept.name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+        {% endif %}
+        <a href="{% url 'academics:course_create' %}?department={{ selected_dept|default:'' }}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Add Course
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Course Code</th>
+                        <th>Course Name</th>
+                        <th>Department</th>
+                        <th>Programme</th>
+                        <th>Duration</th>
+                        <th>Credits</th>
+                        <th>Active Students</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in courses %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><span class="badge bg-dark">{{ course.code }}</span></td>
+                        <td><strong>{{ course.name }}</strong></td>
+                        <td>{{ course.department.name }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ course.get_programme_type_display }}</span>
+                        </td>
+                        <td>{{ course.duration_years }} Year{{ course.duration_years|pluralize }}</td>
+                        <td>{{ course.total_credits }}</td>
+                        <td>
+                            <span class="badge bg-primary">{{ course.active_student_count|default:"0" }}</span>
+                        </td>
+                        <td>
+                            <span class="badge {% if course.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                {% if course.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'academics:course_update' course.id %}" class="btn btn-outline-warning" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'academics:course_delete' course.id %}" class="btn btn-outline-danger" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="text-center py-4 text-muted">
+                            <i class="fas fa-book fa-3x mb-3 d-block"></i>
+                            No courses found. Create your first course to get started.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

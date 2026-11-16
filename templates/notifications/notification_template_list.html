@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Notification Templates - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'notifications:notification_list' %}">Notifications</a></li>
+<li class="breadcrumb-item active">Templates</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Notification Templates</h2>
+        <p class="text-muted mb-0">Manage reusable notification templates</p>
+    </div>
+    <a href="{% url 'notifications:notification_template_form' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i> Add Template
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="get" class="row g-3 mb-4">
+            <div class="col-md-5">
+                <input type="text" name="search" class="form-control" placeholder="Search templates..." value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-3">
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    <option value="placement" {% if request.GET.category == 'placement' %}selected{% endif %}>Placement</option>
+                    <option value="training" {% if request.GET.category == 'training' %}selected{% endif %}>Training</option>
+                    <option value="academic" {% if request.GET.category == 'academic' %}selected{% endif %}>Academic</option>
+                    <option value="event" {% if request.GET.category == 'event' %}selected{% endif %}>Event</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i> Search</button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Type</th>
+                        <th>Subject</th>
+                        <th>Last Used</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for template in templates %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><strong>{{ template.name }}</strong></td>
+                        <td>
+                            <span class="badge bg-secondary">{{ template.get_category_display|default:template.category }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-{{ template.type|default:'info' }}">{{ template.get_type_display|default:template.type }}</span>
+                        </td>
+                        <td>{{ template.subject|truncatechars:50 }}</td>
+                        <td>{{ template.last_used_at|date:"d M Y"|default:"Never" }}</td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'notifications:notification_template_form' template.id %}" class="btn btn-outline-primary" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'notifications:template_edit' template.id %}" class="btn btn-outline-success" title="Use Template">
+                                    <i class="fas fa-paper-plane"></i>
+                                </a>
+                                <a href="{% url 'notifications:template_delete' template.id %}" class="btn btn-outline-danger" title="Delete" onclick="return confirm('Delete this template?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            <i class="fas fa-file-alt fa-3x mb-3 d-block"></i>
+                            No templates found. Create your first template to get started.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if templates.has_other_pages %}
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="text-muted">
+                Showing {{ templates.start_index }} to {{ templates.end_index }} of {{ templates.paginator.count }} templates
+            </div>
+            <nav>
+                <ul class="pagination mb-0">
+                    {% if templates.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ templates.previous_page_number }}"><i class="fas fa-chevron-left"></i></a></li>
+                    {% endif %}
+                    {% for num in templates.paginator.page_range %}
+                    <li class="page-item {% if templates.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endfor %}
+                    {% if templates.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ templates.next_page_number }}"><i class="fas fa-chevron-right"></i></a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

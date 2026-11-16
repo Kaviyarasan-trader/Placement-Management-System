@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete All Students - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+<li class="breadcrumb-item active">Delete All</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-danger mt-3">
+            <div class="card-body py-5">
+                <div class="text-center mb-4">
+                    <div class="rounded-circle bg-danger d-flex align-items-center justify-content-center text-white mx-auto mb-4" style="width:80px;height:80px;">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                    </div>
+                    <h3 class="text-danger">Delete All Students</h3>
+                    {% if advisor_sections %}
+                    <p class="text-muted">Permanently delete all students from your advised sections.</p>
+                    {% else %}
+                    <p class="text-muted">Select department and section, then permanently delete all matching students.</p>
+                    {% endif %}
+                </div>
+
+                {% if advisor_sections %}
+                <div class="alert alert-info mb-4">
+                    <strong>Your Sections:</strong>
+                    {% for sec in advisor_sections %}
+                    <span class="badge bg-primary ms-1">{{ sec.year.course.department.name }} - {{ sec.year.name }} - {{ sec.name }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="mb-4">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold">Department</label>
+                            <select name="department" class="form-select" id="deptSelect">
+                                <option value="">All Departments</option>
+                                {% for dept in departments %}
+                                <option value="{{ dept.id }}" {% if dept_filter == dept.id|stringformat:"d" %}selected{% endif %}>{{ dept.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold">Section</label>
+                            <select name="section" class="form-select">
+                                <option value="">All Sections</option>
+                                {% for sec in sections %}
+                                <option value="{{ sec.id }}" {% if section_filter == sec.id|stringformat:"d" %}selected{% endif %}>{{ sec.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-filter"></i></button>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+
+                <div class="alert alert-warning text-start mb-4">
+                    <strong>Students to delete:</strong> <span class="badge bg-danger fs-6 ms-2">{{ count }}</span>
+                    <ul class="mb-0 mt-2">
+                        <li>All matching students will be permanently deleted</li>
+                        <li>Their user accounts will also be removed</li>
+                        <li>This action <strong>cannot be undone</strong></li>
+                    </ul>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Enter the code below to confirm deletion:</label>
+                        <div class="text-center mb-2">
+                            <span class="badge bg-dark fs-4 px-4 py-2" style="letter-spacing:4px;">{{ confirm_code }}</span>
+                        </div>
+                        <input type="text" name="confirm_code" class="form-control text-center" placeholder="Enter code" required autofocus maxlength="6" style="max-width:250px;margin:0 auto;">
+                    </div>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'students:student_list' %}" class="btn btn-secondary btn-lg px-4">
+                            <i class="fas fa-times me-1"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger btn-lg px-4" {% if count == 0 %}disabled{% endif %}>
+                            <i class="fas fa-trash me-1"></i> Delete All Students
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

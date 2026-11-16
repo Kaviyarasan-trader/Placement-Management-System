@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}Audit Logs - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Audit Logs</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Audit Logs</h2>
+        <p class="text-muted mb-0">Track all system changes and user actions</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'audit:activity_log_list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-list-ul me-1"></i> Activity Logs
+        </a>
+        <a href="{% url 'audit:export_audit_logs' %}" class="btn btn-outline-success">
+            <i class="fas fa-file-export me-1"></i> Export
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-2">
+                <input type="text" name="search" class="form-control" placeholder="Search..." value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-2">
+                <select name="user" class="form-select">
+                    <option value="">All Users</option>
+                    {% for u in users %}
+                    <option value="{{ u.id }}" {% if request.GET.user == u.id|slugify %}selected{% endif %}>{{ u.get_full_name|default:u.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="action" class="form-select">
+                    <option value="">All Actions</option>
+                    <option value="create" {% if request.GET.action == 'create' %}selected{% endif %}>Create</option>
+                    <option value="update" {% if request.GET.action == 'update' %}selected{% endif %}>Update</option>
+                    <option value="delete" {% if request.GET.action == 'delete' %}selected{% endif %}>Delete</option>
+                    <option value="login" {% if request.GET.action == 'login' %}selected{% endif %}>Login</option>
+                    <option value="logout" {% if request.GET.action == 'logout' %}selected{% endif %}>Logout</option>
+                    <option value="export" {% if request.GET.action == 'export' %}selected{% endif %}>Export</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="model" class="form-select">
+                    <option value="">All Models</option>
+                    <option value="Student" {% if request.GET.model == 'Student' %}selected{% endif %}>Student</option>
+                    <option value="Staff" {% if request.GET.model == 'Staff' %}selected{% endif %}>Staff</option>
+                    <option value="Company" {% if request.GET.model == 'Company' %}selected{% endif %}>Company</option>
+                    <option value="Placement" {% if request.GET.model == 'Placement' %}selected{% endif %}>Placement</option>
+                    <option value="Notification" {% if request.GET.model == 'Notification' %}selected{% endif %}>Notification</option>
+                    <option value="Document" {% if request.GET.model == 'Document' %}selected{% endif %}>Document</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="date_from" class="form-control" value="{{ request.GET.date_from }}" placeholder="From">
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="date_to" class="form-control" value="{{ request.GET.date_to }}" placeholder="To">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-search me-1"></i> Search</button>
+                <a href="{% url 'audit:audit_log_list' %}" class="btn btn-outline-secondary ms-2">Clear Filters</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-primary">
+            <div class="card-body text-center">
+                <h4 class="text-primary mb-0">{{ total_logs|default:0 }}</h4>
+                <small class="text-muted">Total Logs</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-success">
+            <div class="card-body text-center">
+                <h4 class="text-success mb-0">{{ today_logs|default:0 }}</h4>
+                <small class="text-muted">Today's Logs</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-info">
+            <div class="card-body text-center">
+                <h4 class="text-info mb-0">{{ active_users|default:0 }}</h4>
+                <small class="text-muted">Active Users Today</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-warning">
+            <div class="card-body text-center">
+                <h4 class="text-warning mb-0">{{ delete_count|default:0 }}</h4>
+                <small class="text-muted">Deletes (30 days)</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Model</th>
+                        <th>Object</th>
+                        <th>IP Address</th>
+                        <th class="text-center">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in page_obj %}
+                    <tr>
+                        <td>
+                            <small class="text-muted">{{ log.timestamp|date:"d M Y H:i:s" }}</small>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white me-2" style="width:30px;height:30px;">
+                                    <i class="fas fa-user" style="font-size:0.7rem;"></i>
+                                </div>
+                                {{ log.user.get_full_name|default:log.user.username }}
+                            </div>
+                        </td>
+                        <td>
+                            {% if log.action == 'create' %}
+                            <span class="badge bg-success"><i class="fas fa-plus me-1"></i>Create</span>
+                            {% elif log.action == 'update' %}
+                            <span class="badge bg-primary"><i class="fas fa-edit me-1"></i>Update</span>
+                            {% elif log.action == 'delete' %}
+                            <span class="badge bg-danger"><i class="fas fa-trash me-1"></i>Delete</span>
+                            {% elif log.action == 'login' %}
+                            <span class="badge bg-info"><i class="fas fa-sign-in-alt me-1"></i>Login</span>
+                            {% elif log.action == 'logout' %}
+                            <span class="badge bg-secondary"><i class="fas fa-sign-out-alt me-1"></i>Logout</span>
+                            {% elif log.action == 'export' %}
+                            <span class="badge bg-warning text-dark"><i class="fas fa-download me-1"></i>Export</span>
+                            {% else %}
+                            <span class="badge bg-dark">{{ log.action }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ log.model_name|default:"-" }}</td>
+                        <td>{{ log.object_repr|truncatechars:30|default:"-" }}</td>
+                        <td><code>{{ log.ip_address|default:"N/A" }}</code></td>
+                        <td class="text-center">
+                            <a href="{% url 'audit:audit_log_detail' log.id %}" class="btn btn-sm btn-outline-primary" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            <i class="fas fa-history fa-3x mb-3 d-block"></i>
+                            No audit logs found matching your criteria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="text-muted">
+                Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }} logs
+            </div>
+            <nav>
+                <ul class="pagination mb-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"><i class="fas fa-chevron-left"></i></a></li>
+                    {% endif %}
+                    {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                    </li>
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"><i class="fas fa-chevron-right"></i></a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

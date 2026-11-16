@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if year %}Edit{% else %}Create{% endif %} Academic Year - KSR CDC ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">{% if year %}Edit{% else %}Create{% endif %} Academic Year</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'academics:department_list' %}">Academics</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'academics:academic_year_list' %}">Academic Years</a></li>
+                <li class="breadcrumb-item active">{% if year %}Edit{% else %}Create{% endif %}</li>
+            </ol>
+        </nav>
+    </div>
+    <a href="{% url 'academics:academic_year_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Back
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Year Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" value="{{ year.name|default:'' }}" required placeholder="e.g., 2025-2026">
+                            <div class="form-text">Use the format YYYY-YYYY</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Start Date <span class="text-danger">*</span></label>
+                            <input type="date" name="start_date" class="form-control" value="{{ year.start_date|date:'Y-m-d'|default:'' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">End Date <span class="text-danger">*</span></label>
+                            <input type="date" name="end_date" class="form-control" value="{{ year.end_date|date:'Y-m-d'|default:'' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Placement Season Start</label>
+                            <input type="date" name="placement_start_date" class="form-control" value="{{ year.placement_start_date|date:'Y-m-d'|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Placement Season End</label>
+                            <input type="date" name="placement_end_date" class="form-control" value="{{ year.placement_end_date|date:'Y-m-d'|default:'' }}">
+                        </div>
+                        <div class="col-12">
+                            <hr>
+                            <h6 class="text-muted mb-3">Configuration</h6>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check form-switch">
+                                <input type="checkbox" name="is_current" class="form-check-input" id="isCurrent" {% if year.is_current %}checked{% endif %}>
+                                <label class="form-check-label" for="isCurrent">Current Academic Year</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check form-switch">
+                                <input type="checkbox" name="placement_active" class="form-check-input" id="placementActive" {% if year.placement_active %}checked{% endif %}>
+                                <label class="form-check-label" for="placementActive">Placement Active</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check form-switch">
+                                <input type="checkbox" name="allow_registration" class="form-check-input" id="allowReg" {% if year.allow_registration|default_if_none:"True" %}checked{% endif %}>
+                                <label class="form-check-label" for="allowReg">Allow Company Registration</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Max Companies Per Day</label>
+                            <input type="number" name="max_companies_per_day" class="form-control" value="{{ year.max_companies_per_day|default:'3' }}" min="1">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Notes</label>
+                            <textarea name="notes" class="form-control" rows="2">{{ year.notes|default:'' }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-4 border-top mt-4">
+                        <a href="{% url 'academics:academic_year_list' %}" class="btn btn-outline-danger">Cancel</a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-1"></i> {% if year %}Update{% else %}Create{% endif %} Academic Year
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

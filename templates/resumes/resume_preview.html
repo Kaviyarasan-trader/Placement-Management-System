@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ resume.title }} - KSR CDC ERP{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'resumes:resume_list' %}">Resumes</a></li>
+<li class="breadcrumb-item active">{{ resume.title }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">{{ resume.title }}</h2>
+        <p class="text-muted mb-0">Version {{ resume.version }} | {{ resume.student.user.get_full_name|default:resume.student }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'resumes:resume_list' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i> Back</a>
+        <a href="{% url 'resumes:resume_edit' resume.id %}" class="btn btn-outline-warning"><i class="fas fa-edit me-1"></i> Edit</a>
+        <a href="{% url 'resumes:resume_download_pdf' resume.id %}" class="btn btn-primary"><i class="fas fa-file-pdf me-1"></i> PDF</a>
+        <a href="{% url 'resumes:calculate_ats_score' resume.id %}" class="btn btn-outline-info"><i class="fas fa-chart-bar me-1"></i> ATS Score</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm" id="resumePreview">
+            <div class="card-body p-4">
+                <div class="resume-header text-center border-bottom pb-4 mb-4">
+                    <h1 class="h2 mb-1">{{ resume.student.user.get_full_name|default:resume.student }}</h1>
+                    {% if resume.student.user.email %}
+                    <p class="text-muted mb-1">
+                        <i class="fas fa-envelope me-1"></i>{{ resume.student.user.email }}
+                        {% if resume.student.phone_number %} | <i class="fas fa-phone me-1"></i>{{ resume.student.phone_number }}{% endif %}
+                    </p>
+                    {% endif %}
+                    {% if resume.student.department %}
+                    <p class="text-muted mb-0">
+                        {{ resume.student.department.name }} | {{ resume.student.section.name|default:"" }}
+                    </p>
+                    {% endif %}
+                </div>
+
+                {% if resume.objective %}
+                <div class="resume-section mb-4">
+                    <h4 class="section-title border-bottom pb-2 mb-3">
+                        <i class="fas fa-user me-2 text-primary"></i>Career Objective
+                    </h4>
+                    <p class="mb-0">{{ resume.objective|linebreaksbr }}</p>
+                </div>
+                {% endif %}
+
+                {% if resume.education_data %}
+                <div class="resume-section mb-4">
+                    <h4 class="section-title border-bottom pb-2 mb-3">
+                        <i class="fas fa-graduation-cap me-2 text-primary"></i>Education
+                    </h4>
+                    {% for edu in resume.education_list %}
+                    <div class="mb-3 {% if not forloop.last %}border-bottom pb-3{% endif %}">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="mb-1">{{ edu.degree }}{% if edu.specialization %} in {{ edu.specialization }}{% endif %}</h6>
+                                <p class="text-muted mb-1">{{ edu.institution }}</p>
+                                {% if edu.university %}<small class="text-muted">{{ edu.university }}</small>{% endif %}
+                            </div>
+                            <div class="text-end">
+                                <small class="text-muted">{{ edu.start_year }} - {{ edu.end_year|default:"Present" }}</small>
+                                {% if edu.cgpa %}<br><span class="badge bg-primary">{{ edu.cgpa }}</span>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if resume.experience_data %}
+                <div class="resume-section mb-4">
+                    <h4 class="section-title border-bottom pb-2 mb-3">
+                        <i class="fas fa-briefcase me-2 text-primary"></i>Work Experience
+                    </h4>
+                    {% for exp in resume.experience_data %}
+                    <div class="mb-3 {% if not forloop.last %}border-bottom pb-3{% endif %}">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="mb-1">{{ exp.position }}</h6>
+                                <p class="text-primary mb-1">{{ exp.company }}</p>
+                                {% if exp.location %}<small class="text-muted"><i class="fas fa-map-marker-alt me-1"></i>{{ exp.location }}</small>{% endif %}
+                            </div>
+                            <div class="text-end">
+                                <small class="text-muted">{{ exp.start_date }} - {{ exp.end_date|default:"Present" }}</small>
+                            </div>
+                        </div>
+                        {% if exp.description %}<div class="mt-2">{{ exp.description|linebreaksbr }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if resume.skills_data %}
+                <div class="resume-section mb-4">
+                    <h4 class="section-title border-bottom pb-2 mb-3">
+                        <i class="fas fa-cogs me-2 text-primary"></i>Skills
+                    </h4>
+                    {% for skill in resume.skills_data %}
+                    {% if forloop.first %}<div class="mb-2">{% endif %}
+                        <span class="badge bg-primary me-1 mb-1">{{ skill.name }}</span>
+                    {% if forloop.last %}</div>{% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if resume.projects_data %}
+                <div class="resume-section mb-4">
+                    <h4 class="section-title border-bottom pb-2 mb-3">
+                        <i class="fas fa-project-diagram me-2 text-primary"></i>Projects
+                    </h4>
+                    {% for project in resume.projects_data %}
+                    <div class="mb-3 {% if not forloop.last %}border-bottom pb-3{% endif %}">
+                        <div class="d-flex justify-content-between">
+                            <h6 class="mb-1">{{ project.title }}</h6>
+                            <small class="text-muted">{{ project.start_date|default:"" }} - {{ project.end_date|default:"Present" }}</small>
+                        </div>
+                        {% if project.description %}<div class="mb-1">{{ project.description|linebreaksbr }}</div>{% endif %}
+                        {% if project.technologies %}
+                        <div class="mt-1">
+                            <span class="text-muted small">{{ project.technologies }}</span>
+                        </div>
+                        {% endif %}
+                        {% if project.url %}<div class="mt-1"><a href="{{ project.url }}" target="_blank" class="text-primary small"><i class="fas fa-external-link-alt me-1"></i>{{ project.url }}</a></div>{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if resume.certifications_data %}
+                <div class="resume-section mb-4">
+                    <h4 class="section-title border-bottom pb-2 mb-3">
+                        <i class="fas fa-certificate me-2 text-primary"></i>Certifications
+                    </h4>
+                    {% for cert in resume.certifications_data %}
+                    <div class="mb-2 {% if not forloop.last %}border-bottom pb-2{% endif %}">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="mb-0">{{ cert.name }}</h6>
+                                <small class="text-muted">{{ cert.organization }}</small>
+                            </div>
+                            <div class="text-end">
+                                <small class="text-muted">{{ cert.date|default:"" }}</small>
+                                {% if cert.credential_id %}<br><small class="text-muted">ID: {{ cert.credential_id }}</small>{% endif %}
+                            </div>
+                        </div>
+                        {% if cert.url %}<div class="mt-1"><a href="{{ cert.url }}" target="_blank" class="text-primary small"><i class="fas fa-external-link-alt me-1"></i>View Certificate</a></div>{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if resume.languages_data %}
+                <div class="resume-section mb-4">
+                    <h4 class="section-title border-bottom pb-2 mb-3">
+                        <i class="fas fa-language me-2 text-primary"></i>Languages
+                    </h4>
+                    {% for lang in resume.languages_data %}
+                    <span class="badge bg-secondary me-1 mb-1">{{ lang.name }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if resume.achievements %}
+                <div class="resume-section mb-4">
+                    <h4 class="section-title border-bottom pb-2 mb-3">
+                        <i class="fas fa-trophy me-2 text-primary"></i>Achievements
+                    </h4>
+                    <p class="mb-0">{{ resume.achievements|linebreaksbr }}</p>
+                </div>
+                {% endif %}
+
+                {% if resume.declaration %}
+                <div class="resume-section mb-4">
+                    <h4 class="section-title border-bottom pb-2 mb-3">
+                        <i class="fas fa-file-signature me-2 text-primary"></i>Declaration
+                    </h4>
+                    <p class="mb-0 text-muted">{{ resume.declaration }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Resume Info</h5></div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="d-flex justify-content-between mb-2"><span class="text-muted">Created:</span><span>{{ resume.created_at|date:"d M Y, h:i A" }}</span></li>
+                    <li class="d-flex justify-content-between mb-2"><span class="text-muted">Updated:</span><span>{{ resume.updated_at|date:"d M Y, h:i A" }}</span></li>
+                    <li class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Status:</span>
+                        {% if resume.is_approved %}<span class="badge bg-success">Approved</span>{% else %}<span class="badge bg-secondary">Draft</span>{% endif %}
+                    </li>
+                    <li class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Primary:</span>
+                        {% if resume.is_primary %}<span class="badge bg-warning text-dark"><i class="fas fa-star me-1"></i>Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        <span class="text-muted">ATS Score:</span>
+                        {% if resume.ats_score is not None %}
+                        <span class="badge {% if resume.ats_score >= 80 %}bg-success{% elif resume.ats_score >= 60 %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ resume.ats_score }}%</span>
+                        {% else %}<span class="text-muted">Not scored</span>{% endif %}
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5></div>
+            <div class="card-body d-grid gap-2">
+                <a href="{% url 'resumes:resume_edit' resume.id %}" class="btn btn-outline-warning btn-sm"><i class="fas fa-edit me-1"></i> Edit Resume</a>
+                <a href="{% url 'resumes:resume_download_pdf' resume.id %}" class="btn btn-primary btn-sm"><i class="fas fa-file-pdf me-1"></i> Download as PDF</a>
+                {% if not resume.is_approved and request.user.role != 'STUDENT' %}
+                <hr class="my-1">
+                <form method="post" action="{% url 'resumes:resume_approve' resume.id %}" class="d-grid mb-1">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-success btn-sm" onclick="return confirm('Approve this resume?')"><i class="fas fa-check me-1"></i> Approve</button>
+                </form>
+                <form method="post" action="{% url 'resumes:resume_reject' resume.id %}" class="d-grid">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Reject this resume?')"><i class="fas fa-times me-1"></i> Reject</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if resume.ats_score is not None %}
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>ATS Analysis</h5></div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle {% if resume.ats_score >= 80 %}bg-success{% elif resume.ats_score >= 60 %}bg-warning{% else %}bg-danger{% endif %}" style="width:80px;height:80px;">
+                        <span class="text-white fs-4 fw-bold">{{ resume.ats_score }}%</span>
+                    </div>
+                </div>
+                <div class="progress mb-2" style="height: 10px;">
+                    <div class="progress-bar {% if resume.ats_score >= 80 %}bg-success{% elif resume.ats_score >= 60 %}bg-warning{% else %}bg-danger{% endif %}" role="progressbar" style="width: {{ resume.ats_score }}%"></div>
+                </div>
+                <p class="text-center text-muted small mb-0">
+                    {% if resume.ats_score >= 80 %}Excellent ATS compatibility{% elif resume.ats_score >= 60 %}Good, but room for improvement{% else %}Needs improvement{% endif %}
+                </p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

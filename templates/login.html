@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% load common_tags static %}
 <html lang="en" data-theme="light" data-bs-theme="light">
 <head>
     <script>
@@ -16,6 +17,23 @@
     <meta name="description" content="KSR Career Development & Placement ERP - Login">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Login - KSR CDC ERP</title>
+
+    {% site_url as SITE_URL %}
+    <!-- Open Graph / LinkedIn / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="KSR CDC ERP">
+    <meta property="og:title" content="KSR CDC ERP — Career Development & Placement Management System">
+    <meta property="og:description" content="A complete placement management system for KSR College — student records, placement drives, company partnerships, resumes, interviews, reports and analytics.">
+    <meta property="og:url" content="{{ SITE_URL }}/">
+    <meta property="og:image" content="{{ SITE_URL }}{% static 'img/og-cover.png' %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="KSR CDC ERP — Career Development & Placement Management System">
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="KSR CDC ERP — Career Development & Placement Management System">
+    <meta name="twitter:description" content="A complete placement management system for KSR College — student records, placement drives, company partnerships, resumes, interviews, reports and analytics.">
+    <meta name="twitter:image" content="{{ SITE_URL }}{% static 'img/og-cover.png' %}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

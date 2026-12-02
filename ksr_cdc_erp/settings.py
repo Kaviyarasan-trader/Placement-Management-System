@@ -85,6 +85,10 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", ["localhost", "127.0.0.1", "[::1]"])
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", [])
 
+# Public site URL used for absolute links (Open Graph, emails, etc.).
+# Set SITE_URL=https://<your-domain>.pythonanywhere.com in production.
+SITE_URL = os.environ.get("SITE_URL", "").strip().rstrip("/")
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",

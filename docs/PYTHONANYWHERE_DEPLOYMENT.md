@@ -46,6 +46,7 @@ Set at minimum:
 - `DEBUG=False`
 - `ALLOWED_HOSTS=<username>.pythonanywhere.com`
 - `CSRF_TRUSTED_ORIGINS=https://<username>.pythonanywhere.com`
+- `SITE_URL=https://<username>.pythonanywhere.com` — used for absolute Open Graph/social-preview URLs
 - `DB_ENGINE=sqlite` (default) or MySQL variables if applicable
 - `TRUST_X_FORWARDED_PROTO=True`, `SECURE_SSL_REDIRECT=True`, `SESSION_COOKIE_SECURE=True`, `CSRF_COOKIE_SECURE=True`
 

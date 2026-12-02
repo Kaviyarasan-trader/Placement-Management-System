@@ -27,6 +27,26 @@ def add_class(field, css_class):
     return field.as_widget(attrs={"class": css_class})
 
 
+@register.simple_tag(takes_context=True)
+def site_url(context):
+    """Absolute public site URL for og:/canonical links.
+
+    Prefers the SITE_URL setting; falls back to the current request's
+    absolute URI (HTTPS-aware via SECURE_PROXY_SSL_HEADER on PythonAnywhere).
+    """
+    from django.conf import settings
+    configured = getattr(settings, "SITE_URL", "")
+    if configured:
+        return configured
+    request = context.get("request")
+    if request is not None:
+        try:
+            return request.build_absolute_uri("/").rstrip("/")
+        except Exception:
+            pass
+    return ""
+
+
 @register.filter(name='get_initials')
 def get_initials(full_name):
     parts = full_name.split()

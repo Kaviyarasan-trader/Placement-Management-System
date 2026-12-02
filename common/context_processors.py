@@ -3,8 +3,10 @@ def global_context_processor(request):
         'unread_notification_count': 0,
         'notifications': [],
         'current_academic_year': None,
+        'is_demo_mode': False,
     }
     if request.user.is_authenticated:
+        context['is_demo_mode'] = bool(getattr(request.user, 'is_demo', False))
         try:
             from notifications.models import Notification
 

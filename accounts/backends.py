@@ -16,7 +16,12 @@ class EmailBackend:
                 student = Student.objects.get(register_number__iexact=email)
                 user = student.user
             except (Student.DoesNotExist, ImportError):
-                return None
+                # Demo accounts can be logged in with their short username
+                # (e.g. demo_superuser) which maps to <username>@demo.invalid.
+                try:
+                    user = User.objects.get(is_demo=True, email__istartswith=f"{email}@")
+                except (User.DoesNotExist, User.MultipleObjectsReturned):
+                    return None
         if user.check_password(password) and self.user_can_authenticate(user):
             return user
         return None

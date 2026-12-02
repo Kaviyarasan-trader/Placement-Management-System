@@ -3403,3 +3403,28 @@ img {
     .kpi-icon { width: 40px; height: 40px; font-size: 1rem; }
     .table-mobile-cards tbody tr { padding: 12px 12px 8px; }
 }
+
+/* ============================================================
+   Demo mode — read-only indicator & hidden mutation controls
+   ============================================================ */
+.demo-mode-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: linear-gradient(90deg, #fff7ed, #ffedd5);
+    color: #9a3412;
+    border-bottom: 1px solid #fed7aa;
+    font-size: 13px;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+.demo-hidden-action {
+    display: none !important;
+}
+[data-theme="dark"] .demo-mode-banner {
+    background: linear-gradient(90deg, #431407, #7c2d12);
+    color: #fdba74;
+    border-bottom-color: #9a3412;
+}

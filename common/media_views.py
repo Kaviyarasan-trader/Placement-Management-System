@@ -21,6 +21,10 @@ PRIVILEGED_ROLES = {"SUPER_ADMIN", "PRINCIPAL", "PLACEMENT_OFFICER"}
 
 
 def _is_privileged(user):
+    # Demo accounts are never privileged — they may only read shared assets
+    # and files that belong to demo records.
+    if getattr(user, "is_demo", False):
+        return False
     return bool(
         user.is_authenticated
         and (
@@ -34,6 +38,9 @@ def _is_privileged(user):
 def _can_view_student_record(user, student):
     if not user.is_authenticated:
         return False
+    if getattr(user, "is_demo", False):
+        # Demo users may only access files belonging to demo students.
+        return bool(getattr(getattr(student, "user", None), "is_demo", False))
     if _is_privileged(user):
         return True
     if student.user_id == user.id:

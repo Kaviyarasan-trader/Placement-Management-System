@@ -126,6 +126,10 @@ class Document(models.Model):
             return True
         if self.uploaded_by == user:
             return True
+        if getattr(user, 'is_demo', False):
+            # Demo accounts may only read documents they uploaded themselves
+            # or documents uploaded by other demo accounts.
+            return bool(getattr(self.uploaded_by, 'is_demo', False))
         if user.is_staff or user.is_superuser:
             return True
         if hasattr(user, 'role') and user.role in ['HOD', 'PLACEMENT_OFFICER', 'SUPER_ADMIN']:

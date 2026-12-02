@@ -13,28 +13,44 @@
             </ol>
         </nav>
     </div>
-    <a href="{% url 'training:session_create' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Add Session</a>
+    <a href="{% url 'training:session_create' program.id %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Add Session</a>
 </div>
 <div class="card shadow-sm">
     <div class="card-body">
         <div class="table-responsive">
             <table class="table table-hover align-middle">
                 <thead class="table-dark">
-                    <tr><th>#</th><th>Topic</th><th>Date</th><th>Time</th><th>Duration</th><th>Attendance</th><th>Actions</th></tr>
+                    <tr><th>#</th><th>Title / Topic</th><th>Date</th><th>Time</th><th>Status</th><th>Attendance</th><th>Actions</th></tr>
                 </thead>
                 <tbody>
                     {% for session in sessions %}
                     <tr>
-                        <td>{{ forloop.counter }}</td>
-                        <td><strong>{{ session.topic }}</strong></td>
-                        <td>{{ session.date|date:"d M Y" }}</td>
-                        <td>{{ session.start_time|time:"g:i A" }} - {{ session.end_time|time:"g:i A" }}</td>
-                        <td>{{ session.duration_minutes }} min</td>
+                        <td>{{ session.session_number }}</td>
                         <td>
-                            <span class="badge bg-success">{{ session.attendance_count|default:"0" }} Present</span>
-                            <span class="badge bg-danger">{{ session.absent_count|default:"0" }} Absent</span>
+                            <strong>{{ session.title }}</strong>
+                            {% if session.topic %}<br><small class="text-muted">{{ session.topic }}</small>{% endif %}
                         </td>
-                        <td><a href="{% url 'training:attendance_mark' session.id %}" class="btn btn-sm btn-outline-success"><i class="fas fa-clipboard-check"></i> Attendance</a></td>
+                        <td>{{ session.date|date:"d M Y" }}</td>
+                        <td>{{ session.start_time|time:"g:i A" }} - {{ session.end_time|time:"g:i A" }}<br><small class="text-muted">{{ session.duration_minutes }} min</small></td>
+                        <td>
+                            {% if session.is_completed %}
+                            <span class="badge bg-success">Completed</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-success">{{ session.present_count }} Present</span>
+                            <span class="badge bg-danger">{{ session.absent_count }} Absent</span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'training:attendance_mark' session.id %}" class="btn btn-outline-success" title="Attendance"><i class="fas fa-clipboard-check"></i></a>
+                                {% if session.materials_file %}
+                                <a href="{{ session.materials_file.url }}" class="btn btn-outline-secondary" title="Materials"><i class="fas fa-download"></i></a>
+                                {% endif %}
+                            </div>
+                        </td>
                     </tr>
                     {% empty %}
                     <tr><td colspan="7" class="text-center py-4 text-muted"><i class="fas fa-calendar-times fa-3x mb-3 d-block"></i>No sessions found.</td></tr>

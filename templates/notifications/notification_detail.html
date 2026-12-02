@@ -5,151 +5,69 @@
 {% block breadcrumb %}
 <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
 <li class="breadcrumb-item"><a href="{% url 'notifications:notification_list' %}">Notifications</a></li>
-<li class="breadcrumb-item active">{{ notification.title|truncatechars:40 }}</li>
+<li class="breadcrumb-item active">Detail</li>
 {% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h2 class="mb-1">{{ notification.title }}</h2>
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb mb-0">
-                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="{% url 'notifications:notification_list' %}">Notifications</a></li>
-                <li class="breadcrumb-item active">Detail</li>
-            </ol>
-        </nav>
+        <p class="text-muted mb-0">Notification details</p>
     </div>
     <div class="d-flex gap-2">
         {% if not notification.is_read %}
         <form method="post" action="{% url 'notifications:notification_mark_read' notification.id %}" class="d-inline">
             {% csrf_token %}
-            <button type="submit" class="btn btn-outline-success">
-                <i class="fas fa-check me-1"></i> Mark as Read
-            </button>
+            <button type="submit" class="btn btn-outline-success"><i class="fas fa-check me-1"></i> Mark as Read</button>
         </form>
         {% endif %}
-        <a href="{% url 'notifications:notification_delete' notification.id %}" class="btn btn-outline-danger">
-            <i class="fas fa-trash me-1"></i> Delete
-        </a>
+        <form method="post" action="{% url 'notifications:notification_delete' notification.id %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Delete this notification?');"><i class="fas fa-trash me-1"></i> Delete</button>
+        </form>
     </div>
 </div>
 
-<div class="row">
+<div class="row g-4">
     <div class="col-lg-8">
         <div class="card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">
-                    <i class="fas fa-bell me-2"></i>Notification Content
-                </h5>
-                {% if not notification.is_read %}
-                <span class="badge bg-primary">Unread</span>
-                {% else %}
+                <h5 class="mb-0"><i class="fas fa-bell me-2"></i>Message</h5>
+                {% if notification.is_read %}
                 <span class="badge bg-secondary">Read</span>
+                {% else %}
+                <span class="badge bg-primary">Unread</span>
                 {% endif %}
             </div>
             <div class="card-body">
-                <div class="alert alert-{{ notification.type|default:'info' }} mb-4">
-                    <div class="d-flex align-items-center mb-2">
-                        <i class="fas fa-{{ notification.icon|default:'info-circle' }} fa-lg me-2"></i>
-                        <strong>{{ notification.title }}</strong>
-                    </div>
-                    <hr>
-                    <p class="mb-0">{{ notification.message }}</p>
-                </div>
-
+                <div class="mb-3">{{ notification.message|linebreaksbr }}</div>
                 {% if notification.link %}
-                <div class="mt-3">
-                    <a href="{{ notification.link }}" class="btn btn-primary">
-                        <i class="fas fa-external-link-alt me-1"></i> View Related
-                    </a>
-                </div>
+                <a href="{{ notification.link }}" class="btn btn-primary" target="_blank" rel="noopener">
+                    <i class="fas fa-external-link-alt me-1"></i> Open Related Link
+                </a>
                 {% endif %}
             </div>
         </div>
     </div>
-
     <div class="col-lg-4">
         <div class="card shadow-sm">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Details</h5>
-            </div>
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Details</h5></div>
             <div class="card-body">
                 <table class="table table-borderless mb-0">
-                    <tr>
-                        <td class="text-muted" style="width:40%">Type</td>
-                        <td>
-                            <span class="badge bg-{{ notification.type|default:'info' }}">{{ notification.get_type_display|default:notification.type }}</span>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Category</td>
-                        <td>{{ notification.category|default:"General" }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Priority</td>
-                        <td>
-                            {% if notification.priority == 'high' %}
-                            <span class="badge bg-danger">High</span>
-                            {% elif notification.priority == 'medium' %}
-                            <span class="badge bg-warning text-dark">Medium</span>
-                            {% else %}
-                            <span class="badge bg-secondary">Low</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">From</td>
-                        <td>{{ notification.sender.get_full_name|default:"System" }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Sent To</td>
-                        <td>{{ notification.recipient.get_full_name|default:notification.recipient_type|default:"All Users" }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Created</td>
-                        <td>{{ notification.created_at|date:"d M Y, h:i A" }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Status</td>
-                        <td>
-                            {% if notification.is_read %}
-                            <i class="fas fa-check-circle text-success me-1"></i>Read
-                            {% else %}
-                            <i class="fas fa-envelope text-primary me-1"></i>Unread
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% if notification.read_at %}
-                    <tr>
-                        <td class="text-muted">Read At</td>
-                        <td>{{ notification.read_at|date:"d M Y, h:i A" }}</td>
-                    </tr>
-                    {% endif %}
+                    <tr><td class="text-muted">Type</td><td>{{ notification.get_notification_type_display }}</td></tr>
+                    <tr><td class="text-muted">Priority</td><td>{{ notification.get_priority_display }}</td></tr>
+                    <tr><td class="text-muted">From</td><td>{% if notification.created_by %}{{ notification.created_by.get_full_name|default:notification.created_by.username }}{% else %}System{% endif %}</td></tr>
+                    <tr><td class="text-muted">Created</td><td>{{ notification.created_at|date:"d M Y, h:i A" }}</td></tr>
+                    <tr><td class="text-muted">Status</td><td>{% if notification.is_read %}Read{% else %}Unread{% endif %}</td></tr>
+                    {% if notification.read_at %}<tr><td class="text-muted">Read At</td><td>{{ notification.read_at|date:"d M Y, h:i A" }}</td></tr>{% endif %}
                 </table>
             </div>
         </div>
-
-        <div class="card shadow-sm mt-3">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Actions</h5>
-            </div>
-            <div class="card-body d-grid gap-2">
-                <a href="{% url 'notifications:notification_list' %}" class="btn btn-outline-secondary">
-                    <i class="fas fa-arrow-left me-1"></i> Back to List
-                </a>
-                {% if not notification.is_read %}
-                <form method="post" action="{% url 'notifications:notification_mark_read' notification.id %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-success w-100">
-                        <i class="fas fa-check me-1"></i> Mark as Read
-                    </button>
-                </form>
-                {% endif %}
-                <a href="{% url 'notifications:notification_create' %}" class="btn btn-primary">
-                    <i class="fas fa-reply me-1"></i> Send New
-                </a>
-            </div>
+        <div class="d-grid gap-2 mt-3">
+            <a href="{% url 'notifications:notification_list' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i> Back to Inbox</a>
+            {% if can_send %}
+            <a href="{% url 'notifications:notification_create' %}" class="btn btn-primary"><i class="fas fa-paper-plane me-1"></i> Send New</a>
+            {% endif %}
         </div>
     </div>
 </div>

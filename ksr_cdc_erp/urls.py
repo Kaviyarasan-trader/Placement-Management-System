@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.shortcuts import redirect
 from django.urls import include, path
 
+from common import views as common_views
 from common.media_views import protected_media
 from common.views import health_check
 
@@ -29,10 +30,10 @@ urlpatterns = [
     path("notifications/", include("notifications.urls")),
     path("reports/", include("reports.urls")),
     path("analytics/", include("analytics.urls")),
-    path("alumni/", include("alumni.urls")),
     path("documents/", include("documents.urls")),
     path("audit/", include("audit.urls")),
     path("dashboard/", include("dashboard.urls")),
+    path("search/", common_views.global_search, name="global_search"),
     # Protected media. Do not add a static /media/ mapping on PythonAnywhere.
     path("media/<path:path>", protected_media, name="protected_media"),
 ]

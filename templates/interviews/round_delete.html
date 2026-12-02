@@ -39,13 +39,13 @@
                 </div>
 
                 <div class="d-flex justify-content-center gap-3">
-                    <a href="{% url 'interviews:round_list' %}" class="btn btn-secondary btn-lg px-4">
+                    <a href="{% url 'interviews:round_list' %}" class="btn btn-secondary btn-lg">
                         <i class="fas fa-times me-1"></i> Cancel
                     </a>
                     <form method="post" class="d-inline">
                         {% csrf_token %}
                         <input type="text" name="confirm_code" class="form-control text-center mb-2" placeholder="Enter code here" required autofocus style="max-width:200px;">
-                        <button type="submit" class="btn btn-danger btn-lg px-4">
+                        <button type="submit" class="btn btn-danger btn-lg">
                             <i class="fas fa-trash me-1"></i> Delete
                         </button>
                     </form>

@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Mark Attendance - {{ session.topic }} - KSR CDC ERP{% endblock %}
+{% block title %}Mark Attendance - {{ session.title }} - KSR CDC ERP{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
@@ -9,7 +9,7 @@
                 <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
                 <li class="breadcrumb-item"><a href="{% url 'training:program_list' %}">Training Programs</a></li>
                 <li class="breadcrumb-item"><a href="{% url 'training:program_detail' session.program.id %}">{{ session.program.title }}</a></li>
-                <li class="breadcrumb-item active">{{ session.topic }}</li>
+                <li class="breadcrumb-item active">{{ session.title }}</li>
             </ol>
         </nav>
     </div>
@@ -18,7 +18,7 @@
 <div class="card shadow-sm mb-4">
     <div class="card-header">
         <div class="row">
-            <div class="col-md-4"><strong>Session:</strong> {{ session.topic }}</div>
+            <div class="col-md-4"><strong>Session:</strong> {{ session.title }}{% if session.topic %} &middot; {{ session.topic }}{% endif %}</div>
             <div class="col-md-4"><strong>Date:</strong> {{ session.date|date:"d M Y" }}</div>
             <div class="col-md-4"><strong>Time:</strong> {{ session.start_time|time:"g:i A" }} - {{ session.end_time|time:"g:i A" }}</div>
         </div>
@@ -42,12 +42,12 @@
                             <td>{{ enrollment.student.roll_number }}</td>
                             <td>
                                 <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="attendance_{{ enrollment.id }}" value="present" id="present_{{ enrollment.id }}" checked>
-                                    <label class="form-check-label text-success" for="present_{{ enrollment.id }}"><i class="fas fa-check-circle"></i> Present</label>
+                                    <input class="form-check-input" type="radio" name="present_{{ enrollment.student_id }}" value="on" id="present_{{ enrollment.student_id }}" {% if enrollment.is_present %}checked{% endif %}>
+                                    <label class="form-check-label text-success" for="present_{{ enrollment.student_id }}"><i class="fas fa-check-circle"></i> Present</label>
                                 </div>
                                 <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="attendance_{{ enrollment.id }}" value="absent" id="absent_{{ enrollment.id }}">
-                                    <label class="form-check-label text-danger" for="absent_{{ enrollment.id }}"><i class="fas fa-times-circle"></i> Absent</label>
+                                    <input class="form-check-input" type="radio" name="present_{{ enrollment.student_id }}" value="off" id="absent_{{ enrollment.student_id }}" {% if not enrollment.is_present %}checked{% endif %}>
+                                    <label class="form-check-label text-danger" for="absent_{{ enrollment.student_id }}"><i class="fas fa-times-circle"></i> Absent</label>
                                 </div>
                             </td>
                         </tr>

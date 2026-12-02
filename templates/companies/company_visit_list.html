@@ -34,8 +34,8 @@
                         <th>Visit Date</th>
                         <th>Purpose</th>
                         <th>Notes</th>
-                        <th>Status</th>
-                        <th>Conducted By</th>
+                        <th>Rating</th>
+                        <th>Visited By</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -45,14 +45,22 @@
                             <i class="fas fa-calendar-day text-primary me-1"></i>
                             {{ visit.visit_date|date:"d-M-Y" }}
                         </td>
-                        <td>{{ visit.purpose|default:"-" }}</td>
-                        <td>{{ visit.notes|truncatewords:15|default:"-" }}</td>
+                        <td>{{ visit.get_purpose_display|default:"-" }}</td>
+                        <td>{{ visit.description|truncatewords:15|default:"-" }}</td>
                         <td>
-                            <span class="badge bg-{% if visit.status == 'completed' %}success{% elif visit.status == 'scheduled' %}primary{% elif visit.status == 'cancelled' %}danger{% else %}warning text-dark{% endif %}">
-                                {{ visit.get_status_display|default:visit.status }}
-                            </span>
+                            {% if visit.rating %}
+                            <span class="badge bg-warning text-dark"><i class="fas fa-star me-1"></i>{{ visit.rating }}/5</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
                         </td>
-                        <td>{{ visit.conducted_by|default:"-" }}</td>
+                        <td>
+                            {% if visit.visited_by %}
+                            {{ visit.visited_by.get_full_name|default:visit.visited_by.username }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
                     </tr>
                     {% empty %}
                     <tr>

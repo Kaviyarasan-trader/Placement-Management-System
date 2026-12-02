@@ -53,7 +53,7 @@
             <div class="card-header bg-white"><h5 class="mb-0"><i class="fas fa-cog me-2"></i>Actions</h5></div>
             <div class="card-body d-grid gap-2">
                 <a href="{% url 'accounts:user_update' view_user.id %}" class="btn btn-outline-primary"><i class="fas fa-edit me-1"></i> Edit User</a>
-                <a href="{% url 'accounts:deactivate_user' view_user.id %}" class="btn btn-outline-{% if view_user.is_active %}warning{% else %}success{% endif %}" onclick="return confirm('{% if view_user.is_active %}Deactivate{% else %}Activate{% endif %}?')">
+                <a href="{% url 'accounts:deactivate_user' view_user.id %}" class="btn btn-outline-{% if view_user.is_active %}warning{% else %}success{% endif %}" data-confirm="{% if view_user.is_active %}Deactivate this user?{% else %}Activate this user?{% endif %}" data-confirm-type="{% if view_user.is_active %}warning{% else %}success{% endif %}" data-confirm-title="{% if view_user.is_active %}Deactivate User{% else %}Activate User{% endif %}" data-confirm-button="{% if view_user.is_active %}Deactivate{% else %}Activate{% endif %}">
                     <i class="fas fa-{% if view_user.is_active %}ban{% else %}check{% endif %} me-1"></i> {% if view_user.is_active %}Deactivate{% else %}Activate{% endif %}
                 </a>
             </div>

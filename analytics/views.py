@@ -1,9 +1,8 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from students.models import Student
-from placements.models import PlacementDrive, PlacementResult, PlacementApplication
+from placements.models import PlacementDrive, PlacementResult
 from companies.models import Company
-from alumni.models import AlumniProfile
 from accounts.decorators import role_required
 
 

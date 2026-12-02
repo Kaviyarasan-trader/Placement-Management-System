@@ -1,9 +1,78 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from .models import TrainingCategory, TrainingProgram, TrainingSession, TrainingEnrollment, TrainingAttendance
-from .forms import TrainingProgramForm, TrainingSessionForm, TrainingAttendanceForm
+import secrets
+from .models import TrainingCategory, TrainingProgram, TrainingSession, TrainingAttendance
+from .forms import TrainingCategoryForm, TrainingProgramForm, TrainingSessionForm
 from accounts.decorators import role_required
+
+
+@login_required
+@role_required('SUPER_ADMIN', 'PLACEMENT_OFFICER')
+def training_category_list(request):
+    categories = TrainingCategory.objects.all()
+    return render(request, 'training/training_category_list.html', {'categories': categories})
+
+
+@login_required
+@role_required('SUPER_ADMIN', 'PLACEMENT_OFFICER')
+def training_category_create(request):
+    if request.method == 'POST':
+        form = TrainingCategoryForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Training category created.')
+            return redirect('training:category_list')
+    else:
+        form = TrainingCategoryForm()
+    return render(request, 'training/training_category_form.html', {
+        'form': form, 'title': 'Add Training Category', 'action': 'Create',
+    })
+
+
+@login_required
+@role_required('SUPER_ADMIN', 'PLACEMENT_OFFICER')
+def training_category_update(request, pk):
+    category = get_object_or_404(TrainingCategory, pk=pk)
+    if request.method == 'POST':
+        form = TrainingCategoryForm(request.POST, instance=category)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Training category updated.')
+            return redirect('training:category_list')
+    else:
+        form = TrainingCategoryForm(instance=category)
+    return render(request, 'training/training_category_form.html', {
+        'form': form, 'category': category,
+        'title': 'Edit Training Category', 'action': 'Update',
+    })
+
+
+@login_required
+@role_required('SUPER_ADMIN', 'PLACEMENT_OFFICER')
+def training_category_delete(request, pk):
+    category = get_object_or_404(TrainingCategory, pk=pk)
+    session_key = f'training_category_delete_{pk}'
+    if request.method == 'POST':
+        code = request.POST.get('confirm_code', '').strip()
+        if code != request.session.get(session_key, ''):
+            messages.error(request, 'Invalid confirmation code. Please try again.')
+            return redirect('training:category_delete', pk=pk)
+        request.session.pop(session_key, None)
+        if category.programs.exists():
+            messages.error(
+                request,
+                'This category is still used by training programs and cannot be deleted.',
+            )
+            return redirect('training:category_list')
+        category.delete()
+        messages.success(request, 'Training category deleted.')
+        return redirect('training:category_list')
+    code = ''.join(secrets.choice('ABCDEFGHJKLMNPQRSTUVWXYZ23456789') for _ in range(6))
+    request.session[session_key] = code
+    return render(request, 'training/training_category_confirm_delete.html', {
+        'category': category, 'confirm_code': code,
+    })
 
 
 @login_required
@@ -31,7 +100,9 @@ def training_program_create(request):
             return redirect('training:program_list')
     else:
         form = TrainingProgramForm()
-    return render(request, 'training/training_program_create.html', {'form': form})
+    return render(request, 'training/training_program_create.html', {
+        'form': form, 'title': 'Create Training Program', 'action': 'Create',
+    })
 
 
 @login_required
@@ -56,7 +127,10 @@ def training_program_update(request, pk):
             return redirect('training:program_detail', pk=pk)
     else:
         form = TrainingProgramForm(instance=program)
-    return render(request, 'training/training_program_create.html', {'form': form, 'program': program})
+    return render(request, 'training/training_program_create.html', {
+        'form': form, 'program': program,
+        'title': 'Edit Training Program', 'action': 'Update',
+    })
 
 
 @login_required
@@ -87,7 +161,9 @@ def training_session_create(request, program_pk):
 @role_required('SUPER_ADMIN', 'PLACEMENT_OFFICER')
 def training_attendance_mark(request, session_pk):
     session = get_object_or_404(TrainingSession, pk=session_pk)
-    enrollments = session.program.enrollments.filter(status='ENROLLED').select_related('student', 'student__user')
+    enrollments = list(
+        session.program.enrollments.filter(status='ENROLLED').select_related('student', 'student__user')
+    )
     if request.method == 'POST':
         for enrollment in enrollments:
             present = request.POST.get(f'present_{enrollment.student_id}') == 'on'
@@ -99,6 +175,14 @@ def training_attendance_mark(request, session_pk):
         session.save()
         messages.success(request, 'Attendance marked.')
         return redirect('training:session_list', program_pk=session.program_id)
+
+    attendance_map = {
+        attendance.student_id: attendance.is_present
+        for attendance in session.attendances.all()
+    }
+    for enrollment in enrollments:
+        enrollment.is_present = attendance_map.get(enrollment.student_id, True)
+
     return render(request, 'training/training_attendance_form.html', {
         'session': session, 'enrollments': enrollments,
     })

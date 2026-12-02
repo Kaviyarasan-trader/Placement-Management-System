@@ -11,7 +11,36 @@
             </ol>
         </nav>
     </div>
-    <a href="{% url 'training:program_create' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Add Program</a>
+    <div class="d-flex gap-2">
+        <a href="{% url 'training:category_list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-tags me-1"></i> Categories
+        </a>
+        <a href="{% url 'training:program_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Add Program
+        </a>
+    </div>
+</div>
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="categoryFilter">Filter by Category</label>
+                <select class="form-select" id="categoryFilter" name="category">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}" {% if selected_cat == category.id|stringformat:"s" %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="fas fa-filter me-1"></i> Filter
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
 <div class="card shadow-sm">
     <div class="card-body">
@@ -25,11 +54,11 @@
                     <tr>
                         <td><strong>{{ program.title }}</strong></td>
                         <td><span class="badge bg-secondary">{{ program.category.name }}</span></td>
-                        <td>{{ program.trainer_name }}</td>
+                        <td>{{ program.trainer_name|default:"-" }}</td>
                         <td>{{ program.start_date|date:"d M Y" }}</td>
                         <td>{{ program.end_date|date:"d M Y" }}</td>
-                        <td><span class="badge {% if program.status == 'ONGOING' %}bg-success{% elif program.status == 'COMPLETED' %}bg-primary{% elif program.status == 'UPCOMING' %}bg-info{% else %}bg-secondary{% endif %}">{{ program.get_status_display }}</span></td>
-                        <td>{{ program.enrolled_count|default:"0" }}</td>
+                        <td><span class="badge {% if program.status == 'ONGOING' %}bg-success{% elif program.status == 'COMPLETED' %}bg-primary{% elif program.status == 'PLANNED' %}bg-info{% else %}bg-secondary{% endif %}">{{ program.get_status_display }}</span></td>
+                        <td>{{ program.enrollments.count }}</td>
                         <td><a href="{% url 'training:program_detail' program.id %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a></td>
                     </tr>
                     {% empty %}

@@ -2,7 +2,19 @@ from django import forms
 
 from common.validators import validate_training_material
 
-from .models import TrainingProgram, TrainingSession, TrainingAttendance
+from .models import TrainingCategory, TrainingProgram, TrainingSession
+
+
+class TrainingCategoryForm(forms.ModelForm):
+    class Meta:
+        model = TrainingCategory
+        fields = ['name', 'description', 'icon_class', 'is_active']
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'icon_class': forms.TextInput(attrs={'class': 'form-control'}),
+            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
 
 
 class TrainingProgramForm(forms.ModelForm):

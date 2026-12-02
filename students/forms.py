@@ -162,7 +162,7 @@ class StudentForm(forms.ModelForm):
                 "placement_reason",
             ]
             for fname in HIDE_WHEN_EMPTY:
-                if fname in self.fields:
+                if fname in self.fields and not self.is_bound:
                     val = getattr(self.instance, fname, None)
                     if val is None or val == "" or val == 0:
                         del self.fields[fname]

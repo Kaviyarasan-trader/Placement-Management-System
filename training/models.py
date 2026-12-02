@@ -60,6 +60,22 @@ class TrainingSession(models.Model):
     def __str__(self):
         return f"{self.program.title} - Session {self.session_number}"
 
+    @property
+    def duration_minutes(self):
+        from datetime import datetime, date
+
+        start = datetime.combine(date.today(), self.start_time)
+        end = datetime.combine(date.today(), self.end_time)
+        return max(int((end - start).total_seconds() // 60), 0)
+
+    @property
+    def present_count(self):
+        return self.attendances.filter(is_present=True).count()
+
+    @property
+    def absent_count(self):
+        return self.attendances.filter(is_present=False).count()
+
     class Meta:
         ordering = ['session_number']
 

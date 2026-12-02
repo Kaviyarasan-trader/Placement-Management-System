@@ -27,8 +27,6 @@ class User(AbstractUser):
         ('HOD', 'HOD'),
         ('CLASS_ADVISOR', 'Class Advisor'),
         ('STUDENT', 'Student'),
-        ('COMPANY_HR', 'Company HR'),
-        ('ALUMNI', 'Alumni'),
     ]
     username = None
     email = models.EmailField(unique=True)

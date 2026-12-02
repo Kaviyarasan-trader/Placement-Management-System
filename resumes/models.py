@@ -6,9 +6,20 @@ from django.db import models
 
 
 class ResumeTemplate(models.Model):
+    BUILTIN_STYLES = [
+        ("modern", "Modern Professional"),
+        ("classic", "Classic Minimal"),
+        ("two_column", "Professional Two-Column"),
+        ("elegant", "Elegant Corporate"),
+        ("fresh", "Fresh Graduate"),
+        ("executive", "Executive Sidebar"),
+        ("minimal", "Minimal Clean"),
+    ]
+
     name = models.CharField(max_length=200)
+    slug = models.SlugField(max_length=80, blank=True, default="")
     description = models.TextField(blank=True, default="")
-    template_file = models.FileField(upload_to="resume_templates/")
+    template_file = models.FileField(upload_to="resume_templates/", blank=True, default="")
     preview_image = models.ImageField(upload_to="resume_template_previews/", blank=True, null=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -19,13 +30,29 @@ class ResumeTemplate(models.Model):
     def __str__(self):
         return self.name
 
+    @property
+    def style_key(self):
+        if self.slug in dict(self.BUILTIN_STYLES):
+            return self.slug
+        name = (self.name or "").lower()
+        for key, label in self.BUILTIN_STYLES:
+            if key in name or label.lower() in name:
+                return key
+        return "modern"
+
     def delete(self, *args, **kwargs):
         if self.template_file:
-            if os.path.isfile(self.template_file.path):
-                os.remove(self.template_file.path)
+            try:
+                if os.path.isfile(self.template_file.path):
+                    os.remove(self.template_file.path)
+            except Exception:
+                pass
         if self.preview_image:
-            if os.path.isfile(self.preview_image.path):
-                os.remove(self.preview_image.path)
+            try:
+                if os.path.isfile(self.preview_image.path):
+                    os.remove(self.preview_image.path)
+            except Exception:
+                pass
         super().delete(*args, **kwargs)
 
 
@@ -43,6 +70,7 @@ class Resume(models.Model):
         blank=True,
         related_name="resumes",
     )
+    personal_data = models.JSONField(default=dict, blank=True)
     objective = models.TextField(blank=True, default="")
     education_data = models.JSONField(default=dict, blank=True)
     experience_data = models.JSONField(default=list, blank=True)
@@ -51,10 +79,15 @@ class Resume(models.Model):
     certifications_data = models.JSONField(default=list, blank=True)
     languages_data = models.JSONField(default=list, blank=True)
     achievements = models.TextField(blank=True, default="")
+    activities = models.TextField(blank=True, default="")
     declaration = models.TextField(
         blank=True,
         default="I hereby declare that all the information furnished above is true to the best of my knowledge and belief.",
     )
+    # Per-resume display preferences.  Missing keys fall back to the default
+    # order, so resumes created before this feature keep working unchanged.
+    section_order = models.JSONField(default=list, blank=True)
+    hidden_sections = models.JSONField(default=list, blank=True)
     generated_pdf = models.FileField(upload_to="resumes/pdfs/", blank=True, null=True)
     ats_score = models.PositiveIntegerField(
         null=True,

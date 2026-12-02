@@ -1,7 +1,6 @@
 import os
 from django.db import models
 from django.conf import settings
-from django.core.files.base import ContentFile
 
 
 def document_upload_path(instance, filename):

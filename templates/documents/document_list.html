@@ -155,7 +155,7 @@
                                 <a href="{% url 'documents:document_download' doc.id %}" class="btn btn-outline-success" title="Download">
                                     <i class="fas fa-download"></i>
                                 </a>
-                                <a href="{% url 'documents:document_delete' doc.id %}" class="btn btn-outline-danger" title="Delete" onclick="return confirm('Delete this document?')">
+                                <a href="{% url 'documents:document_delete' doc.id %}" class="btn btn-outline-danger" title="Delete" data-confirm="Delete this document?" data-confirm-type="danger" data-confirm-title="Delete Document" data-confirm-button="Delete">
                                     <i class="fas fa-trash"></i>
                                 </a>
                             </div>

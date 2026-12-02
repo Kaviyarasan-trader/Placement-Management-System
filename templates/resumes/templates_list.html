@@ -12,145 +12,138 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h2 class="mb-1">Resume Templates</h2>
-        <p class="text-muted mb-0">Choose a professional template for your resume</p>
+        <p class="text-muted mb-0">Choose a professional, ATS-friendly template for your resume</p>
     </div>
-    <a href="{% url 'resumes:resume_list' %}" class="btn btn-outline-secondary">
-        <i class="fas fa-arrow-left me-1"></i> Back to Resumes
-    </a>
-</div>
-
-<div class="card shadow-sm mb-4">
-    <div class="card-body">
-        <form method="get" class="row g-3">
-            <div class="col-md-4">
-                <input type="text" name="search" class="form-control" placeholder="Search templates..." value="{{ request.GET.search }}">
-            </div>
-            <div class="col-md-3">
-                <select name="category" class="form-select">
-                    <option value="">All Categories</option>
-                    {% for cat in categories %}
-                    <option value="{{ cat }}" {% if request.GET.category == cat %}selected{% endif %}>{{ cat }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i> Search</button>
-            </div>
-        </form>
+    <div class="d-flex gap-2">
+        <a href="{% url 'resumes:resume_list' %}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i> Back to Resumes</a>
+        <a href="{% url 'resumes:resume_create' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Create Resume</a>
     </div>
 </div>
 
-<div class="row">
-    {% for template in templates_list %}
-    <div class="col-md-4 col-lg-3 mb-4">
+<div class="row g-4">
+    {% for tpl in templates %}
+    <div class="col-md-6 col-xl-4">
         <div class="card shadow-sm h-100 template-card">
-            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
-                {% if template.thumbnail %}
-                <img src="{{ template.thumbnail.url }}" alt="{{ template.name }}" class="img-fluid" style="max-height: 190px; object-fit: contain;">
-                {% else %}
-                <div class="text-center text-muted">
-                    <i class="fas fa-file-alt fa-4x mb-2"></i>
-                    <p class="small mb-0">Preview not available</p>
-                </div>
-                {% endif %}
-            </div>
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <h6 class="card-title mb-0">{{ template.name }}</h6>
-                    {% if template.is_premium %}
-                    <span class="badge bg-warning text-dark"><i class="fas fa-crown me-1"></i>Premium</span>
+            <div class="card-body d-flex flex-column">
+                <div class="template-preview mb-3 rounded border bg-light p-3" style="min-height:220px;">
+                    {% with style=tpl.style_key %}
+                    {% if style == 'modern' %}
+                    <div class="small">
+                        <div class="fw-bold fs-6 text-primary mb-1">YOUR NAME</div>
+                        <div class="text-muted mb-2" style="font-size:11px;">Email | Phone | LinkedIn</div>
+                        <div class="fw-semibold text-uppercase text-primary border-bottom pb-1 mb-1" style="font-size:11px;">Professional Summary</div>
+                        <div class="bg-white border rounded p-2 mb-2" style="height:20px;"></div>
+                        <div class="fw-semibold text-uppercase text-primary border-bottom pb-1 mb-1" style="font-size:11px;">Education</div>
+                        <div class="bg-white border rounded p-2 mb-2" style="height:20px;"></div>
+                        <div class="fw-semibold text-uppercase text-primary border-bottom pb-1 mb-1" style="font-size:11px;">Skills</div>
+                        <div><span class="badge bg-primary-subtle text-primary border">Python</span> <span class="badge bg-primary-subtle text-primary border">Django</span></div>
+                    </div>
+                    {% elif style == 'classic' %}
+                    <div class="small text-center">
+                        <div class="fw-bold fs-6 mb-1" style="letter-spacing:.5px;">YOUR NAME</div>
+                        <div class="text-muted mb-2" style="font-size:11px;">Email | Phone | City</div>
+                        <hr class="my-2">
+                        <div class="text-start">
+                            <div class="fw-bold text-uppercase border-bottom pb-1 mb-1" style="font-size:11px;">Education</div>
+                            <div class="bg-white border rounded p-2 mb-2" style="height:18px;"></div>
+                            <div class="fw-bold text-uppercase border-bottom pb-1 mb-1" style="font-size:11px;">Experience</div>
+                            <div class="bg-white border rounded p-2 mb-2" style="height:18px;"></div>
+                            <div class="fw-bold text-uppercase border-bottom pb-1 mb-1" style="font-size:11px;">Skills</div>
+                            <div class="text-muted" style="font-size:11px;">Technical ? Soft Skills</div>
+                        </div>
+                    </div>
+                    {% elif style == 'two_column' %}
+                    <div class="small d-flex gap-2" style="min-height:180px;">
+                        <div class="bg-dark text-white rounded p-2" style="width:38%;">
+                            <div class="fw-bold mb-2" style="font-size:12px;">NAME</div>
+                            <div style="font-size:10px; opacity:.85;">Contact</div>
+                            <div class="mt-2 fw-semibold" style="font-size:10px;">SKILLS</div>
+                            <div class="mt-1" style="font-size:10px;">? Python</div>
+                            <div style="font-size:10px;">? Django</div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold text-uppercase border-bottom pb-1 mb-1" style="font-size:11px;color:#0f766e;">Summary</div>
+                            <div class="bg-white border rounded p-2 mb-2" style="height:18px;"></div>
+                            <div class="fw-semibold text-uppercase border-bottom pb-1 mb-1" style="font-size:11px;color:#0f766e;">Education</div>
+                            <div class="bg-white border rounded p-2 mb-2" style="height:18px;"></div>
+                            <div class="fw-semibold text-uppercase border-bottom pb-1 mb-1" style="font-size:11px;color:#0f766e;">Projects</div>
+                            <div class="bg-white border rounded p-2" style="height:18px;"></div>
+                        </div>
+                    </div>
+                    {% elif style == 'elegant' %}
+                    <div class="small">
+                        <div class="p-2 rounded text-white mb-2" style="background:#5b21b6;">
+                            <div class="fw-bold">YOUR NAME</div>
+                            <div style="font-size:11px;opacity:.9;">Email | Phone | Portfolio</div>
+                        </div>
+                        <div class="fw-semibold text-uppercase mb-1" style="font-size:11px;color:#5b21b6;">Profile</div>
+                        <div class="bg-white border rounded p-2 mb-2" style="height:18px;"></div>
+                        <div class="fw-semibold text-uppercase mb-1" style="font-size:11px;color:#5b21b6;">Experience</div>
+                        <div class="bg-white border rounded p-2 mb-2" style="height:18px;"></div>
+                        <div class="fw-semibold text-uppercase mb-1" style="font-size:11px;color:#5b21b6;">Education</div>
+                        <div class="bg-white border rounded p-2" style="height:18px;"></div>
+                    </div>
+                    {% elif style == 'executive' %}
+                    <div class="small d-flex gap-2" style="min-height:180px;">
+                        <div class="bg-light border rounded p-2" style="width:38%;border-color:#e2e8f0 !important;">
+                            <div class="fw-bold mb-2" style="font-size:12px;color:#0f172a;">NAME</div>
+                            <div style="font-size:10px;color:#64748b;">Contact</div>
+                            <div class="mt-2 fw-semibold" style="font-size:10px;color:#0f172a;">SKILLS</div>
+                            <div class="mt-1" style="font-size:10px;color:#64748b;">• Python</div>
+                            <div style="font-size:10px;color:#64748b;">• Django</div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="p-1 rounded text-white mb-2 text-center" style="background:#0f172a;">
+                                <div class="fw-bold" style="font-size:12px;">YOUR NAME</div>
+                            </div>
+                            <div class="fw-semibold text-uppercase border-bottom pb-1 mb-1" style="font-size:11px;color:#0f172a;">Summary</div>
+                            <div class="bg-white border rounded p-2 mb-2" style="height:18px;"></div>
+                            <div class="fw-semibold text-uppercase border-bottom pb-1 mb-1" style="font-size:11px;color:#0f172a;">Experience</div>
+                            <div class="bg-white border rounded p-2" style="height:18px;"></div>
+                        </div>
+                    </div>
+                    {% elif style == 'minimal' %}
+                    <div class="small">
+                        <div class="fw-bold fs-5 mb-1" style="color:#111827;letter-spacing:-.01em;">YOUR NAME</div>
+                        <div class="text-muted mb-2" style="font-size:11px;">Email | Phone | LinkedIn</div>
+                        <hr class="my-2" style="border-color:#e5e7eb;">
+                        <div class="fw-semibold mb-1" style="font-size:11px;color:#111827;letter-spacing:.14em;">SUMMARY</div>
+                        <div class="bg-white border rounded p-2 mb-2" style="height:18px;border-color:#f3f4f6;"></div>
+                        <div class="fw-semibold mb-1" style="font-size:11px;color:#111827;letter-spacing:.14em;">EDUCATION</div>
+                        <div class="bg-white border rounded p-2 mb-2" style="height:18px;border-color:#f3f4f6;"></div>
+                        <div class="fw-semibold mb-1" style="font-size:11px;color:#111827;letter-spacing:.14em;">SKILLS</div>
+                        <div class="text-muted" style="font-size:11px;">Python, Django, SQL</div>
+                    </div>
+                    {% else %}
+                    <div class="small">
+                        <div class="fw-bold fs-6" style="color:#059669;">YOUR NAME</div>
+                        <div class="text-muted mb-2" style="font-size:11px;">Fresher | Department | Email</div>
+                        <div class="fw-semibold border-bottom pb-1 mb-1" style="font-size:11px;color:#059669;">CAREER OBJECTIVE</div>
+                        <div class="bg-white border rounded p-2 mb-2" style="height:18px;"></div>
+                        <div class="fw-semibold border-bottom pb-1 mb-1" style="font-size:11px;color:#059669;">EDUCATION</div>
+                        <div class="bg-white border rounded p-2 mb-2" style="height:18px;"></div>
+                        <div class="fw-semibold border-bottom pb-1 mb-1" style="font-size:11px;color:#059669;">PROJECTS & SKILLS</div>
+                        <div class="bg-white border rounded p-2" style="height:18px;"></div>
+                    </div>
                     {% endif %}
+                    {% endwith %}
                 </div>
-                <p class="card-text text-muted small mb-2">{{ template.description|truncatewords:20 }}</p>
-                <div class="mb-2">
-                    <span class="badge bg-secondary">{{ template.category|default:"General" }}</span>
-                    {% if template.style %}
-                    <span class="badge bg-light text-dark">{{ template.style }}</span>
-                    {% endif %}
-                </div>
-            </div>
-            <div class="card-footer bg-transparent border-0 pb-3">
-                <div class="d-grid gap-2">
-                    <a href="{% url 'resumes:resume_create' %}?template={{ template.id }}" class="btn btn-primary btn-sm">
-                        <i class="fas fa-check me-1"></i> Select Template
+                <h5 class="card-title mb-1">{{ tpl.name }}</h5>
+                <p class="text-muted small mb-3 flex-grow-1">{{ tpl.description }}</p>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'resumes:resume_create' %}?template={{ tpl.id }}" class="btn btn-primary btn-sm flex-grow-1">
+                        <i class="fas fa-check me-1"></i> Use Template
                     </a>
-                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#templatePreview{{ forloop.counter }}">
-                        <i class="fas fa-eye me-1"></i> Preview
-                    </button>
                 </div>
             </div>
         </div>
     </div>
     {% empty %}
     <div class="col-12">
-        <div class="card shadow-sm">
-            <div class="card-body text-center py-5">
-                <i class="fas fa-palette fa-4x text-muted mb-3"></i>
-                <h5 class="text-muted">No templates found</h5>
-                <p class="text-muted mb-3">No resume templates are available at the moment.</p>
-                <a href="{% url 'resumes:resume_create' %}" class="btn btn-primary">
-                    <i class="fas fa-plus me-1"></i> Create Resume from Scratch
-                </a>
-            </div>
-        </div>
+        <div class="card shadow-sm"><div class="card-body text-center py-5 text-muted">
+            <i class="fas fa-palette fa-3x mb-3 d-block"></i>No templates available.
+        </div></div>
     </div>
     {% endfor %}
 </div>
-
-{% for template in templates_list %}
-<div class="modal fade" id="templatePreview{{ forloop.counter }}" tabindex="-1" aria-labelledby="templatePreviewLabel{{ forloop.counter }}" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="templatePreviewLabel{{ forloop.counter }}">
-                    <i class="fas fa-file-alt me-2"></i>{{ template.name }} - Template Preview
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                {% if template.preview_image %}
-                <img src="{{ template.preview_image.url }}" alt="{{ template.name }}" class="img-fluid rounded">
-                {% else %}
-                <div class="bg-light rounded p-5 text-center">
-                    <i class="fas fa-file-alt fa-5x text-muted mb-3"></i>
-                    <p class="text-muted">Template preview not available. Select this template to see it in action.</p>
-                </div>
-                {% endif %}
-                <div class="mt-3">
-                    <h6>Description</h6>
-                    <p class="text-muted">{{ template.description|default:"No description available." }}</p>
-                    <div class="row">
-                        <div class="col-6">
-                            <small class="text-muted"><strong>Category:</strong> {{ template.category|default:"General" }}</small>
-                        </div>
-                        <div class="col-6">
-                            <small class="text-muted"><strong>Style:</strong> {{ template.style|default:"Standard" }}</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <a href="{% url 'resumes:resume_create' %}?template={{ template.id }}" class="btn btn-primary">
-                    <i class="fas fa-check me-1"></i> Use This Template
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
-{% endfor %}
-{% endblock %}
-
-{% block extra_css %}
-<style>
-.template-card {
-    transition: transform 0.2s, box-shadow 0.2s;
-    border: 2px solid transparent;
-}
-.template-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
-    border-color: var(--bs-primary);
-}
-</style>
 {% endblock %}

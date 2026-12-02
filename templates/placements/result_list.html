@@ -90,8 +90,8 @@
                         <td>{{ result.student.register_number }}</td>
                         <td>{{ result.student.department.name }}</td>
                         <td>
-                            <span class="badge bg-{% if result.status == 'selected' %}success{% elif result.status == 'rejected' %}danger{% else %}warning text-dark{% endif %}">
-                                {{ result.get_status_display|default:result.status }}
+                            <span class="badge bg-{% if result.result == 'SELECTED' %}success{% elif result.result == 'REJECTED' %}danger{% elif result.result == 'ON_HOLD' %}info{% else %}warning text-dark{% endif %}">
+                                {{ result.get_result_display }}
                             </span>
                         </td>
                         <td>

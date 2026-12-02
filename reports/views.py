@@ -1,5 +1,4 @@
 import csv
-from io import BytesIO
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
@@ -41,21 +40,106 @@ def student_report(request):
 @login_required
 @role_required('SUPER_ADMIN', 'PRINCIPAL', 'PLACEMENT_OFFICER')
 def department_report(request):
-    departments = Department.objects.filter(is_active=True)
-    dept_data = []
+    from academics.models import AcademicYear
+    from students.models import SemesterMarks
+
+    dept_id = request.GET.get('department', '')
+    year_name = request.GET.get('academic_year', '')
+
+    all_departments = Department.objects.filter(is_active=True).order_by('name')
+    departments = all_departments
+    if dept_id:
+        departments = departments.filter(id=dept_id)
+
+    students = list(
+        Student.objects.filter(is_deleted=False)
+        .only('id', 'department_id', 'is_active')
+    )
+    students_by_dept = {}
+    for s in students:
+        students_by_dept.setdefault(s.department_id, []).append(s)
+
+    # Latest semester CGPA per student, in a single query.
+    latest_cgpa = {}
+    marks = (
+        SemesterMarks.objects.filter(student_id__in=[s.id for s in students])
+        .select_related('semester')
+        .order_by('student_id', '-semester__semester_number')
+    )
+    for m in marks:
+        if m.student_id not in latest_cgpa:
+            latest_cgpa[m.student_id] = m.cgpa
+
+    # Placement drives optionally scoped to the selected academic year.
+    drives_qs = PlacementDrive.objects.all()
+    if year_name:
+        drives_qs = drives_qs.filter(academic_year__year_name=year_name)
+
+    results = list(
+        PlacementResult.objects.filter(result='SELECTED', drive__in=drives_qs)
+        .values_list('student_id', 'package_offered')
+    )
+    student_dept = {s.id: s.department_id for s in students}
+    placed_by_dept = {}
+    packages_by_dept = {}
+    for student_id, package in results:
+        d_id = student_dept.get(student_id)
+        if d_id is None:
+            continue
+        placed_by_dept.setdefault(d_id, set()).add(student_id)
+        if package is not None:
+            packages_by_dept.setdefault(d_id, []).append(package)
+
+    departments_data = []
+    total_students = 0
+    total_placed = 0
+    all_cgpa = []
+
     for dept in departments:
-        total = Student.objects.filter(department=dept, is_active=True, is_deleted=False).count()
-        placed = PlacementResult.objects.filter(
-            result='SELECTED', student__department=dept
-        ).values('student').distinct().count()
-        rate = round((placed / total * 100), 1) if total else 0
-        dept_data.append({
-            'department': dept,
+        dept_students = students_by_dept.get(dept.id, [])
+        total = len(dept_students)
+        active = sum(1 for s in dept_students if s.is_active)
+        placed_ids = placed_by_dept.get(dept.id, set())
+        placed = len(placed_ids)
+        rate = round(placed / total * 100, 1) if total else 0
+
+        dept_cgpa = [latest_cgpa[s.id] for s in dept_students if s.id in latest_cgpa]
+        all_cgpa.extend(dept_cgpa)
+        avg_cgpa = round(sum(dept_cgpa) / len(dept_cgpa), 2) if dept_cgpa else 0
+
+        pkgs = packages_by_dept.get(dept.id, [])
+        avg_package = round(sum(pkgs) / len(pkgs), 2) if pkgs else 0
+        highest_package = max(pkgs) if pkgs else 0
+
+        total_students += total
+        total_placed += placed
+
+        departments_data.append({
+            'name': dept.name,
             'total_students': total,
-            'placed': placed,
-            'rate': rate,
+            'active_students': active,
+            'placed_students': placed,
+            'placement_rate': rate,
+            'avg_cgpa': avg_cgpa,
+            'avg_package': avg_package,
+            'highest_package': highest_package,
         })
-    return render(request, 'reports/department_report.html', {'dept_data': dept_data})
+
+    avg_placement_rate = (
+        f"{round(total_placed / total_students * 100, 1)}%" if total_students else "0%"
+    )
+    avg_cgpa_overall = round(sum(all_cgpa) / len(all_cgpa), 2) if all_cgpa else 0
+
+    academic_years = AcademicYear.objects.order_by('-year_name')
+
+    return render(request, 'reports/department_report.html', {
+        'departments': all_departments,
+        'departments_data': departments_data,
+        'academic_years': academic_years,
+        'total_students': total_students,
+        'avg_placement_rate': avg_placement_rate,
+        'avg_cgpa': avg_cgpa_overall,
+    })
 
 
 @login_required

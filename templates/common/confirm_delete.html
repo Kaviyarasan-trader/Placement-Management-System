@@ -40,15 +40,15 @@
                 </div>
 
                 <div class="d-flex justify-content-center gap-3">
-                    <a href="{{ cancel_url|default:'javascript:history.back()' }}" class="btn btn-secondary btn-lg px-4">
+                    <a href="{{ cancel_url|default:'javascript:history.back()' }}" class="btn btn-secondary">
                         <i class="fas fa-times me-1"></i> Cancel
                     </a>
                     <form method="post" class="d-inline">
                         {% csrf_token %}
                         <div class="input-group mb-2">
-                            <input type="text" name="confirm_code" class="form-control form-control-lg text-center" placeholder="Enter code here" required autofocus style="max-width:200px;">
+                            <input type="text" name="confirm_code" class="form-control text-center" placeholder="Enter code here" required autofocus style="max-width:200px;">
                         </div>
-                        <button type="submit" class="btn btn-danger btn-lg px-4">
+                        <button type="submit" class="btn btn-danger">
                             <i class="fas fa-trash me-1"></i> Delete
                         </button>
                     </form>

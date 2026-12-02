@@ -1,4 +1,3 @@
-import json
 import re
 from django.utils.deprecation import MiddlewareMixin
 from django.contrib.auth import get_user_model
@@ -26,9 +25,6 @@ class AuditMiddleware(MiddlewareMixin):
     def process_request(self, request):
         request._audit_start_time = timezone.now()
         request._audit_old_data = None
-
-    def process_view(self, request, view_func, view_args, view_kwargs):
-        return None
 
     def _should_ignore(self, path):
         for pattern in IGNORED_PATHS:

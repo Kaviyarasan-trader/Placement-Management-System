@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Training Categories - KSR CDC ERP{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Training Categories</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'training:program_list' %}">Training Programs</a></li>
+                <li class="breadcrumb-item active">Categories</li>
+            </ol>
+        </nav>
+    </div>
+    <a href="{% url 'training:category_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i> Add Category
+    </a>
+</div>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr><th>Name</th><th>Description</th><th>Icon</th><th>Status</th><th>Programs</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for category in categories %}
+                    <tr>
+                        <td><strong>{{ category.name }}</strong></td>
+                        <td>{{ category.description|truncatewords:15|default:"-" }}</td>
+                        <td><i class="{{ category.icon_class|default:'fas fa-graduation-cap' }}"></i> <small class="text-muted">{{ category.icon_class }}</small></td>
+                        <td>
+                            {% if category.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ category.programs.count }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'training:category_update' category.id %}" class="btn btn-outline-primary" title="Edit"><i class="fas fa-edit"></i></a>
+                                <a href="{% url 'training:category_delete' category.id %}" class="btn btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center py-4 text-muted"><i class="fas fa-tags fa-3x mb-3 d-block"></i>No categories found. Add one to start creating training programs.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -18,8 +18,6 @@ def get_role_display(role):
         'HOD': 'Head of Department',
         'CLASS_ADVISOR': 'Class Advisor',
         'STUDENT': 'Student',
-        'COMPANY_HR': 'Company HR',
-        'ALUMNI': 'Alumni',
     }
     return display_map.get(role, role)
 
@@ -35,3 +33,11 @@ def get_initials(full_name):
     if len(parts) >= 2:
         return (parts[0][0] + parts[1][0]).upper()
     return full_name[:2].upper() if full_name else 'NA'
+
+
+@register.filter(name='multiply')
+def multiply(value, arg):
+    try:
+        return float(value) * float(arg)
+    except (TypeError, ValueError):
+        return 0

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ personal.name|default:"Resume" }} — {{ title }}</title>
+<style>
+    /* =====================================================================
+       A4 resume document.  This single template is used for the on-screen
+       live preview, the saved preview and the downloaded PDF.
+       ===================================================================== */
+    :root{
+        --accent:#1f6feb;
+        --head:#0f172a;
+        --muted:#64748b;
+        --chip:#eef4ff;
+        --side-bg:#f7f9fc;
+        --line:#e2e8f0;
+        --body-text:#1f2937;
+        --serif:Georgia,"Times New Roman",Times,serif;
+        --sans:Arial,Helvetica,"Segoe UI",sans-serif;
+    }
+    *{box-sizing:border-box;}
+    html,body{margin:0;padding:0;}
+    body{
+        background:#e9edf2;
+        font-family:var(--sans);
+        color:var(--body-text);
+        font-size:10pt;
+        line-height:1.45;
+        -webkit-print-color-adjust:exact;
+        print-color-adjust:exact;
+    }
+    .doc{
+        position:relative;
+        width:210mm;
+        min-height:297mm;
+        margin:0 auto;
+        padding:14mm 15mm;
+        background:#ffffff;
+        box-shadow:0 12px 32px rgba(15,23,42,.18);
+    }
+    @media screen{
+        .doc::after{
+            content:"";
+            position:absolute;
+            inset:0;
+            z-index:5;
+            pointer-events:none;
+            background-image:repeating-linear-gradient(
+                to bottom,
+                transparent 0,
+                transparent 283mm,
+                rgba(15,23,42,.16) 283mm,
+                rgba(15,23,42,.16) 284mm,
+                transparent 284mm,
+                transparent 297mm
+            );
+        }
+    }
+
+    /* ---------------------------------------------------------------- head */
+    .doc-header{
+        display:flex;
+        justify-content:space-between;
+        align-items:flex-start;
+        gap:8mm;
+        padding-bottom:5mm;
+        border-bottom:2.5px solid var(--accent);
+        break-inside:avoid;
+    }
+    .header-main{min-width:0;flex:1 1 auto;}
+    .doc-name{
+        margin:0;
+        font-family:var(--sans);
+        font-size:23pt;
+        line-height:1.1;
+        font-weight:700;
+        letter-spacing:-.01em;
+        color:var(--head);
+        overflow-wrap:anywhere;
+    }
+    .doc-headline{
+        margin-top:1.2mm;
+        font-size:10pt;
+        font-weight:600;
+        color:var(--accent);
+        overflow-wrap:anywhere;
+    }
+    .contact-line{
+        display:flex;
+        flex-wrap:wrap;
+        gap:1mm 4mm;
+        margin-top:2mm;
+        font-size:8.8pt;
+        color:var(--muted);
+    }
+    .contact-line span{overflow-wrap:anywhere;}
+    .contact-line a{color:var(--muted);text-decoration:none;}
+    .header-meta{
+        flex:0 0 auto;
+        text-align:right;
+        font-size:8.4pt;
+        line-height:1.5;
+        color:var(--muted);
+    }
+
+    /* ---------------------------------------------------------------- body */
+    .doc-body{
+        display:table;
+        width:100%;
+        border-collapse:collapse;
+        margin-top:6mm;
+    }
+    .main-col{
+        display:table-cell;
+        vertical-align:top;
+        min-width:0;
+        padding-right:7mm;
+    }
+    .side-col{
+        display:table-cell;
+        vertical-align:top;
+        width:60mm;
+        min-width:0;
+        background:var(--side-bg);
+        border-radius:2mm;
+        padding:5mm;
+    }
+
+    /* ------------------------------------------------------------ sections */
+    .sec{margin:0 0 5mm;}
+    .sec:last-child{margin-bottom:0;}
+    .sec-title{
+        margin:0 0 2.5mm;
+        font-size:9.6pt;
+        line-height:1.2;
+        font-weight:700;
+        letter-spacing:.09em;
+        text-transform:uppercase;
+        color:var(--accent);
+        break-after:avoid;
+        page-break-after:avoid;
+    }
+    .sec-body{font-size:9.6pt;}
+    .text-block{
+        white-space:pre-line;
+        overflow-wrap:anywhere;
+        word-break:break-word;
+    }
+    .muted{color:var(--muted);}
+
+    /* -------------------------------------------------------------- entries */
+    .entry{margin:0 0 3.6mm;}
+    .entry:last-child{margin-bottom:0;}
+    .entry-top{
+        display:flex;
+        justify-content:space-between;
+        gap:4mm;
+        break-inside:avoid;
+        page-break-inside:avoid;
+    }
+    .entry-left{min-width:0;flex:1 1 auto;}
+    .entry-title{
+        font-size:10.2pt;
+        font-weight:700;
+        line-height:1.3;
+        color:var(--head);
+        overflow-wrap:anywhere;
+    }
+    .entry-sub{
+        margin-top:.5mm;
+        font-size:8.8pt;
+        color:var(--muted);
+        overflow-wrap:anywhere;
+    }
+    .entry-right{
+        flex:0 0 auto;
+        text-align:right;
+        font-size:8.6pt;
+        color:var(--muted);
+        white-space:nowrap;
+    }
+    .badge{
+        display:inline-block;
+        margin-top:1mm;
+        padding:.5mm 2mm;
+        border-radius:10mm;
+        background:var(--chip);
+        color:var(--accent);
+        font-size:7.8pt;
+        font-weight:700;
+        white-space:nowrap;
+    }
+    .entry-desc{
+        margin-top:1.2mm;
+        font-size:9.3pt;
+        line-height:1.45;
+        white-space:pre-line;
+        overflow-wrap:anywhere;
+    }
+    .entry-meta{
+        margin-top:1mm;
+        font-size:8.7pt;
+        color:var(--muted);
+        overflow-wrap:anywhere;
+    }
+    a.inline-link{
+        color:var(--accent);
+        text-decoration:none;
+        font-size:8.7pt;
+        overflow-wrap:anywhere;
+        word-break:break-word;
+    }
+
+    /* --------------------------------------------------------------- skills */
+    .skill-group{margin-bottom:3mm;}
+    .skill-group:last-child{margin-bottom:0;}
+    .skill-label{
+        font-size:8pt;
+        font-weight:700;
+        letter-spacing:.07em;
+        text-transform:uppercase;
+        color:var(--muted);
+        margin-bottom:1.3mm;
+    }
+    .skills{display:flex;flex-wrap:wrap;gap:0;}
+    .skill{
+        display:inline-block;
+        margin:0 1.4mm 1.4mm 0;
+        padding:.9mm 2.2mm;
+        border-radius:10mm;
+        background:var(--chip);
+        color:var(--head);
+        font-size:8.3pt;
+        line-height:1.25;
+        overflow-wrap:anywhere;
+    }
+
+    /* =============================== MODERN =============================== */
+    .tpl-modern .doc-name{
+        display:inline-block;
+        padding-bottom:1mm;
+        border-bottom:2.5px solid var(--accent);
+    }
+    .tpl-modern .sec-title{
+        padding-left:3mm;
+        border-left:3px solid var(--accent);
+    }
+    .tpl-modern .side-col{background:#f7f9fc;border:1px solid #e6ebf2;}
+
+    /* =============================== CLASSIC ============================== */
+    .tpl-classic{--accent:#111827;--head:#111827;--muted:#4b5563;--chip:#f3f4f6;--side-bg:transparent;--line:#9ca3af;}
+    .tpl-classic .doc-name{font-family:var(--serif);font-weight:700;letter-spacing:.02em;font-size:25pt;text-align:center;}
+    .tpl-classic .doc-headline{text-align:center;color:#374151;font-family:var(--serif);font-weight:600;}
+    .tpl-classic .doc-header{
+        display:block;
+        text-align:center;
+        border-bottom:3px double #111827;
+        padding-bottom:4mm;
+    }
+    .tpl-classic .contact-line{justify-content:center;}
+    .tpl-classic .header-meta{text-align:center;margin-top:1.5mm;}
+    .tpl-classic .doc-body{display:block;margin-top:5mm;}
+    .tpl-classic .side-col{display:block;width:auto;background:transparent;padding:0;border-radius:0;margin-top:2mm;}
+    .tpl-classic .sec-title{
+        font-family:var(--serif);
+        font-size:10.5pt;
+        letter-spacing:.12em;
+        color:#111827;
+        border-bottom:1.5px solid #111827;
+        padding-bottom:1mm;
+    }
+    .tpl-classic .entry-title{font-family:var(--serif);font-size:10.6pt;}
+    .tpl-classic .entry{margin-bottom:3mm;}
+    .tpl-classic .skill{background:transparent;padding:0;margin:0;border-radius:0;font-size:9.2pt;}
+    .tpl-classic .skill:not(:last-child)::after{content:" · ";color:#6b7280;}
+    .tpl-classic .badge{background:transparent;padding:0;border-radius:0;color:#374151;}
+
+    /* ============================= TWO COLUMN ============================= */
+    .tpl-two_column{--accent:#0f766e;--head:#134e4a;--muted:#475569;--chip:#d9f5ef;--side-bg:#134e4a;}
+    .tpl-two_column .doc-header{
+        background:#134e4a;
+        color:#ffffff;
+        border-bottom:0;
+        border-radius:2mm;
+        padding:7mm 7mm 6mm;
+    }
+    .tpl-two_column .doc-name,.tpl-two_column .doc-headline{color:#ffffff;}
+    .tpl-two_column .doc-headline{color:#99f6e4;}
+    .tpl-two_column .contact-line,.tpl-two_column .contact-line a,.tpl-two_column .header-meta{color:#d1faf4;}
+    /* The body carries the sidebar colour and the main cell is white, so the
+       sidebar strip keeps its colour on continuation pages even after the
+       sidebar content itself has ended. */
+    .tpl-two_column .doc-body{direction:rtl;background:#134e4a;}
+    .tpl-two_column .side-col{
+        direction:ltr;
+        background:#134e4a;
+        color:#e6fffb;
+        border-radius:2mm 0 0 2mm;
+        padding:6mm 5mm;
+        width:59mm;
+        min-height:0;
+    }
+    .tpl-two_column .main-col{
+        direction:ltr;
+        background:#ffffff;
+        padding:1mm 0 0 6mm;
+    }
+    .tpl-two_column .sec-title{color:#0f766e;}
+    .tpl-two_column .side-col .sec-title{color:#99f6e4;border-bottom:1px solid rgba(255,255,255,.28);padding-bottom:1.2mm;}
+    .tpl-two_column .side-col .entry-title,.tpl-two_column .side-col .entry-title a{color:#ffffff;}
+    .tpl-two_column .side-col .entry-sub,.tpl-two_column .side-col .entry-desc,.tpl-two_column .side-col .muted{color:#c7f9f1;}
+    .tpl-two_column .side-col .skill{background:rgba(255,255,255,.14);color:#ffffff;}
+    .tpl-two_column .side-col .skill-label{color:#99f6e4;}
+    .tpl-two_column .entry-title{font-size:10.4pt;}
+
+    /* =============================== ELEGANT ============================== */
+    .tpl-elegant{--accent:#7c3aed;--head:#3b0764;--muted:#6b7280;--chip:#f3e8ff;--side-bg:#faf5ff;}
+    .tpl-elegant .doc-header{
+        display:block;
+        text-align:center;
+        background:linear-gradient(135deg,#5b21b6 0%,#7c3aed 100%);
+        color:#ffffff;
+        border-bottom:0;
+        border-radius:2mm;
+        padding:8mm 8mm 7mm;
+    }
+    .tpl-elegant .doc-name{
+        font-family:var(--serif);
+        font-size:26pt;
+        letter-spacing:.03em;
+        color:#ffffff;
+    }
+    .tpl-elegant .doc-headline{color:#ddd6fe;}
+    .tpl-elegant .contact-line{justify-content:center;color:#ede9fe;}
+    .tpl-elegant .contact-line a{color:#ede9fe;}
+    .tpl-elegant .header-meta{text-align:center;color:#ede9fe;margin-top:1.5mm;}
+    .tpl-elegant .doc-body{margin-top:7mm;}
+    .tpl-elegant .sec-title{
+        font-family:var(--serif);
+        letter-spacing:.08em;
+        font-weight:600;
+        border-bottom:1px solid #d8b4fe;
+        padding-bottom:1mm;
+    }
+    .tpl-elegant .side-col{background:#faf5ff;border:1px solid #ede9fe;}
+
+    /* ================================ FRESH =============================== */
+    .tpl-fresh{--accent:#059669;--head:#064e3b;--muted:#4b5563;--chip:#d1fae5;--side-bg:transparent;}
+    .tpl-fresh .doc-header{
+        border-bottom:0;
+        background:#ecfdf5;
+        border-radius:2mm;
+        padding:7mm;
+    }
+    .tpl-fresh .doc-name{color:#047857;}
+    .tpl-fresh .doc-headline{color:#065f46;}
+    .tpl-fresh .doc-body{display:block;margin-top:6mm;}
+    .tpl-fresh .side-col{
+        display:grid;
+        width:auto;
+        background:transparent;
+        padding:0;
+        border-radius:0;
+        margin-top:2mm;
+        grid-template-columns:1fr 1fr;
+        gap:0 7mm;
+    }
+    .tpl-fresh .sec-title{
+        display:inline-block;
+        padding:1.2mm 3.5mm;
+        border-radius:10mm;
+        background:#d1fae5;
+        color:#065f46;
+        letter-spacing:.04em;
+        font-size:9.2pt;
+    }
+    .tpl-fresh .entry{margin-bottom:3.2mm;}
+    .tpl-fresh .skill{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;}
+
+    /* ============================== EXECUTIVE ============================= */
+    .tpl-executive{--accent:#0f172a;--head:#0f172a;--muted:#64748b;--chip:#e2e8f0;--side-bg:#0f172a;}
+    .tpl-executive .doc-header{
+        background:#0f172a;
+        color:#ffffff;
+        border-bottom:0;
+        border-radius:2mm;
+        padding:7mm;
+    }
+    .tpl-executive .doc-name{
+        text-transform:uppercase;
+        letter-spacing:.06em;
+        color:#ffffff;
+        font-size:22pt;
+    }
+    .tpl-executive .doc-headline{color:#94a3b8;}
+    .tpl-executive .contact-line,.tpl-executive .contact-line a,.tpl-executive .header-meta{color:#cbd5e1;}
+    .tpl-executive .doc-body{direction:rtl;background:#0f172a;}
+    .tpl-executive .side-col{
+        direction:ltr;
+        background:#0f172a;
+        color:#e2e8f0;
+        border-radius:2mm 0 0 2mm;
+        padding:6mm 5mm;
+        width:58mm;
+        min-height:0;
+    }
+    .tpl-executive .main-col{direction:ltr;background:#ffffff;padding:1mm 0 0 6mm;}
+    .tpl-executive .sec-title{
+        color:#0f172a;
+        padding-left:3mm;
+        border-left:3px solid #0f172a;
+    }
+    .tpl-executive .side-col .sec-title{color:#e2e8f0;border-bottom:1px solid rgba(255,255,255,.25);border-left:0;padding-left:0;padding-bottom:1.2mm;}
+    .tpl-executive .side-col .entry-title{color:#ffffff;}
+    .tpl-executive .side-col .entry-sub,.tpl-executive .side-col .entry-desc,.tpl-executive .side-col .muted{color:#cbd5e1;}
+    .tpl-executive .side-col .skill{background:rgba(255,255,255,.14);color:#ffffff;}
+    .tpl-executive .side-col .skill-label{color:#94a3b8;}
+
+    /* =============================== MINIMAL ============================== */
+    .tpl-minimal{--accent:#111827;--head:#111827;--muted:#6b7280;--chip:#f3f4f6;--side-bg:transparent;}
+    .tpl-minimal .doc-header{border-bottom:1px solid #e5e7eb;padding-bottom:5mm;}
+    .tpl-minimal .doc-name{font-size:22pt;font-weight:600;letter-spacing:-.02em;}
+    .tpl-minimal .doc-headline{color:#4b5563;font-weight:500;}
+    .tpl-minimal .doc-body{display:block;margin-top:6mm;}
+    .tpl-minimal .side-col{
+        display:grid;
+        width:auto;
+        background:transparent;
+        padding:0;
+        border-radius:0;
+        margin-top:2mm;
+        grid-template-columns:1fr 1fr;
+        gap:0 8mm;
+    }
+    .tpl-minimal .sec-title{color:#111827;letter-spacing:.08em;font-weight:600;}
+    .tpl-minimal .skill{background:transparent;padding:0;margin:0;border-radius:0;font-size:9.2pt;}
+    .tpl-minimal .skill:not(:last-child)::after{content:"  ·  ";color:#9ca3af;}
+    .tpl-minimal .entry{margin-bottom:3mm;}
+
+    /* ------------------------------------------------ student section order */
+    .doc-body.flow-layout{display:block;}
+    .doc-body.flow-layout .main-col,
+    .doc-body.no-side .main-col{display:block;width:auto;padding-right:0;}
+    .doc-body.no-side{background:transparent!important;direction:ltr!important;}
+    .tpl-two_column .doc.no-side,
+    .tpl-executive .doc.no-side{background:#ffffff!important;}
+    .tpl-two_column .doc-body.no-side .main-col,
+    .tpl-executive .doc-body.no-side .main-col{padding:0;}
+
+    /* ---------------------------------------------------------------- print */
+    @page{size:A4;margin:14mm 15mm;}
+    @media print{
+        html,body{background:#ffffff!important;}
+        .doc{
+            width:auto;
+            min-height:0;
+            margin:0;
+            padding:0;
+            box-shadow:none;
+        }
+        .doc::after{display:none!important;}
+        /* Keep the sidebar strip visible on continuation pages, even when the
+           sidebar content is shorter than the main column. */
+        .tpl-two_column .doc{
+            background:linear-gradient(to right,#134e4a 0,#134e4a 59mm,#ffffff 59mm,#ffffff 100%);
+            -webkit-box-decoration-break:clone;
+            box-decoration-break:clone;
+        }
+        .tpl-executive .doc{
+            background:linear-gradient(to right,#0f172a 0,#0f172a 58mm,#ffffff 58mm,#ffffff 100%);
+            -webkit-box-decoration-break:clone;
+            box-decoration-break:clone;
+        }
+        .sec-title,.entry-top{break-inside:avoid;page-break-inside:avoid;}
+        .sec-title{break-after:avoid;page-break-after:avoid;}
+        .entry-desc{orphans:3;widows:3;}
+        a{color:inherit;text-decoration:none;}
+        /* The cell's bottom padding can flow onto a fresh page when the
+           sidebar ends exactly at the page boundary; the page break already
+           provides that space. */
+        .tpl-two_column .side-col,
+        .tpl-executive .side-col{padding-bottom:0;}
+    }
+    /* The live-preview iframe is always exactly A4 width (794px). Keep the real
+       A4 column layout there and let the parent panel scale the whole page;
+       only reflow to a single column when the document is opened directly on
+       a genuinely narrow (mobile) viewport. */
+    @media screen and (max-width:720px){
+        .doc{width:100%;min-height:0;padding:10mm;}
+        .doc-body{display:block!important;}
+        .tpl-two_column .doc-body,.tpl-executive .doc-body{direction:ltr;}
+        .tpl-two_column .main-col,.tpl-executive .main-col{padding:0;}
+        .main-col,.side-col{display:block;width:auto;padding:0;}
+        .side-col{margin-top:6mm;}
+        .tpl-two_column .side-col,.tpl-executive .side-col{border-radius:2mm;min-height:0;}
+        .doc-header{flex-direction:column;}
+        .header-meta{text-align:left;}
+    }
+</style>
+</head>
+<body class="tpl-{{ style_key }}">
+<div class="doc{% if not has_side %} no-side{% endif %}" id="resumeDocument">
+    <header class="doc-header">
+        <div class="header-main">
+            <h1 class="doc-name">{{ personal.name|default:"Your Name" }}</h1>
+            {% if headline %}<div class="doc-headline">{{ headline }}</div>{% endif %}
+            <div class="contact-line">
+                {% if personal.email %}<span>{{ personal.email }}</span>{% endif %}
+                {% if personal.phone %}<span>{{ personal.phone }}</span>{% endif %}
+                {% if personal.address %}<span>{{ personal.address }}</span>{% endif %}
+            </div>
+            {% if links %}
+            <div class="contact-line">
+                {% for link in links %}<span><a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a></span>{% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% if header_meta %}
+        <div class="header-meta">
+            {% for line in header_meta %}<div>{{ line }}</div>{% endfor %}
+        </div>
+        {% endif %}
+    </header>
+
+    <div class="doc-body{% if not columns_layout %} flow-layout{% endif %}{% if not has_side %} no-side{% endif %}">
+        <main class="main-col">
+            {% for section in main_sections %}{% include "resumes/_resume_section.html" with section=section %}{% endfor %}
+        </main>
+
+        {% if has_side %}
+        <aside class="side-col">
+            {% for section in side_sections %}{% include "resumes/_resume_section.html" with section=section %}{% endfor %}
+        </aside>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>

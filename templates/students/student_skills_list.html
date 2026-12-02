@@ -73,10 +73,10 @@
         <h5 class="mb-0">All Skills</h5>
         <div class="btn-group btn-group-sm">
             <button class="btn btn-outline-primary active" onclick="filterSkills('all', this)">All</button>
-            <button class="btn btn-outline-success" onclick="filterSkills('expert', this)">Expert</button>
-            <button class="btn btn-outline-primary" onclick="filterSkills('advanced', this)">Advanced</button>
-            <button class="btn btn-outline-warning" onclick="filterSkills('intermediate', this)">Intermediate</button>
-            <button class="btn btn-outline-secondary" onclick="filterSkills('beginner', this)">Beginner</button>
+            <button class="btn btn-outline-success" onclick="filterSkills('EXPERT', this)">Expert</button>
+            <button class="btn btn-outline-primary" onclick="filterSkills('ADVANCED', this)">Advanced</button>
+            <button class="btn btn-outline-warning" onclick="filterSkills('INTERMEDIATE', this)">Intermediate</button>
+            <button class="btn btn-outline-secondary" onclick="filterSkills('BEGINNER', this)">Beginner</button>
         </div>
     </div>
     <div class="card-body">
@@ -88,9 +88,9 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <h6 class="card-title mb-1">{{ skill.name }}</h6>
-                                <span class="badge bg-{% if skill.skill_type == 'technical' %}info{% elif skill.skill_type == 'soft' %}primary{% else %}secondary{% endif %}">
-                                    {{ skill.get_skill_type_display|default:"General" }}
+                                <h6 class="card-title mb-1">{{ skill.skill_name }}</h6>
+                                <span class="badge bg-{% if skill.certified %}info{% else %}secondary{% endif %}">
+                                    {% if skill.certified %}Certified{% else %}General{% endif %}
                                 </span>
                             </div>
                             <div class="dropdown">
@@ -98,9 +98,7 @@
                                     <i class="fas fa-ellipsis-v"></i>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
-                                    <li><a class="dropdown-item" href="{% url 'students:student_skill_add' student.id skill.id %}"><i class="fas fa-edit me-2"></i>Edit</a></li>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item text-danger" href="{% url 'students:student_skill_confirm_delete' student.id skill.id %}"><i class="fas fa-trash me-2"></i>Remove</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'students:student_skill_confirm_delete' student.id skill.id %}"><i class="fas fa-trash me-2"></i>Remove</a></li>
                                 </ul>
                             </div>
                         </div>
@@ -110,8 +108,8 @@
                                 <small class="text-muted">{{ skill.get_proficiency_display }}</small>
                             </div>
                             <div class="progress" style="height:8px;">
-                                <div class="progress-bar bg-{% if skill.proficiency == 'expert' %}success{% elif skill.proficiency == 'advanced' %}primary{% elif skill.proficiency == 'intermediate' %}warning{% else %}secondary{% endif %}" 
-                                     style="width:{% if skill.proficiency == 'expert' %}100{% elif skill.proficiency == 'advanced' %}75{% elif skill.proficiency == 'intermediate' %}50{% else %}25{% endif %}%">
+                                <div class="progress-bar bg-{% if skill.proficiency == 'EXPERT' %}success{% elif skill.proficiency == 'ADVANCED' %}primary{% elif skill.proficiency == 'INTERMEDIATE' %}warning{% else %}secondary{% endif %}" 
+                                     style="width:{% if skill.proficiency == 'EXPERT' %}100{% elif skill.proficiency == 'ADVANCED' %}75{% elif skill.proficiency == 'INTERMEDIATE' %}50{% else %}25{% endif %}%">
                                 </div>
                             </div>
                         </div>

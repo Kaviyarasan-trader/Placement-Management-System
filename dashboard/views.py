@@ -6,7 +6,6 @@ from accounts.decorators import role_required
 from students.models import Student
 from placements.models import PlacementDrive, PlacementResult, PlacementRegistration
 from companies.models import Company
-from alumni.models import AlumniProfile
 from notifications.models import Notification
 
 
@@ -25,11 +24,11 @@ def main_dashboard(request):
         return class_advisor_dashboard(request)
     elif role == 'STUDENT':
         return student_dashboard(request)
-    elif role == 'COMPANY_HR':
-        return company_hr_dashboard(request)
-    elif role == 'ALUMNI':
-        return alumni_dashboard(request)
-    return render(request, 'dashboard/super_admin_dashboard.html')
+    from django.contrib import messages
+    from django.contrib.auth import logout
+    messages.error(request, 'Your account role is no longer supported. Please contact the administrator.')
+    logout(request)
+    return redirect('accounts:login')
 
 
 @login_required
@@ -39,7 +38,6 @@ def super_admin_dashboard(request):
     total_placed = PlacementResult.objects.filter(result='SELECTED').values('student').distinct().count()
     total_companies = Company.objects.filter(is_active=True).count()
     active_drives = PlacementDrive.objects.filter(status__in=['REGISTRATION_OPEN', 'IN_PROGRESS']).count()
-    total_alumni = AlumniProfile.objects.count()
     placement_rate = round((total_placed / total_students * 100), 1) if total_students else 0
     dept_wise = (
         Student.objects.filter(is_active=True, is_deleted=False)
@@ -59,7 +57,6 @@ def super_admin_dashboard(request):
         'total_placed': total_placed,
         'total_companies': total_companies,
         'active_drives': active_drives,
-        'total_alumni': total_alumni,
         'placement_rate': placement_rate,
         'dept_wise': dept_wise,
         'recent_results': recent_results,
@@ -227,40 +224,3 @@ def student_dashboard(request):
         'notifications': notifications,
     }
     return render(request, 'dashboard/student_dashboard.html', context)
-
-
-@login_required
-@role_required('COMPANY_HR')
-def company_hr_dashboard(request):
-    from companies.models import CompanyHR
-    hr = CompanyHR.objects.filter(user=request.user).first()
-    if not hr:
-        return render(request, 'dashboard/company_hr_dashboard.html', {'company': None})
-    company = hr.company
-    drives = PlacementDrive.objects.filter(company=company).order_by('-drive_date')
-    total_applications = sum(d.applications.count() for d in drives)
-    total_selected = PlacementResult.objects.filter(
-        drive__company=company, result='SELECTED'
-    ).count()
-    context = {
-        'company': company,
-        'drives': drives,
-        'total_applications': total_applications,
-        'total_selected': total_selected,
-    }
-    return render(request, 'dashboard/company_hr_dashboard.html', context)
-
-
-@login_required
-@role_required('ALUMNI')
-def alumni_dashboard(request):
-    alumni = AlumniProfile.objects.filter(user=request.user).first()
-    events = AlumniProfile.objects.none()
-    if alumni:
-        from alumni.models import AlumniEvent
-        events = AlumniEvent.objects.all()[:5]
-    context = {
-        'alumni': alumni,
-        'events': events,
-    }
-    return render(request, 'dashboard/alumni_dashboard.html', context)

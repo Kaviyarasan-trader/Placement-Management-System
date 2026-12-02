@@ -1,457 +1,1024 @@
 {% extends 'base.html' %}
 
-{% block title %}{% if resume %}Edit Resume{% else %}Create Resume{% endif %} - KSR CDC ERP{% endblock %}
+{% block title %}{% if resume %}Edit Resume{% else %}Resume Builder{% endif %} - KSR CDC ERP{% endblock %}
 
 {% block breadcrumb %}
 <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
-<li class="breadcrumb-item"><a href="{% url 'resumes:resume_list' %}">Resumes</a></li>
-<li class="breadcrumb-item active">{% if resume %}Edit Resume{% else %}Create Resume{% endif %}</li>
+<li class="breadcrumb-item"><a href="{% url 'resumes:resume_list' %}">My Resumes</a></li>
+<li class="breadcrumb-item active">{% if resume %}Edit Resume{% else %}Resume Builder{% endif %}</li>
 {% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="mb-1">{% if resume %}Edit Resume{% else %}Create Resume{% endif %}</h2>
-        <p class="text-muted mb-0">{% if resume %}Update your resume details{% else %}Build a new professional resume{% endif %}</p>
+<div class="rb-shell">
+    <div class="rb-topbar d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+            <h2><i class="fas fa-file-alt me-2"></i>{% if resume %}Edit Resume{% else %}Resume Builder{% endif %}</h2>
+            <p>{% if resume %}Update your resume step by step. The live preview and PDF always use the same layout.{% else %}Build a polished, ATS-friendly resume in eight guided steps.{% endif %}</p>
+        </div>
+        <div class="rb-top-actions">
+            <a href="{% url 'resumes:resume_list' %}" class="btn btn-light btn-sm"><i class="fas fa-arrow-left me-1"></i> My Resumes</a>
+            {% if resume %}
+            <a href="{% url 'resumes:resume_preview' resume.id %}" class="btn btn-outline-light btn-sm"><i class="fas fa-eye me-1"></i> Preview page</a>
+            {% endif %}
+        </div>
     </div>
-    <a href="{% url 'resumes:resume_list' %}" class="btn btn-outline-secondary">
-        <i class="fas fa-arrow-left me-1"></i> Back to List
-    </a>
-</div>
 
-{% if form.errors %}
-<div class="alert alert-danger">
-    <strong>Please correct the errors below:</strong>
-    {% for field, errors in form.errors.items %}
-    <div>{{ field }}: {{ errors|join:", " }}</div>
-    {% endfor %}
-</div>
-{% endif %}
+    {% if form.errors %}
+    <div class="alert alert-danger">
+        <strong><i class="fas fa-exclamation-circle me-1"></i>Please fix the following before saving:</strong>
+        <ul class="mb-0 mt-2">
+            {% for field, errors in form.errors.items %}
+                {% for error in errors %}<li>{% if field != '__all__' %}<strong>{{ field|capfirst }}:</strong> {% endif %}{{ error }}</li>{% endfor %}
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
 
-<form method="post" novalidate id="resumeForm">
-    {% csrf_token %}
-    {{ form.education_data }}
-    {{ form.experience_data }}
-    {{ form.skills_data }}
-    {{ form.projects_data }}
-    {{ form.certifications_data }}
-    {{ form.languages_data }}
-    {{ form.objective }}
+    <div class="rb-progress" id="rbProgress" role="tablist" aria-label="Resume builder steps">
+        <button type="button" class="rb-step-pill active" data-step="1"><span class="rb-step-num">1</span> Personal</button>
+        <button type="button" class="rb-step-pill" data-step="2"><span class="rb-step-num">2</span> Education</button>
+        <button type="button" class="rb-step-pill" data-step="3"><span class="rb-step-num">3</span> Skills</button>
+        <button type="button" class="rb-step-pill" data-step="4"><span class="rb-step-num">4</span> Projects</button>
+        <button type="button" class="rb-step-pill" data-step="5"><span class="rb-step-num">5</span> Experience</button>
+        <button type="button" class="rb-step-pill" data-step="6"><span class="rb-step-num">6</span> Certifications</button>
+        <button type="button" class="rb-step-pill" data-step="7"><span class="rb-step-num">7</span> Template</button>
+        <button type="button" class="rb-step-pill" data-step="8"><span class="rb-step-num">8</span> Preview &amp; Download</button>
+    </div>
 
-    <ul class="nav nav-tabs mb-4" id="resumeTabs" role="tablist">
-        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#title" type="button"><i class="fas fa-heading me-1"></i> Title & Summary</button></li>
-        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#education" type="button"><i class="fas fa-graduation-cap me-1"></i> Education</button></li>
-        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#experience" type="button"><i class="fas fa-briefcase me-1"></i> Experience</button></li>
-        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#skills" type="button"><i class="fas fa-cogs me-1"></i> Skills</button></li>
-        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#projects" type="button"><i class="fas fa-project-diagram me-1"></i> Projects</button></li>
-        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#certifications" type="button"><i class="fas fa-certificate me-1"></i> Certifications</button></li>
-    </ul>
+    <form method="post" id="resumeForm" novalidate
+          data-live-url="{{ live_preview_url }}"
+          data-initial-style="{{ selected_style|default:'modern' }}"
+          data-max-entries="{{ max_entries|default:20 }}">
+        {% csrf_token %}
+        <div class="d-none">
+            {{ form.template }}
+            {{ form.personal_data }}
+            {{ form.objective }}
+            {{ form.education_data }}
+            {{ form.experience_data }}
+            {{ form.skills_data }}
+            {{ form.projects_data }}
+            {{ form.certifications_data }}
+            {{ form.languages_data }}
+            {{ form.section_order }}
+            {{ form.hidden_sections }}
+        </div>
+        <input type="hidden" name="current_step" id="currentStep" value="{{ current_step|default:'1' }}">
+        <input type="hidden" name="student_id" value="{{ student_id }}">
 
-    <div class="tab-content" id="resumeTabContent">
-        <div class="tab-pane fade show active" id="title">
-            <div class="card shadow-sm">
-                <div class="card-header"><h5 class="mb-0"><i class="fas fa-heading me-2"></i>Title & Summary</h5></div>
-                <div class="card-body">
-                    <div class="mb-3">
-                        <label class="form-label">Resume Title <span class="text-danger">*</span></label>
-                        {{ form.title }}
-                        <div class="form-text">Give your resume a descriptive title.</div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Career Objective / Summary</label>
-                        {{ form.summary }}
-                        <div class="form-text">Write 2-4 sentences about your professional background.</div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <label class="form-label">Resume Template</label>
-                            {{ form.template }}
+        <div class="row g-4">
+            <div class="col-xl-7">
+                <div class="rb-card">
+                    <div class="card-body">
+
+                        <!-- STEP 1: PERSONAL DETAILS -->
+                        <section class="rb-step active" data-step="1">
+                            <div class="rb-step-head">
+                                <h3><i class="fas fa-user-circle me-2 text-primary"></i>Personal Details</h3>
+                                <p>We loaded these from your ERP student profile. Editing them here only changes this resume.</p>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                <span class="rb-chip-note"><i class="fas fa-magic"></i> Auto-filled from ERP profile</span>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="loadErpBtn"><i class="fas fa-rotate me-1"></i> Reload profile data</button>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label rb-label">Full Name</label>
+                                    {{ form.personal_name }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label rb-label">Email</label>
+                                    {{ form.personal_email }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label rb-label">Phone</label>
+                                    {{ form.personal_phone }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label rb-label">Location</label>
+                                    {{ form.personal_address }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label rb-label">LinkedIn</label>
+                                    {{ form.personal_linkedin }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label rb-label">GitHub</label>
+                                    {{ form.personal_github }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label rb-label">Portfolio</label>
+                                    {{ form.personal_portfolio }}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label rb-label">Career Objective / Professional Summary</label>
+                                    {{ form.summary }}
+                                    <div class="rb-help mt-1">2–3 lines about your strengths, interests and the roles you are targeting.</div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- STEP 2: EDUCATION -->
+                        <section class="rb-step" data-step="2">
+                            <div class="rb-step-head d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                <div>
+                                    <h3><i class="fas fa-graduation-cap me-2 text-primary"></i>Education</h3>
+                                    <p>Add your degree, college, university and academic performance.</p>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="addEducation"><i class="fas fa-plus me-1"></i> Add Education</button>
+                            </div>
+                            <div id="educationEntries"></div>
+                        </section>
+
+                        <!-- STEP 3: SKILLS -->
+                        <section class="rb-step" data-step="3">
+                            <div class="rb-step-head">
+                                <h3><i class="fas fa-cogs me-2 text-primary"></i>Skills &amp; Languages</h3>
+                                <p>Separate skills with commas. Keep the list focused on the role you want.</p>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label rb-label">{{ form.technical_skills.label }}</label>
+                                    {{ form.technical_skills }}
+                                    <div class="rb-help mt-1">e.g. Python, Django, SQL, JavaScript, Git</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label rb-label">{{ form.soft_skills.label }}</label>
+                                    {{ form.soft_skills }}
+                                    <div class="rb-help mt-1">e.g. Communication, Teamwork, Problem solving</div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label rb-label">{{ form.languages.label }}</label>
+                                    {{ form.languages }}
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- STEP 4: PROJECTS -->
+                        <section class="rb-step" data-step="4">
+                            <div class="rb-step-head d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                <div>
+                                    <h3><i class="fas fa-project-diagram me-2 text-primary"></i>Projects</h3>
+                                    <p>Showcase academic, personal or freelance projects with measurable outcomes.</p>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="addProject"><i class="fas fa-plus me-1"></i> Add Project</button>
+                            </div>
+                            <div id="projectEntries"></div>
+                        </section>
+
+                        <!-- STEP 5: EXPERIENCE -->
+                        <section class="rb-step" data-step="5">
+                            <div class="rb-step-head d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                <div>
+                                    <h3><i class="fas fa-briefcase me-2 text-primary"></i>Internship / Experience</h3>
+                                    <p>Internships, part-time work, volunteering and industry training all count.</p>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="addExperience"><i class="fas fa-plus me-1"></i> Add Experience</button>
+                            </div>
+                            <div id="experienceEntries"></div>
+                        </section>
+
+                        <!-- STEP 6: CERTIFICATIONS & ACHIEVEMENTS -->
+                        <section class="rb-step" data-step="6">
+                            <div class="rb-step-head d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                <div>
+                                    <h3><i class="fas fa-certificate me-2 text-primary"></i>Certifications &amp; Achievements</h3>
+                                    <p>Certifications, awards, hackathons, publications and leadership roles.</p>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="addCertification"><i class="fas fa-plus me-1"></i> Add Certification</button>
+                            </div>
+                            <div id="certificationEntries"></div>
+                            <hr class="my-4">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label rb-label">Key Achievements</label>
+                                    {{ form.achievements }}
+                                    <div class="rb-help mt-1">One achievement per line works best.</div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label rb-label">{{ form.activities.label }}</label>
+                                    {{ form.activities }}
+                                    <div class="rb-help mt-1">Clubs, sports, volunteering, NSS, cultural or community activities.</div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label rb-label">Declaration</label>
+                                    {{ form.declaration }}
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- STEP 7: TEMPLATE -->
+                        <section class="rb-step" data-step="7">
+                            <div class="rb-step-head">
+                                <h3><i class="fas fa-palette me-2 text-primary"></i>Choose Resume Template</h3>
+                                <p>Click any template to update the preview instantly. Your content is preserved.</p>
+                            </div>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-7">
+                                    <label class="form-label rb-label">Resume Name</label>
+                                    {{ form.title }}
+                                    <div class="rb-help mt-1">Use a role-specific name, e.g. “Software Developer Resume”.</div>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label rb-label">Selected template</label>
+                                    <div class="form-control bg-light" id="selectedTemplateLabel">{{ selected_style|capfirst }}</div>
+                                </div>
+                            </div>
+                            <div class="tpl-grid">
+                                {% for tpl in templates_list %}
+                                {% with s=tpl.style_key %}
+                                <div class="tpl-card{% if tpl.id|stringformat:'s' == selected_template %} active{% endif %}"
+                                     data-tpl="{{ tpl.id }}" data-style="{{ s }}" role="button" tabindex="0" aria-label="Use {{ tpl.name }} template">
+                                    <div class="tpl-thumb tpl-thumb-{{ s }}">
+                                        <div class="th-head"></div>
+                                        <div class="th-body">
+                                            {% if s == 'two_column' or s == 'executive' %}
+                                            <div class="th-side"></div>
+                                            <div class="th-main"><div class="th-name"></div><div class="th-line"></div><div class="th-line"></div><div class="th-line"></div><div class="th-chip"></div><div class="th-chip"></div></div>
+                                            {% else %}
+                                            <div class="th-main"><div class="th-name"></div><div class="th-line"></div><div class="th-line"></div><div class="th-line"></div><div class="th-chip"></div><div class="th-chip"></div><div class="th-chip"></div></div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="tpl-name">{{ tpl.name }}</div>
+                                </div>
+                                {% endwith %}
+                                {% endfor %}
+                            </div>
+
+                            <div class="rb-section-order mt-4" id="sectionOrderPanel">
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                                    <div>
+                                        <h6 class="fw-bold mb-1"><i class="fas fa-arrows-up-down-left-right me-2 text-primary"></i>Section Order &amp; Visibility</h6>
+                                        <p class="rb-help mb-0">Drag the handle to arrange sections. Use the switch to hide a section; its content is kept and appears again when you turn it back on.</p>
+                                    </div>
+                                    <span class="rb-chip-note"><i class="fas fa-file-pdf"></i> Used by preview &amp; PDF</span>
+                                </div>
+                                <div class="rb-sec-list" id="sectionOrderList">
+                                    {% for sec in section_rows %}
+                                    <div class="rb-sec-row{% if not sec.enabled %} is-hidden{% endif %}" data-section="{{ sec.key }}">
+                                        <span class="rb-sec-handle" draggable="true" title="Drag to reorder" aria-hidden="true"><i class="fas fa-grip-vertical"></i></span>
+                                        <div class="rb-sec-info">
+                                            <span class="rb-sec-name">{{ sec.label }}</span>
+                                            <span class="rb-sec-hint">{{ sec.hint }}</span>
+                                        </div>
+                                        <div class="rb-sec-actions">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary rb-sec-move" data-move="up" title="Move {{ sec.label }} up" aria-label="Move {{ sec.label }} up"><i class="fas fa-arrow-up"></i></button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary rb-sec-move" data-move="down" title="Move {{ sec.label }} down" aria-label="Move {{ sec.label }} down"><i class="fas fa-arrow-down"></i></button>
+                                            <div class="form-check form-switch mb-0">
+                                                <input class="form-check-input rb-sec-toggle" type="checkbox" role="switch" id="sec-toggle-{{ sec.key }}" data-section="{{ sec.key }}" {% if sec.enabled %}checked{% endif %}>
+                                                <label class="form-check-label rb-sec-toggle-label" for="sec-toggle-{{ sec.key }}">{% if sec.enabled %}Shown{% else %}Hidden{% endif %}</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="visually-hidden" id="sectionOrderStatus" aria-live="polite"></div>
+                            </div>
+
+                            <div class="alert alert-light border mt-4 mb-0 small">
+                                <i class="fas fa-shield-alt text-success me-1"></i>
+                                All templates are ATS-friendly: real text, standard section headings, clean reading order.
+                            </div>
+                        </section>
+
+                        <!-- STEP 8: REVIEW & DOWNLOAD -->
+                        <section class="rb-step" data-step="8">
+                            <div class="rb-step-head">
+                                <h3><i class="fas fa-check-circle me-2 text-success"></i>Preview &amp; Download</h3>
+                                <p>Review your resume completeness, then save and download the PDF.</p>
+                            </div>
+                            <div class="rb-review-grid mb-3" id="reviewSummary"></div>
+                            <div class="row g-3">
+                                <div class="col-md-7">
+                                    <div class="rb-card">
+                                        <div class="card-body">
+                                            <h6 class="fw-bold mb-2">Readiness checklist</h6>
+                                            <ul class="rb-checklist" id="reviewChecklist"></ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="rb-card h-100">
+                                        <div class="card-body d-flex flex-column gap-2">
+                                            <h6 class="fw-bold mb-1">Finish</h6>
+                                            {% if resume %}
+                                            <a href="{% url 'resumes:resume_preview' resume.id %}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm"><i class="fas fa-eye me-1"></i> Open full preview</a>
+                                            <a href="{% url 'resumes:resume_download_pdf' resume.id %}" class="btn btn-success btn-sm" id="downloadPdfLink"><i class="fas fa-file-pdf me-1"></i> Download PDF</a>
+                                            <div class="rb-help">The PDF is generated from the exact preview you see here.</div>
+                                            {% else %}
+                                            <div class="alert alert-info small mb-2"><i class="fas fa-info-circle me-1"></i>Save your resume once to enable PDF download.</div>
+                                            <button type="submit" name="save_mode" value="final" class="btn btn-success btn-sm"><i class="fas fa-file-pdf me-1"></i> Save &amp; Continue</button>
+                                            {% endif %}
+                                            <button type="submit" name="save_mode" value="draft" class="btn btn-outline-secondary btn-sm mt-auto"><i class="fas fa-save me-1"></i> Save Draft</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- NAVIGATION -->
+                        <div class="rb-nav">
+                            <div class="rb-nav-left">
+                                <button type="button" class="btn btn-outline-secondary" id="prevStep"><i class="fas fa-arrow-left me-1"></i> Back</button>
+                            </div>
+                            <div class="rb-nav-right">
+                                <button type="submit" name="save_mode" value="draft" class="btn btn-outline-primary" id="saveDraftBtn"><i class="fas fa-save me-1"></i> Save Draft</button>
+                                <button type="button" class="btn btn-primary" id="nextStep">Next <i class="fas fa-arrow-right ms-1"></i></button>
+                                <button type="submit" name="save_mode" value="final" class="btn btn-success" id="finishBtn" style="display:none;"><i class="fas fa-check me-1"></i> Save &amp; Preview</button>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="tab-pane fade" id="education">
-            <div class="card shadow-sm">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>Education Details</h5>
-                    <button type="button" class="btn btn-sm btn-outline-primary" id="addEducation"><i class="fas fa-plus me-1"></i> Add Education</button>
-                </div>
-                <div class="card-body">
-                    <div id="educationEntries"></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="tab-pane fade" id="experience">
-            <div class="card shadow-sm">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="fas fa-briefcase me-2"></i>Work Experience</h5>
-                    <button type="button" class="btn btn-sm btn-outline-primary" id="addExperience"><i class="fas fa-plus me-1"></i> Add Experience</button>
-                </div>
-                <div class="card-body">
-                    <div id="experienceEntries"></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="tab-pane fade" id="skills">
-            <div class="card shadow-sm">
-                <div class="card-header"><h5 class="mb-0"><i class="fas fa-cogs me-2"></i>Skills</h5></div>
-                <div class="card-body">
-                    <div class="mb-3">
-                        <label class="form-label">Technical Skills</label>
-                        {{ form.technical_skills }}
-                        <div class="form-text">Separate skills with commas.</div>
+            <!-- LIVE PREVIEW -->
+            <div class="col-xl-5">
+                <div class="rb-card rb-preview-card">
+                    <div class="card-header d-flex justify-content-between align-items-center gap-2">
+                        <h5 class="mb-0"><i class="fas fa-eye me-2"></i>Live Preview</h5>
+                        <div class="rb-preview-tools">
+                            <span class="badge bg-success rb-preview-status" id="previewStatus"><i class="fas fa-circle fa-xs me-1"></i>Live</span>
+                            <span class="rb-preview-scale-note" id="previewScaleNote">A4</span>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Soft Skills</label>
-                        {{ form.soft_skills }}
+                    <div class="rb-preview-stage" id="previewStage">
+                        <div class="rb-preview-holder" id="previewHolder">
+                            <div class="rb-preview-frame" id="previewFrame">
+                                <div class="rb-preview-loading show" id="previewLoading"><i class="fas fa-spinner fa-spin"></i> Rendering preview…</div>
+                                <iframe id="previewIframe" title="Live resume preview" scrolling="no"></iframe>
+                            </div>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Languages</label>
-                        {{ form.languages }}
-                        <div class="form-text">List languages with proficiency levels.</div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Skill Proficiency (Optional)</label>
-                        <div id="skillBars"></div>
-                        <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="addSkill"><i class="fas fa-plus me-1"></i> Add Skill</button>
+                    <div class="card-footer text-muted small py-2">
+                        <i class="fas fa-info-circle me-1"></i>Same document used for the PDF. Use <strong>Save Draft</strong> any time; your data stays on this form while you move between steps.
                     </div>
                 </div>
             </div>
         </div>
+    </form>
+</div>
 
-        <div class="tab-pane fade" id="projects">
-            <div class="card shadow-sm">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="fas fa-project-diagram me-2"></i>Projects</h5>
-                    <button type="button" class="btn btn-sm btn-outline-primary" id="addProject"><i class="fas fa-plus me-1"></i> Add Project</button>
-                </div>
-                <div class="card-body">
-                    <div id="projectEntries"></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="tab-pane fade" id="certifications">
-            <div class="card shadow-sm">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="fas fa-certificate me-2"></i>Certifications</h5>
-                    <button type="button" class="btn btn-sm btn-outline-primary" id="addCertification"><i class="fas fa-plus me-1"></i> Add Certification</button>
-                </div>
-                <div class="card-body">
-                    <div id="certificationEntries"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card shadow-sm mt-4 mb-4">
-        <div class="card-header"><h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Achievements & Declaration</h5></div>
-        <div class="card-body">
-            <div class="mb-3">
-                <label class="form-label">Key Achievements</label>
-                {{ form.achievements }}
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Declaration</label>
-                {{ form.declaration }}
-            </div>
-        </div>
-    </div>
-
-    <div class="d-flex justify-content-end gap-2 mt-4 mb-4">
-        <a href="{% url 'resumes:resume_list' %}" class="btn btn-secondary">Cancel</a>
-        {% if resume %}
-        <a href="{% url 'resumes:resume_preview' resume.id %}" class="btn btn-outline-primary"><i class="fas fa-eye me-1"></i> Preview</a>
-        {% endif %}
-        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i> {% if resume %}Update Resume{% else %}Save Resume{% endif %}</button>
-    </div>
-</form>
+{% include "resumes/_resume_styles.html" %}
 {% endblock %}
 
 {% block extra_js %}
 <script>
-var educationData = {{ education_json|default:"[]"|safe }};
-var experienceData = {{ experience_json|default:"[]"|safe }};
-var projectsData = {{ projects_json|default:"[]"|safe }};
-var certificationsData = {{ certifications_json|default:"[]"|safe }};
+(function () {
+    "use strict";
 
-function renderEducation(data) {
-    var html = '';
-    data.forEach(function(edu, i) {
-        var n = i + 1;
-        html += '<div class="education-entry border rounded p-3 mb-3" data-index="'+i+'">';
-        html += '<div class="row g-3">';
-        html += '<div class="col-md-4"><label class="form-label">Institution</label><input type="text" name="edu_institution_'+n+'" class="form-control" value="'+(edu.institution||edu.college||'')+'" placeholder="College / University name"></div>';
-        html += '<div class="col-md-4"><label class="form-label">Degree / Program</label><input type="text" name="edu_degree_'+n+'" class="form-control" value="'+(edu.degree||'')+'" placeholder="e.g., B.Tech CSE"></div>';
-        html += '<div class="col-md-4"><label class="form-label">Specialization</label><input type="text" name="edu_specialization_'+n+'" class="form-control" value="'+(edu.specialization||'')+'" placeholder="e.g., Computer Science"></div>';
-        html += '<div class="col-md-3"><label class="form-label">Start Year</label><input type="number" name="edu_start_year_'+n+'" class="form-control" value="'+(edu.start_year||'')+'" placeholder="2020"></div>';
-        html += '<div class="col-md-3"><label class="form-label">End Year</label><input type="number" name="edu_end_year_'+n+'" class="form-control" value="'+(edu.end_year||'')+'" placeholder="2024"></div>';
-        html += '<div class="col-md-3"><label class="form-label">CGPA / Percentage</label><input type="text" name="edu_cgpa_'+n+'" class="form-control" value="'+(edu.cgpa||'')+'" placeholder="8.5"></div>';
-        html += '<div class="col-md-3"><label class="form-label">University</label><input type="text" name="edu_university_'+n+'" class="form-control" value="'+(edu.university||'')+'" placeholder="University"></div>';
-        html += '</div><button type="button" class="btn btn-sm btn-outline-danger mt-2 remove-entry"><i class="fas fa-trash me-1"></i> Remove</button></div>';
-    });
-    document.getElementById('educationEntries').innerHTML = html || '<p class="text-muted">No education entries yet. Click "Add Education" to start.</p>';
-    attachRemoveListeners();
-}
+    var form = document.getElementById('resumeForm');
+    if (!form) return;
 
-function renderExperience(data) {
-    var html = '';
-    data.forEach(function(exp, i) {
-        var n = i + 1;
-        html += '<div class="experience-entry border rounded p-3 mb-3" data-index="'+i+'">';
-        html += '<div class="row g-3">';
-        html += '<div class="col-md-4"><label class="form-label">Company</label><input type="text" name="exp_company_'+n+'" class="form-control" value="'+(exp.company||'')+'" placeholder="Company name"></div>';
-        html += '<div class="col-md-4"><label class="form-label">Position</label><input type="text" name="exp_position_'+n+'" class="form-control" value="'+(exp.position||'')+'" placeholder="Software Engineer"></div>';
-        html += '<div class="col-md-4"><label class="form-label">Location</label><input type="text" name="exp_location_'+n+'" class="form-control" value="'+(exp.location||'')+'" placeholder="City, State"></div>';
-        html += '<div class="col-md-3"><label class="form-label">Start Date</label><input type="text" name="exp_start_'+n+'" class="form-control" value="'+(exp.start_date||'')+'" placeholder="MM/YYYY"></div>';
-        html += '<div class="col-md-3"><label class="form-label">End Date</label><input type="text" name="exp_end_'+n+'" class="form-control" value="'+(exp.end_date||'')+'" placeholder="MM/YYYY"></div>';
-        html += '<div class="col-md-6"><label class="form-label">Description</label><textarea name="exp_description_'+n+'" class="form-control" rows="3" placeholder="Key responsibilities...">'+(exp.description||'')+'</textarea></div>';
-        html += '</div><button type="button" class="btn btn-sm btn-outline-danger mt-2 remove-entry"><i class="fas fa-trash me-1"></i> Remove</button></div>';
-    });
-    document.getElementById('experienceEntries').innerHTML = html || '<p class="text-muted">No experience entries yet. Click "Add Experience" to start.</p>';
-    attachRemoveListeners();
-}
+    var livePreviewUrl = form.getAttribute('data-live-url');
+    var maxEntries = parseInt(form.getAttribute('data-max-entries') || '20', 10);
+    var educationData = {{ education_json|default:"[]"|safe }};
+    var experienceData = {{ experience_json|default:"[]"|safe }};
+    var projectsData = {{ projects_json|default:"[]"|safe }};
+    var certificationsData = {{ certifications_json|default:"[]"|safe }};
+    var templatesMap = {{ templates_map|default:"{}"|safe }};
+    var studentMeta = {{ student_meta|default:"{}"|safe }};
+    var erpProfile = {{ erp_profile_json|default:"{}"|safe }};
+    var erpEducation = {{ erp_education_json|default:"[]"|safe }};
+    var initialStyle = form.getAttribute('data-initial-style') || 'modern';
 
-function renderProjects(data) {
-    var html = '';
-    data.forEach(function(proj, i) {
-        var n = i + 1;
-        html += '<div class="project-entry border rounded p-3 mb-3" data-index="'+i+'">';
-        html += '<div class="row g-3">';
-        html += '<div class="col-md-6"><label class="form-label">Project Title</label><input type="text" name="proj_title_'+n+'" class="form-control" value="'+(proj.title||'')+'" placeholder="E-Commerce Web App"></div>';
-        html += '<div class="col-md-3"><label class="form-label">Start Date</label><input type="text" name="proj_start_'+n+'" class="form-control" value="'+(proj.start_date||'')+'" placeholder="MM/YYYY"></div>';
-        html += '<div class="col-md-3"><label class="form-label">End Date</label><input type="text" name="proj_end_'+n+'" class="form-control" value="'+(proj.end_date||'')+'" placeholder="MM/YYYY"></div>';
-        html += '<div class="col-md-12"><label class="form-label">Description</label><textarea name="proj_description_'+n+'" class="form-control" rows="3" placeholder="Describe the project...">'+(proj.description||'')+'</textarea></div>';
-        html += '<div class="col-md-6"><label class="form-label">Technologies</label><input type="text" name="proj_tech_'+n+'" class="form-control" value="'+(proj.technologies||'')+'" placeholder="React, Node.js, MongoDB"></div>';
-        html += '<div class="col-md-6"><label class="form-label">Project URL</label><input type="url" name="proj_url_'+n+'" class="form-control" value="'+(proj.url||'')+'" placeholder="https://github.com/..."></div>';
-        html += '</div><button type="button" class="btn btn-sm btn-outline-danger mt-2 remove-entry"><i class="fas fa-trash me-1"></i> Remove</button></div>';
-    });
-    document.getElementById('projectEntries').innerHTML = html || '<p class="text-muted">No project entries yet. Click "Add Project" to start.</p>';
-    attachRemoveListeners();
-}
+    var previewIframe = document.getElementById('previewIframe');
+    var previewFrame = document.getElementById('previewFrame');
+    var previewHolder = document.getElementById('previewHolder');
+    var previewStage = document.getElementById('previewStage');
+    var previewLoading = document.getElementById('previewLoading');
+    var previewStatus = document.getElementById('previewStatus');
+    var previewScaleNote = document.getElementById('previewScaleNote');
+    var currentStepInput = document.getElementById('currentStep');
+    var templateSelect = document.getElementById('id_template');
+    var selectedTemplateLabel = document.getElementById('selectedTemplateLabel');
+    var nextBtn = document.getElementById('nextStep');
+    var prevBtn = document.getElementById('prevStep');
+    var finishBtn = document.getElementById('finishBtn');
+    var TOTAL_STEPS = 8;
+    var currentStep = 1;
+    var previewTimer = null;
+    var submitting = false;
+    var sectionList = document.getElementById('sectionOrderList');
+    var sectionOrderInput = form.querySelector('[name="section_order"]');
+    var hiddenSectionsInput = form.querySelector('[name="hidden_sections"]');
+    var sectionStatus = document.getElementById('sectionOrderStatus');
+    var dragSectionRow = null;
 
-function renderCertifications(data) {
-    var html = '';
-    data.forEach(function(cert, i) {
-        var n = i + 1;
-        html += '<div class="certification-entry border rounded p-3 mb-3" data-index="'+i+'">';
-        html += '<div class="row g-3">';
-        html += '<div class="col-md-6"><label class="form-label">Certification Name</label><input type="text" name="cert_name_'+n+'" class="form-control" value="'+(cert.name||'')+'" placeholder="AWS Certified Cloud Practitioner"></div>';
-        html += '<div class="col-md-6"><label class="form-label">Issuing Organization</label><input type="text" name="cert_org_'+n+'" class="form-control" value="'+(cert.organization||'')+'" placeholder="Amazon Web Services"></div>';
-        html += '<div class="col-md-4"><label class="form-label">Date Obtained</label><input type="text" name="cert_date_'+n+'" class="form-control" value="'+(cert.date||'')+'" placeholder="MM/YYYY"></div>';
-        html += '<div class="col-md-4"><label class="form-label">Expiry Date</label><input type="text" name="cert_expiry_'+n+'" class="form-control" value="'+(cert.expiry||'')+'" placeholder="MM/YYYY"></div>';
-        html += '<div class="col-md-4"><label class="form-label">Credential ID</label><input type="text" name="cert_id_'+n+'" class="form-control" value="'+(cert.credential_id||'')+'" placeholder="Certificate ID"></div>';
-        html += '<div class="col-md-6"><label class="form-label">Credential URL</label><input type="url" name="cert_url_'+n+'" class="form-control" value="'+(cert.url||'')+'" placeholder="https://..."></div>';
-        html += '</div><button type="button" class="btn btn-sm btn-outline-danger mt-2 remove-entry"><i class="fas fa-trash me-1"></i> Remove</button></div>';
-    });
-    document.getElementById('certificationEntries').innerHTML = html || '<p class="text-muted">No certification entries yet. Click "Add Certification" to start.</p>';
-    attachRemoveListeners();
-}
-
-function addEducationEntry(data) {
-    data = data || {};
-    var entries = document.querySelectorAll('.education-entry');
-    var n = entries.length + 1;
-    var html = '<div class="education-entry border rounded p-3 mb-3">';
-    html += '<div class="row g-3">';
-    html += '<div class="col-md-4"><label class="form-label">Institution</label><input type="text" name="edu_institution_'+n+'" class="form-control" value="'+(data.institution||'')+'" placeholder="College / University name"></div>';
-    html += '<div class="col-md-4"><label class="form-label">Degree / Program</label><input type="text" name="edu_degree_'+n+'" class="form-control" value="'+(data.degree||'')+'" placeholder="e.g., B.Tech CSE"></div>';
-    html += '<div class="col-md-4"><label class="form-label">Specialization</label><input type="text" name="edu_specialization_'+n+'" class="form-control" value="'+(data.specialization||'')+'" placeholder="e.g., Computer Science"></div>';
-    html += '<div class="col-md-3"><label class="form-label">Start Year</label><input type="number" name="edu_start_year_'+n+'" class="form-control" value="'+(data.start_year||'')+'" placeholder="2020"></div>';
-    html += '<div class="col-md-3"><label class="form-label">End Year</label><input type="number" name="edu_end_year_'+n+'" class="form-control" value="'+(data.end_year||'')+'" placeholder="2024"></div>';
-    html += '<div class="col-md-3"><label class="form-label">CGPA / Percentage</label><input type="text" name="edu_cgpa_'+n+'" class="form-control" value="'+(data.cgpa||'')+'" placeholder="8.5"></div>';
-    html += '<div class="col-md-3"><label class="form-label">University</label><input type="text" name="edu_university_'+n+'" class="form-control" value="'+(data.university||'')+'" placeholder="University"></div>';
-    html += '</div><button type="button" class="btn btn-sm btn-outline-danger mt-2 remove-entry"><i class="fas fa-trash me-1"></i> Remove</button></div>';
-    var container = document.getElementById('educationEntries');
-    var placeholder = container.querySelector('p.text-muted');
-    if (placeholder) placeholder.remove();
-    container.insertAdjacentHTML('beforeend', html);
-    attachRemoveListeners();
-}
-
-function addExperienceEntry(data) {
-    data = data || {};
-    var n = document.querySelectorAll('.experience-entry').length + 1;
-    var html = '<div class="experience-entry border rounded p-3 mb-3">';
-    html += '<div class="row g-3">';
-    html += '<div class="col-md-4"><label class="form-label">Company</label><input type="text" name="exp_company_'+n+'" class="form-control" value="'+(data.company||'')+'" placeholder="Company name"></div>';
-    html += '<div class="col-md-4"><label class="form-label">Position</label><input type="text" name="exp_position_'+n+'" class="form-control" value="'+(data.position||'')+'" placeholder="Software Engineer"></div>';
-    html += '<div class="col-md-4"><label class="form-label">Location</label><input type="text" name="exp_location_'+n+'" class="form-control" value="'+(data.location||'')+'" placeholder="City, State"></div>';
-    html += '<div class="col-md-3"><label class="form-label">Start Date</label><input type="text" name="exp_start_'+n+'" class="form-control" value="'+(data.start_date||'')+'" placeholder="MM/YYYY"></div>';
-    html += '<div class="col-md-3"><label class="form-label">End Date</label><input type="text" name="exp_end_'+n+'" class="form-control" value="'+(data.end_date||'')+'" placeholder="MM/YYYY"></div>';
-    html += '<div class="col-md-6"><label class="form-label">Description</label><textarea name="exp_description_'+n+'" class="form-control" rows="3" placeholder="Key responsibilities...">'+(data.description||'')+'</textarea></div>';
-    html += '</div><button type="button" class="btn btn-sm btn-outline-danger mt-2 remove-entry"><i class="fas fa-trash me-1"></i> Remove</button></div>';
-    var container = document.getElementById('experienceEntries');
-    var placeholder = container.querySelector('p.text-muted');
-    if (placeholder) placeholder.remove();
-    container.insertAdjacentHTML('beforeend', html);
-    attachRemoveListeners();
-}
-
-function addProjectEntry(data) {
-    data = data || {};
-    var n = document.querySelectorAll('.project-entry').length + 1;
-    var html = '<div class="project-entry border rounded p-3 mb-3">';
-    html += '<div class="row g-3">';
-    html += '<div class="col-md-6"><label class="form-label">Project Title</label><input type="text" name="proj_title_'+n+'" class="form-control" value="'+(data.title||'')+'" placeholder="E-Commerce Web App"></div>';
-    html += '<div class="col-md-3"><label class="form-label">Start Date</label><input type="text" name="proj_start_'+n+'" class="form-control" value="'+(data.start_date||'')+'" placeholder="MM/YYYY"></div>';
-    html += '<div class="col-md-3"><label class="form-label">End Date</label><input type="text" name="proj_end_'+n+'" class="form-control" value="'+(data.end_date||'')+'" placeholder="MM/YYYY"></div>';
-    html += '<div class="col-md-12"><label class="form-label">Description</label><textarea name="proj_description_'+n+'" class="form-control" rows="3" placeholder="Describe the project...">'+(data.description||'')+'</textarea></div>';
-    html += '<div class="col-md-6"><label class="form-label">Technologies</label><input type="text" name="proj_tech_'+n+'" class="form-control" value="'+(data.technologies||'')+'" placeholder="React, Node.js, MongoDB"></div>';
-    html += '<div class="col-md-6"><label class="form-label">Project URL</label><input type="url" name="proj_url_'+n+'" class="form-control" value="'+(data.url||'')+'" placeholder="https://github.com/..."></div>';
-    html += '</div><button type="button" class="btn btn-sm btn-outline-danger mt-2 remove-entry"><i class="fas fa-trash me-1"></i> Remove</button></div>';
-    var container = document.getElementById('projectEntries');
-    var placeholder = container.querySelector('p.text-muted');
-    if (placeholder) placeholder.remove();
-    container.insertAdjacentHTML('beforeend', html);
-    attachRemoveListeners();
-}
-
-function addCertificationEntry(data) {
-    data = data || {};
-    var n = document.querySelectorAll('.certification-entry').length + 1;
-    var html = '<div class="certification-entry border rounded p-3 mb-3">';
-    html += '<div class="row g-3">';
-    html += '<div class="col-md-6"><label class="form-label">Certification Name</label><input type="text" name="cert_name_'+n+'" class="form-control" value="'+(data.name||'')+'" placeholder="AWS Certified Cloud Practitioner"></div>';
-    html += '<div class="col-md-6"><label class="form-label">Issuing Organization</label><input type="text" name="cert_org_'+n+'" class="form-control" value="'+(data.organization||'')+'" placeholder="Amazon Web Services"></div>';
-    html += '<div class="col-md-4"><label class="form-label">Date Obtained</label><input type="text" name="cert_date_'+n+'" class="form-control" value="'+(data.date||'')+'" placeholder="MM/YYYY"></div>';
-    html += '<div class="col-md-4"><label class="form-label">Expiry Date</label><input type="text" name="cert_expiry_'+n+'" class="form-control" value="'+(data.expiry||'')+'" placeholder="MM/YYYY"></div>';
-    html += '<div class="col-md-4"><label class="form-label">Credential ID</label><input type="text" name="cert_id_'+n+'" class="form-control" value="'+(data.credential_id||'')+'" placeholder="Certificate ID"></div>';
-    html += '<div class="col-md-6"><label class="form-label">Credential URL</label><input type="url" name="cert_url_'+n+'" class="form-control" value="'+(data.url||'')+'" placeholder="https://..."></div>';
-    html += '</div><button type="button" class="btn btn-sm btn-outline-danger mt-2 remove-entry"><i class="fas fa-trash me-1"></i> Remove</button></div>';
-    var container = document.getElementById('certificationEntries');
-    var placeholder = container.querySelector('p.text-muted');
-    if (placeholder) placeholder.remove();
-    container.insertAdjacentHTML('beforeend', html);
-    attachRemoveListeners();
-}
-
-function addSkillBar(name, level) {
-    var n = document.querySelectorAll('.skill-row').length + 1;
-    var html = '<div class="row mb-2 skill-row">';
-    html += '<div class="col-md-4"><input type="text" name="skill_name_'+n+'" class="form-control form-control-sm" placeholder="Skill name" value="'+(name||'')+'"></div>';
-    html += '<div class="col-md-6"><input type="range" name="skill_level_'+n+'" class="form-range" min="0" max="100" value="'+(level||70)+'"></div>';
-    html += '<div class="col-md-2"><span class="skill-value">'+(level||70)+'%</span></div>';
-    html += '</div>';
-    document.getElementById('skillBars').insertAdjacentHTML('beforeend', html);
-    attachRangeListeners();
-}
-
-document.getElementById('addEducation').addEventListener('click', function() { addEducationEntry(); });
-document.getElementById('addExperience').addEventListener('click', function() { addExperienceEntry(); });
-document.getElementById('addProject').addEventListener('click', function() { addProjectEntry(); });
-document.getElementById('addCertification').addEventListener('click', function() { addCertificationEntry(); });
-document.getElementById('addSkill').addEventListener('click', function() { addSkillBar(); });
-
-function attachRemoveListeners() {
-    document.querySelectorAll('.remove-entry').forEach(function(btn) {
-        btn.onclick = function() {
-            var entry = this.closest('.education-entry, .experience-entry, .project-entry, .certification-entry');
-            if (entry) entry.remove();
+    /* ------------------------------------------------------------------ */
+    /* helpers                                                             */
+    /* ------------------------------------------------------------------ */
+    function esc(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function nl2br(value) {
+        return esc(value).replace(/\n/g, '<br>');
+    }
+    function fieldValue(name) {
+        var field = form.querySelector('[name="' + name + '"]');
+        return field ? String(field.value || '').trim() : '';
+    }
+    function getCsrfToken() {
+        var input = form.querySelector('input[name="csrfmiddlewaretoken"]');
+        if (input) return input.value;
+        var match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : '';
+    }
+    function selectedStyle() {
+        var value = templateSelect ? templateSelect.value : '';
+        return templatesMap[value] || initialStyle || 'modern';
+    }
+    function styleLabel(style) {
+        var labels = {
+            modern: 'Modern Professional', classic: 'Classic Minimal',
+            two_column: 'Professional Two-Column', elegant: 'Elegant Corporate',
+            fresh: 'Fresh Graduate', executive: 'Executive Sidebar', minimal: 'Minimal Clean'
         };
-    });
-}
+        return labels[style] || 'Modern Professional';
+    }
+    function emptyState(text) {
+        return '<div class="rb-empty"><i class="fas fa-plus-circle me-1"></i>' + esc(text) + '</div>';
+    }
+    function countEntries(selector) {
+        return document.querySelectorAll(selector).length;
+    }
+    function attachRemoveButtons() {
+        document.querySelectorAll('#resumeForm .remove-entry').forEach(function (button) {
+            button.onclick = function () {
+                var entry = this.closest('.rb-entry');
+                if (entry) {
+                    entry.remove();
+                    refreshEntries();
+                    schedulePreview();
+                }
+            };
+        });
+    }
 
-function attachRangeListeners() {
-    document.querySelectorAll('.form-range').forEach(function(range) {
-        range.oninput = function() {
-            var label = this.closest('.row').querySelector('.skill-value');
-            if (label) label.textContent = this.value + '%';
+    /* ------------------------------------------------------------------ */
+    /* entry templates                                                     */
+    /* ------------------------------------------------------------------ */
+    function educationHtml(index, data) {
+        data = data || {};
+        return '<div class="rb-entry education-entry">'
+            + '<div class="rb-entry-head"><strong>Education ' + index + '</strong>'
+            + '<button type="button" class="btn btn-outline-danger btn-sm btn-icon remove-entry" title="Remove education"><i class="fas fa-trash"></i></button></div>'
+            + '<div class="row g-3">'
+            + '<div class="col-md-6"><label class="form-label rb-label">Institution / College</label><input type="text" class="form-control" data-field="institution" maxlength="300" value="' + esc(data.institution || data.college || '') + '" placeholder="College / University name"></div>'
+            + '<div class="col-md-6"><label class="form-label rb-label">Degree / Program</label><input type="text" class="form-control" data-field="degree" maxlength="300" value="' + esc(data.degree || '') + '" placeholder="e.g. B.Tech Computer Science"></div>'
+            + '<div class="col-md-6"><label class="form-label rb-label">Specialization / Department</label><input type="text" class="form-control" data-field="specialization" maxlength="300" value="' + esc(data.specialization || data.department || '') + '" placeholder="e.g. Computer Science"></div>'
+            + '<div class="col-md-6"><label class="form-label rb-label">University / Board</label><input type="text" class="form-control" data-field="university" maxlength="300" value="' + esc(data.university || '') + '" placeholder="Affiliated university"></div>'
+            + '<div class="col-md-3"><label class="form-label rb-label">Start Year</label><input type="text" class="form-control" data-field="start_year" maxlength="30" value="' + esc(data.start_year || '') + '" placeholder="2021"></div>'
+            + '<div class="col-md-3"><label class="form-label rb-label">End Year</label><input type="text" class="form-control" data-field="end_year" maxlength="30" value="' + esc(data.end_year || data.year || '') + '" placeholder="2025 or Present"></div>'
+            + '<div class="col-md-3"><label class="form-label rb-label">CGPA / Percentage</label><input type="text" class="form-control" data-field="cgpa" maxlength="30" value="' + esc(data.cgpa || data.percentage || '') + '" placeholder="8.2"></div>'
+            + '</div></div>';
+    }
+
+    function projectHtml(index, data) {
+        data = data || {};
+        return '<div class="rb-entry project-entry">'
+            + '<div class="rb-entry-head"><strong>Project ' + index + '</strong>'
+            + '<button type="button" class="btn btn-outline-danger btn-sm btn-icon remove-entry" title="Remove project"><i class="fas fa-trash"></i></button></div>'
+            + '<div class="row g-3">'
+            + '<div class="col-md-6"><label class="form-label rb-label">Project Title</label><input type="text" class="form-control" data-field="title" maxlength="300" value="' + esc(data.title || '') + '" placeholder="Project name"></div>'
+            + '<div class="col-md-3"><label class="form-label rb-label">Start Date</label><input type="text" class="form-control" data-field="start_date" maxlength="60" value="' + esc(data.start_date || '') + '" placeholder="MM/YYYY"></div>'
+            + '<div class="col-md-3"><label class="form-label rb-label">End Date</label><input type="text" class="form-control" data-field="end_date" maxlength="60" value="' + esc(data.end_date || '') + '" placeholder="MM/YYYY"></div>'
+            + '<div class="col-md-6"><label class="form-label rb-label">Technologies Used</label><input type="text" class="form-control" data-field="technologies" maxlength="500" value="' + esc(data.technologies || data.tech || '') + '" placeholder="React, Django, MySQL"></div>'
+            + '<div class="col-md-6"><label class="form-label rb-label">Project URL (optional)</label><input type="url" class="form-control" data-field="url" maxlength="800" value="' + esc(data.url || '') + '" placeholder="https://..."></div>'
+            + '<div class="col-12"><label class="form-label rb-label">Description</label><textarea class="form-control" data-field="description" rows="3" placeholder="What you built, your role, and the impact...">' + esc(data.description || '') + '</textarea></div>'
+            + '</div></div>';
+    }
+
+    function experienceHtml(index, data) {
+        data = data || {};
+        return '<div class="rb-entry experience-entry">'
+            + '<div class="rb-entry-head"><strong>Experience ' + index + '</strong>'
+            + '<button type="button" class="btn btn-outline-danger btn-sm btn-icon remove-entry" title="Remove experience"><i class="fas fa-trash"></i></button></div>'
+            + '<div class="row g-3">'
+            + '<div class="col-md-6"><label class="form-label rb-label">Company / Organization</label><input type="text" class="form-control" data-field="company" maxlength="300" value="' + esc(data.company || '') + '" placeholder="Company name"></div>'
+            + '<div class="col-md-6"><label class="form-label rb-label">Position / Role</label><input type="text" class="form-control" data-field="position" maxlength="300" value="' + esc(data.position || data.role || '') + '" placeholder="e.g. Software Development Intern"></div>'
+            + '<div class="col-md-4"><label class="form-label rb-label">Location</label><input type="text" class="form-control" data-field="location" maxlength="200" value="' + esc(data.location || '') + '" placeholder="City"></div>'
+            + '<div class="col-md-4"><label class="form-label rb-label">Start Date</label><input type="text" class="form-control" data-field="start_date" maxlength="60" value="' + esc(data.start_date || '') + '" placeholder="MM/YYYY"></div>'
+            + '<div class="col-md-4"><label class="form-label rb-label">End Date</label><input type="text" class="form-control" data-field="end_date" maxlength="60" value="' + esc(data.end_date || '') + '" placeholder="MM/YYYY or Present"></div>'
+            + '<div class="col-12"><label class="form-label rb-label">Key Responsibilities &amp; Outcomes</label><textarea class="form-control" data-field="description" rows="3" placeholder="Use short bullet-style lines for impact...">' + esc(data.description || '') + '</textarea></div>'
+            + '</div></div>';
+    }
+
+    function certificationHtml(index, data) {
+        data = data || {};
+        return '<div class="rb-entry certification-entry">'
+            + '<div class="rb-entry-head"><strong>Certification ' + index + '</strong>'
+            + '<button type="button" class="btn btn-outline-danger btn-sm btn-icon remove-entry" title="Remove certification"><i class="fas fa-trash"></i></button></div>'
+            + '<div class="row g-3">'
+            + '<div class="col-md-6"><label class="form-label rb-label">Certification Name</label><input type="text" class="form-control" data-field="name" maxlength="300" value="' + esc(data.name || '') + '" placeholder="e.g. AWS Cloud Practitioner"></div>'
+            + '<div class="col-md-6"><label class="form-label rb-label">Issuing Organization</label><input type="text" class="form-control" data-field="organization" maxlength="300" value="' + esc(data.organization || '') + '" placeholder="e.g. Amazon Web Services"></div>'
+            + '<div class="col-md-3"><label class="form-label rb-label">Date Obtained</label><input type="text" class="form-control" data-field="date" maxlength="80" value="' + esc(data.date || '') + '" placeholder="MM/YYYY"></div>'
+            + '<div class="col-md-3"><label class="form-label rb-label">Expiry Date</label><input type="text" class="form-control" data-field="expiry" maxlength="80" value="' + esc(data.expiry || '') + '" placeholder="Optional"></div>'
+            + '<div class="col-md-3"><label class="form-label rb-label">Credential ID</label><input type="text" class="form-control" data-field="credential_id" maxlength="120" value="' + esc(data.credential_id || '') + '" placeholder="Optional"></div>'
+            + '<div class="col-md-3"><label class="form-label rb-label">Credential URL</label><input type="url" class="form-control" data-field="url" maxlength="800" value="' + esc(data.url || '') + '" placeholder="https://..."></div>'
+            + '</div></div>';
+    }
+
+    function renderEntries(containerId, data, htmlFn, emptyText) {
+        var container = document.getElementById(containerId);
+        if (!container) return;
+        if (!data || !data.length) {
+            container.innerHTML = emptyState(emptyText);
+            return;
+        }
+        container.innerHTML = data.slice(0, maxEntries).map(function (item, index) {
+            return htmlFn(index + 1, item);
+        }).join('');
+        attachRemoveButtons();
+    }
+
+    function renderAllEntries() {
+        renderEntries('educationEntries', educationData, educationHtml, 'No education entries yet. Click “Add Education” to start.');
+        renderEntries('projectEntries', projectsData, projectHtml, 'No projects yet. Add your best academic or personal project.');
+        renderEntries('experienceEntries', experienceData, experienceHtml, 'No experience yet. Add an internship, training or part-time role.');
+        renderEntries('certificationEntries', certificationsData, certificationHtml, 'No certifications yet. Add courses, workshops or credentials.');
+    }
+
+    function addEntry(containerId, htmlFn, emptyText) {
+        var container = document.getElementById(containerId);
+        if (!container) return;
+        var cls = containerId === 'educationEntries' ? '.education-entry'
+            : containerId === 'projectEntries' ? '.project-entry'
+            : containerId === 'experienceEntries' ? '.experience-entry' : '.certification-entry';
+        if (countEntries(cls) >= maxEntries) {
+            return;
+        }
+        var empty = container.querySelector('.rb-empty');
+        if (empty) empty.remove();
+        var count = countEntries(cls) + 1;
+        container.insertAdjacentHTML('beforeend', htmlFn(count, {}));
+        attachRemoveButtons();
+        refreshEntries();
+        schedulePreview();
+        var entry = container.lastElementChild;
+        if (entry) {
+            var firstInput = entry.querySelector('input, textarea');
+            if (firstInput) firstInput.focus();
+        }
+    }
+
+    function refreshEntries() {
+        [['educationEntries', '.education-entry', 'No education entries yet. Click “Add Education” to start.'],
+         ['projectEntries', '.project-entry', 'No projects yet. Add your best academic or personal project.'],
+         ['experienceEntries', '.experience-entry', 'No experience yet. Add an internship, training or part-time role.'],
+         ['certificationEntries', '.certification-entry', 'No certifications yet. Add courses, workshops or credentials.']].forEach(function (item) {
+            var container = document.getElementById(item[0]);
+            if (container && countEntries(item[1]) === 0) {
+                container.innerHTML = emptyState(item[2]);
+            }
+        });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* collect + sync                                                      */
+    /* ------------------------------------------------------------------ */
+    function collect(selector, fields) {
+        var result = [];
+        document.querySelectorAll(selector).forEach(function (entry) {
+            var item = {};
+            var hasValue = false;
+            fields.forEach(function (field) {
+                var input = entry.querySelector('[data-field="' + field + '"]');
+                var value = input ? String(input.value || '').trim() : '';
+                item[field] = value;
+                if (value) hasValue = true;
+            });
+            if (hasValue) result.push(item);
+        });
+        return result;
+    }
+
+    function setHidden(name, value) {
+        var input = form.querySelector('[name="' + name + '"]');
+        if (input) input.value = value;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* section order + visibility                                          */
+    /* ------------------------------------------------------------------ */
+    function sectionRows() {
+        return sectionList ? Array.prototype.slice.call(sectionList.querySelectorAll('.rb-sec-row')) : [];
+    }
+
+    function announceSectionOrder(text) {
+        if (sectionStatus) sectionStatus.textContent = text || '';
+    }
+
+    function syncSectionOrder() {
+        if (!sectionList) return;
+        var rows = sectionRows();
+        var order = [];
+        var hidden = [];
+        rows.forEach(function (row) {
+            var key = row.getAttribute('data-section');
+            var toggle = row.querySelector('.rb-sec-toggle');
+            var enabled = toggle ? !!toggle.checked : true;
+            order.push(key);
+            if (!enabled) hidden.push(key);
+            row.classList.toggle('is-hidden', !enabled);
+            var label = row.querySelector('.rb-sec-toggle-label');
+            if (label) label.textContent = enabled ? 'Shown' : 'Hidden';
+        });
+        if (sectionOrderInput) sectionOrderInput.value = JSON.stringify(order);
+        if (hiddenSectionsInput) hiddenSectionsInput.value = JSON.stringify(hidden);
+        rows.forEach(function (row, index) {
+            var up = row.querySelector('[data-move="up"]');
+            var down = row.querySelector('[data-move="down"]');
+            if (up) up.disabled = index === 0;
+            if (down) down.disabled = index === rows.length - 1;
+        });
+    }
+
+    function moveSectionRow(row, delta) {
+        if (!row || !sectionList) return false;
+        if (delta < 0) {
+            var previous = row.previousElementSibling;
+            if (!previous) return false;
+            sectionList.insertBefore(row, previous);
+        } else {
+            var next = row.nextElementSibling;
+            if (!next) return false;
+            sectionList.insertBefore(row, next.nextElementSibling);
+        }
+        syncSectionOrder();
+        var name = row.querySelector('.rb-sec-name');
+        announceSectionOrder((name ? name.textContent : 'Section') + ' moved ' + (delta < 0 ? 'up' : 'down') + '.');
+        schedulePreview();
+        return true;
+    }
+
+    function sectionRowAfterPointer(clientY) {
+        var rows = sectionRows().filter(function (row) { return row !== dragSectionRow; });
+        for (var index = 0; index < rows.length; index += 1) {
+            var box = rows[index].getBoundingClientRect();
+            if (clientY < box.top + box.height / 2) return rows[index];
+        }
+        return null;
+    }
+
+    function initSectionOrder() {
+        if (!sectionList) return;
+        sectionList.addEventListener('click', function (event) {
+            var button = event.target.closest ? event.target.closest('[data-move]') : null;
+            if (!button) return;
+            var row = button.closest('.rb-sec-row');
+            if (!row) return;
+            event.preventDefault();
+            moveSectionRow(row, button.getAttribute('data-move') === 'up' ? -1 : 1);
+            button.focus();
+        });
+        sectionList.addEventListener('change', function (event) {
+            if (!event.target.classList.contains('rb-sec-toggle')) return;
+            syncSectionOrder();
+            var row = event.target.closest('.rb-sec-row');
+            var name = row ? row.querySelector('.rb-sec-name') : null;
+            announceSectionOrder((name ? name.textContent : 'Section') + (event.target.checked ? ' shown.' : ' hidden.'));
+        });
+        sectionList.addEventListener('dragover', function (event) {
+            if (!dragSectionRow) return;
+            event.preventDefault();
+            if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+            var before = sectionRowAfterPointer(event.clientY);
+            if (before === dragSectionRow) return;
+            if (before) {
+                sectionList.insertBefore(dragSectionRow, before);
+            } else {
+                sectionList.appendChild(dragSectionRow);
+            }
+        });
+        sectionList.addEventListener('drop', function (event) {
+            if (dragSectionRow) event.preventDefault();
+        });
+        sectionRows().forEach(function (row) {
+            var handle = row.querySelector('.rb-sec-handle');
+            if (!handle) return;
+            handle.addEventListener('dragstart', function (event) {
+                dragSectionRow = row;
+                row.classList.add('dragging');
+                if (event.dataTransfer) {
+                    event.dataTransfer.effectAllowed = 'move';
+                    event.dataTransfer.setData('text/plain', row.getAttribute('data-section') || '');
+                }
+            });
+            handle.addEventListener('dragend', function () {
+                row.classList.remove('dragging');
+                dragSectionRow = null;
+                syncSectionOrder();
+                var name = row.querySelector('.rb-sec-name');
+                announceSectionOrder((name ? name.textContent : 'Section') + ' reordered.');
+                schedulePreview();
+            });
+        });
+        syncSectionOrder();
+    }
+
+    function syncHidden() {
+        var education = collect('.education-entry', ['institution', 'degree', 'specialization', 'university', 'start_year', 'end_year', 'cgpa']);
+        var experience = collect('.experience-entry', ['company', 'position', 'location', 'start_date', 'end_date', 'description']);
+        var projects = collect('.project-entry', ['title', 'start_date', 'end_date', 'technologies', 'url', 'description']);
+        var certifications = collect('.certification-entry', ['name', 'organization', 'date', 'expiry', 'credential_id', 'url']);
+        var technical = fieldValue('technical_skills').split(',').map(function (value) { return value.trim(); }).filter(Boolean);
+        var soft = fieldValue('soft_skills').split(',').map(function (value) { return value.trim(); }).filter(Boolean);
+        var languages = fieldValue('languages').split(',').map(function (value) { return value.trim(); }).filter(Boolean);
+        var skills = technical.map(function (name) { return {name: name, type: 'technical'}; })
+            .concat(soft.map(function (name) { return {name: name, type: 'soft'}; }));
+        var personal = {
+            name: fieldValue('personal_name'),
+            email: fieldValue('personal_email'),
+            phone: fieldValue('personal_phone'),
+            address: fieldValue('personal_address'),
+            linkedin: fieldValue('personal_linkedin'),
+            github: fieldValue('personal_github'),
+            portfolio: fieldValue('personal_portfolio')
         };
+        setHidden('education_data', JSON.stringify(education));
+        setHidden('experience_data', JSON.stringify(experience));
+        setHidden('projects_data', JSON.stringify(projects));
+        setHidden('certifications_data', JSON.stringify(certifications));
+        setHidden('skills_data', JSON.stringify(skills));
+        setHidden('languages_data', JSON.stringify(languages.map(function (name) { return {name: name, proficiency: ''}; })));
+        setHidden('personal_data', JSON.stringify(personal));
+        setHidden('objective', fieldValue('summary'));
+        syncSectionOrder();
+        return {education: education, experience: experience, projects: projects, certifications: certifications};
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* live preview                                                        */
+    /* ------------------------------------------------------------------ */
+    function fitPreview() {
+        if (!previewIframe || !previewFrame || !previewHolder) return;
+        var doc;
+        try { doc = previewIframe.contentDocument; } catch (error) { return; }
+        if (!doc) return;
+        var height = 1123;
+        try {
+            height = Math.max(
+                1123,
+                doc.documentElement ? doc.documentElement.scrollHeight : 0,
+                doc.body ? doc.body.scrollHeight : 0
+            );
+        } catch (error) { /* ignore measurement errors */ }
+        var width = 794;
+        var available = Math.max(220, previewStage.clientWidth - 36);
+        var scale = Math.min(1, available / width);
+        previewIframe.style.width = width + 'px';
+        previewIframe.style.height = height + 'px';
+        previewFrame.style.width = width + 'px';
+        previewFrame.style.height = height + 'px';
+        previewFrame.style.transform = 'scale(' + scale + ')';
+        previewHolder.style.width = Math.ceil(width * scale) + 'px';
+        previewHolder.style.height = Math.ceil(height * scale) + 'px';
+        if (previewScaleNote) {
+            previewScaleNote.textContent = 'A4 · ' + Math.round(scale * 100) + '%';
+        }
+    }
+
+    function setPreviewStatus(text, className) {
+        if (!previewStatus) return;
+        previewStatus.className = 'badge rb-preview-status ' + (className || 'bg-success');
+        previewStatus.innerHTML = text;
+    }
+
+    function requestPreview() {
+        if (!livePreviewUrl || !previewIframe) return;
+        syncHidden();
+        var formData = new FormData(form);
+        if (previewLoading) previewLoading.classList.add('show');
+        setPreviewStatus('<i class="fas fa-spinner fa-spin me-1"></i>Updating', 'bg-secondary');
+        fetch(livePreviewUrl, {
+            method: 'POST',
+            headers: {'X-CSRFToken': getCsrfToken(), 'X-Requested-With': 'XMLHttpRequest'},
+            body: formData,
+            credentials: 'same-origin'
+        }).then(function (response) {
+            if (!response.ok) throw new Error('Preview request failed (' + response.status + ')');
+            return response.text();
+        }).then(function (html) {
+            previewIframe.onload = function () {
+                if (previewLoading) previewLoading.classList.remove('show');
+                fitPreview();
+                setPreviewStatus('<i class="fas fa-circle fa-xs me-1"></i>Live', 'bg-success');
+            };
+            previewIframe.srcdoc = html;
+        }).catch(function () {
+            if (previewLoading) previewLoading.classList.remove('show');
+            setPreviewStatus('<i class="fas fa-exclamation-triangle me-1"></i>Offline', 'bg-warning text-dark');
+        });
+    }
+
+    function schedulePreview() {
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(requestPreview, 320);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* step navigation                                                     */
+    /* ------------------------------------------------------------------ */
+    function showStep(step) {
+        step = Math.min(TOTAL_STEPS, Math.max(1, parseInt(step, 10) || 1));
+        currentStep = step;
+        if (currentStepInput) currentStepInput.value = String(step);
+        document.querySelectorAll('.rb-step').forEach(function (panel) {
+            panel.classList.toggle('active', parseInt(panel.getAttribute('data-step'), 10) === step);
+        });
+        document.querySelectorAll('.rb-step-pill').forEach(function (pill) {
+            var pillStep = parseInt(pill.getAttribute('data-step'), 10);
+            pill.classList.toggle('active', pillStep === step);
+            pill.classList.toggle('done', pillStep < step);
+            var numberEl = pill.querySelector('.rb-step-num');
+            if (numberEl) {
+                numberEl.innerHTML = pillStep < step ? '<i class="fas fa-check"></i>' : String(pillStep);
+            }
+        });
+        if (prevBtn) prevBtn.disabled = step === 1;
+        if (nextBtn) nextBtn.style.display = step === TOTAL_STEPS ? 'none' : '';
+        if (finishBtn) finishBtn.style.display = step === TOTAL_STEPS ? '' : 'none';
+        if (step === TOTAL_STEPS) renderReview();
+        var card = document.querySelector('.rb-card');
+        if (card && window.innerWidth < 1200) {
+            card.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        if (window.innerWidth >= 1200) {
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+        schedulePreview();
+    }
+
+    function renderReview() {
+        var data = syncHidden();
+        var name = fieldValue('personal_name') || 'Not provided';
+        var email = fieldValue('personal_email') || 'Not provided';
+        var phone = fieldValue('personal_phone') || 'Not provided';
+        var title = fieldValue('title') || 'My Resume';
+        var style = selectedStyle();
+        var summary = document.getElementById('reviewSummary');
+        var checklist = document.getElementById('reviewChecklist');
+        if (summary) {
+            summary.innerHTML = ''
+                + '<div class="rb-review-item"><span>Resume Name</span><strong>' + esc(title) + '</strong></div>'
+                + '<div class="rb-review-item"><span>Template</span><strong>' + esc(styleLabel(style)) + '</strong></div>'
+                + '<div class="rb-review-item"><span>Name</span><strong>' + esc(name) + '</strong></div>'
+                + '<div class="rb-review-item"><span>Contact</span><strong>' + esc(email) + (phone !== 'Not provided' ? ' · ' + esc(phone) : '') + '</strong></div>'
+                + '<div class="rb-review-item"><span>Education</span><strong>' + data.education.length + ' entr' + (data.education.length === 1 ? 'y' : 'ies') + '</strong></div>'
+                + '<div class="rb-review-item"><span>Projects</span><strong>' + data.projects.length + '</strong></div>'
+                + '<div class="rb-review-item"><span>Experience</span><strong>' + data.experience.length + '</strong></div>'
+                + '<div class="rb-review-item"><span>Certifications</span><strong>' + data.certifications.length + '</strong></div>';
+        }
+        if (checklist) {
+            var checks = [
+                ['Personal details complete', !!(fieldValue('personal_name') && fieldValue('personal_email'))],
+                ['At least one education entry', data.education.length > 0],
+                ['Technical skills added', fieldValue('technical_skills').length > 0],
+                ['Professional summary added', fieldValue('summary').length >= 20],
+                ['A template is selected', !!(templateSelect && templateSelect.value)],
+                ['Projects or experience included', (data.projects.length + data.experience.length) > 0]
+            ];
+            checklist.innerHTML = checks.map(function (item) {
+                return '<li><i class="fas ' + (item[1] ? 'fa-check-circle text-success' : 'fa-circle-exclamation text-warning') + '"></i><span>' + esc(item[0]) + '</span></li>';
+            }).join('');
+        }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* template picker                                                     */
+    /* ------------------------------------------------------------------ */
+    function chooseTemplate(card) {
+        if (!templateSelect) return;
+        templateSelect.value = card.getAttribute('data-tpl');
+        document.querySelectorAll('.tpl-card').forEach(function (item) {
+            item.classList.toggle('active', item === card);
+        });
+        var style = card.getAttribute('data-style') || 'modern';
+        if (selectedTemplateLabel) selectedTemplateLabel.textContent = styleLabel(style);
+        schedulePreview();
+    }
+
+    function initTemplates() {
+        var cards = Array.prototype.slice.call(document.querySelectorAll('.tpl-card'));
+        if (!cards.length) return;
+        var active = cards.filter(function (card) { return card.classList.contains('active'); })[0];
+        if (!templateSelect.value) {
+            active = active || cards[0];
+            templateSelect.value = active.getAttribute('data-tpl');
+            active.classList.add('active');
+        }
+        if (!active) {
+            cards.forEach(function (card) {
+                if (card.getAttribute('data-tpl') === templateSelect.value) active = card;
+            });
+        }
+        if (active) {
+            cards.forEach(function (card) { card.classList.toggle('active', card === active); });
+            if (selectedTemplateLabel) selectedTemplateLabel.textContent = styleLabel(active.getAttribute('data-style'));
+        }
+        cards.forEach(function (card) {
+            card.addEventListener('click', function () { chooseTemplate(card); });
+            card.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    chooseTemplate(card);
+                }
+            });
+        });
+        if (templateSelect) {
+            templateSelect.addEventListener('change', function () {
+                var card = cards.filter(function (item) { return item.getAttribute('data-tpl') === templateSelect.value; })[0];
+                if (card) chooseTemplate(card);
+            });
+        }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* ERP auto-fill                                                       */
+    /* ------------------------------------------------------------------ */
+    function fillIfEmpty(name, value) {
+        var field = form.querySelector('[name="' + name + '"]');
+        if (field && value && !String(field.value || '').trim()) {
+            field.value = value;
+        }
+    }
+
+    function loadErpProfile() {
+        fillIfEmpty('personal_name', erpProfile.name);
+        fillIfEmpty('personal_email', erpProfile.email);
+        fillIfEmpty('personal_phone', erpProfile.phone);
+        fillIfEmpty('personal_address', erpProfile.address);
+        fillIfEmpty('personal_linkedin', erpProfile.linkedin);
+        if (erpEducation && erpEducation.length && countEntries('.education-entry') === 0) {
+            educationData = erpEducation.slice();
+            renderAllEntries();
+        }
+        syncHidden();
+        schedulePreview();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* wire up                                                             */
+    /* ------------------------------------------------------------------ */
+    renderAllEntries();
+    initTemplates();
+    initSectionOrder();
+
+    document.getElementById('addEducation').addEventListener('click', function () {
+        addEntry('educationEntries', educationHtml);
     });
-}
-
-function collectEducation() {
-    var data = [];
-    document.querySelectorAll('.education-entry').forEach(function(entry) {
-        var inst = entry.querySelector('input[name^="edu_institution"]');
-        if (!inst) return;
-        var n = inst.name.replace('edu_institution_', '');
-        var obj = {};
-        obj.institution = (entry.querySelector('input[name="edu_institution_'+n+'"]')||{}).value || '';
-        obj.degree = (entry.querySelector('input[name="edu_degree_'+n+'"]')||{}).value || '';
-        obj.specialization = (entry.querySelector('input[name="edu_specialization_'+n+'"]')||{}).value || '';
-        obj.start_year = (entry.querySelector('input[name="edu_start_year_'+n+'"]')||{}).value || '';
-        obj.end_year = (entry.querySelector('input[name="edu_end_year_'+n+'"]')||{}).value || '';
-        obj.cgpa = (entry.querySelector('input[name="edu_cgpa_'+n+'"]')||{}).value || '';
-        obj.university = (entry.querySelector('input[name="edu_university_'+n+'"]')||{}).value || '';
-        if (obj.institution || obj.degree) data.push(obj);
+    document.getElementById('addProject').addEventListener('click', function () {
+        addEntry('projectEntries', projectHtml);
     });
-    return data;
-}
-
-function collectExperience() {
-    var data = [];
-    document.querySelectorAll('.experience-entry').forEach(function(entry) {
-        var comp = entry.querySelector('input[name^="exp_company"]');
-        if (!comp) return;
-        var n = comp.name.replace('exp_company_', '');
-        var obj = {};
-        obj.company = (entry.querySelector('input[name="exp_company_'+n+'"]')||{}).value || '';
-        obj.position = (entry.querySelector('input[name="exp_position_'+n+'"]')||{}).value || '';
-        obj.location = (entry.querySelector('input[name="exp_location_'+n+'"]')||{}).value || '';
-        obj.start_date = (entry.querySelector('input[name="exp_start_'+n+'"]')||{}).value || '';
-        obj.end_date = (entry.querySelector('input[name="exp_end_'+n+'"]')||{}).value || '';
-        obj.description = (entry.querySelector('textarea[name="exp_description_'+n+'"]')||{}).value || '';
-        if (obj.company || obj.position) data.push(obj);
+    document.getElementById('addExperience').addEventListener('click', function () {
+        addEntry('experienceEntries', experienceHtml);
     });
-    return data;
-}
-
-function collectProjects() {
-    var data = [];
-    document.querySelectorAll('.project-entry').forEach(function(entry) {
-        var title = entry.querySelector('input[name^="proj_title"]');
-        if (!title) return;
-        var n = title.name.replace('proj_title_', '');
-        var obj = {};
-        obj.title = (entry.querySelector('input[name="proj_title_'+n+'"]')||{}).value || '';
-        obj.start_date = (entry.querySelector('input[name="proj_start_'+n+'"]')||{}).value || '';
-        obj.end_date = (entry.querySelector('input[name="proj_end_'+n+'"]')||{}).value || '';
-        obj.description = (entry.querySelector('textarea[name="proj_description_'+n+'"]')||{}).value || '';
-        obj.technologies = (entry.querySelector('input[name="proj_tech_'+n+'"]')||{}).value || '';
-        obj.url = (entry.querySelector('input[name="proj_url_'+n+'"]')||{}).value || '';
-        if (obj.title) data.push(obj);
+    document.getElementById('addCertification').addEventListener('click', function () {
+        addEntry('certificationEntries', certificationHtml);
     });
-    return data;
-}
+    var loadErpBtn = document.getElementById('loadErpBtn');
+    if (loadErpBtn) loadErpBtn.addEventListener('click', loadErpProfile);
 
-function collectCertifications() {
-    var data = [];
-    document.querySelectorAll('.certification-entry').forEach(function(entry) {
-        var name = entry.querySelector('input[name^="cert_name"]');
-        if (!name) return;
-        var n = name.name.replace('cert_name_', '');
-        var obj = {};
-        obj.name = (entry.querySelector('input[name="cert_name_'+n+'"]')||{}).value || '';
-        obj.organization = (entry.querySelector('input[name="cert_org_'+n+'"]')||{}).value || '';
-        obj.date = (entry.querySelector('input[name="cert_date_'+n+'"]')||{}).value || '';
-        obj.expiry = (entry.querySelector('input[name="cert_expiry_'+n+'"]')||{}).value || '';
-        obj.credential_id = (entry.querySelector('input[name="cert_id_'+n+'"]')||{}).value || '';
-        obj.url = (entry.querySelector('input[name="cert_url_'+n+'"]')||{}).value || '';
-        if (obj.name) data.push(obj);
+    document.querySelectorAll('.rb-step-pill').forEach(function (pill) {
+        pill.addEventListener('click', function () {
+            syncHidden();
+            showStep(this.getAttribute('data-step'));
+        });
     });
-    return data;
-}
+    if (nextBtn) nextBtn.addEventListener('click', function () {
+        syncHidden();
+        showStep(currentStep + 1);
+    });
+    if (prevBtn) prevBtn.addEventListener('click', function () {
+        syncHidden();
+        showStep(currentStep - 1);
+    });
 
-document.getElementById('resumeForm').addEventListener('submit', function(e) {
-    document.querySelector('input[name="education_data"]').value = JSON.stringify(collectEducation());
-    document.querySelector('input[name="experience_data"]').value = JSON.stringify(collectExperience());
-    document.querySelector('input[name="projects_data"]').value = JSON.stringify(collectProjects());
-    document.querySelector('input[name="certifications_data"]').value = JSON.stringify(collectCertifications());
-    document.querySelector('input[name="objective"]').value = document.querySelector('textarea[name="summary"]').value;
-});
+    form.addEventListener('input', schedulePreview);
+    form.addEventListener('change', schedulePreview);
+    form.addEventListener('submit', function (event) {
+        if (submitting) {
+            event.preventDefault();
+            return;
+        }
+        submitting = true;
+        syncHidden();
+        if (finishBtn) {
+            finishBtn.disabled = true;
+            finishBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Saving…';
+        }
+    });
+    window.addEventListener('resize', fitPreview);
+    if (window.ResizeObserver && previewStage) {
+        new ResizeObserver(fitPreview).observe(previewStage);
+    }
 
-attachRemoveListeners();
-attachRangeListeners();
-
-if (educationData.length > 0) renderEducation(educationData);
-if (experienceData.length > 0) renderExperience(experienceData);
-if (projectsData.length > 0) renderProjects(projectsData);
-if (certificationsData.length > 0) renderCertifications(certificationsData);
+    var initialStep = {{ current_step|default:"1" }};
+    showStep(initialStep);
+    setTimeout(requestPreview, 60);
+})();
 </script>
 {% endblock %}

@@ -106,7 +106,7 @@
                         <td class="text-center">
                             <div class="btn-group btn-group-sm">
                                 {% if not year.is_current %}
-                                <a href="{% url 'academics:academic_year_update' year.id %}" class="btn btn-outline-success" title="Set as Current" onclick="return confirm('Set {{ year.name }} as current academic year?')">
+                                <a href="{% url 'academics:academic_year_update' year.id %}" class="btn btn-outline-success" title="Set as Current" data-confirm="Set {{ year.name }} as current academic year?" data-confirm-type="success" data-confirm-title="Set Current Year" data-confirm-button="Set as Current">
                                     <i class="fas fa-check-circle"></i>
                                 </a>
                                 {% endif %}

@@ -5,30 +5,24 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import (
     StudentForm,
-    StudentSearchForm,
     SemesterMarksForm,
     StudentSkillForm,
     StudentProjectForm,
     StudentCertificationForm,
-    StudentLanguageForm,
     StudentCSVImportForm,
 )
 from .models import (
     Student,
     SemesterMarks,
     StudentSkill,
-    StudentProject,
-    StudentCertification,
-    StudentLanguage,
     StudentPlacementHistory,
-    StudentArrearHistory,
 )
 
 
@@ -192,7 +186,6 @@ def student_create(request):
         dept_id = request.POST.get("department")
         course_id = request.POST.get("course")
         year_id = request.POST.get("year")
-        section_id = request.POST.get("section")
         if dept_id:
             form.fields["course"].queryset = Course.objects.filter(department_id=dept_id)
         if course_id:
@@ -243,7 +236,7 @@ def student_create(request):
                 ug_cgpa=form.cleaned_data.get("ug_cgpa"),
                 ug_year_of_passing=form.cleaned_data.get("ug_year_of_passing"),
                 arrear_status=form.cleaned_data.get("arrear_status", ""),
-                arrear_count=form.cleaned_data.get("arrear_count", 0),
+                arrear_count=form.cleaned_data.get("arrear_count") or 0,
                 pan_number=form.cleaned_data.get("pan_number", ""),
                 placement_willing=form.cleaned_data.get("placement_willing", True),
                 placement_reason=form.cleaned_data.get("placement_reason", ""),
@@ -789,6 +782,7 @@ def student_import(request):
                     student_kwargs["arrear_status"] = arrear_st.upper() if arrear_st else ""
                     arrear_ct = parse_int(safe_get(row, idx_arrear_count))
                     student_kwargs["arrear_count"] = arrear_ct if arrear_ct is not None else 0
+                    student_kwargs["placement_willing"] = placement_willing
                     pan = safe_get(row, idx_pan)
                     if pan:
                         student_kwargs["pan_number"] = pan.upper()
@@ -966,6 +960,10 @@ def student_skills_list(request, student_pk):
     context = {
         "student": student,
         "skills": skills,
+        "expert_count": skills.filter(proficiency="EXPERT").count(),
+        "advanced_count": skills.filter(proficiency="ADVANCED").count(),
+        "intermediate_count": skills.filter(proficiency="INTERMEDIATE").count(),
+        "beginner_count": skills.filter(proficiency="BEGINNER").count(),
     }
     return render(request, "students/student_skills_list.html", context)
 
@@ -1104,11 +1102,14 @@ def student_certification_add(request, student_pk):
 @login_required
 @role_required("STUDENT")
 def student_profile_view(request):
-    student = get_object_or_404(
-        Student.objects.select_related("user", "department", "course", "year", "section"),
-        user=request.user,
-        is_deleted=False,
+    student = (
+        Student.objects.select_related("user", "department", "course", "year", "section")
+        .filter(user=request.user, is_deleted=False)
+        .first()
     )
+    if student is None:
+        messages.info(request, "No student profile is linked to your account.")
+        return redirect("dashboard:main")
 
     semester_marks = student.semester_marks.select_related("semester").all()
     skills = student.skills.all()

@@ -58,7 +58,7 @@
                                 <a href="{% url 'documents:category_edit' cat.id %}" class="btn btn-outline-primary" title="Edit">
                                     <i class="fas fa-edit"></i>
                                 </a>
-                                <a href="{% url 'documents:category_delete' cat.id %}" class="btn btn-outline-danger" title="Delete" onclick="return confirm('Delete this category? Documents in this category will become uncategorized.')">
+                                <a href="{% url 'documents:category_delete' cat.id %}" class="btn btn-outline-danger" title="Delete" data-confirm="Delete this category? Documents in this category will become uncategorized." data-confirm-type="danger" data-confirm-title="Delete Category" data-confirm-button="Delete">
                                     <i class="fas fa-trash"></i>
                                 </a>
                             </div>

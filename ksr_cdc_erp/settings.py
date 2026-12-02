@@ -109,7 +109,6 @@ INSTALLED_APPS = [
     "notifications",
     "reports",
     "analytics",
-    "alumni",
     "documents",
     "audit",
     "dashboard",

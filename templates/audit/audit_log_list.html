@@ -33,7 +33,7 @@
                 <select name="user" class="form-select">
                     <option value="">All Users</option>
                     {% for u in users %}
-                    <option value="{{ u.id }}" {% if request.GET.user == u.id|slugify %}selected{% endif %}>{{ u.get_full_name|default:u.username }}</option>
+                    <option value="{{ u.id }}" {% if request.GET.user == u.id|slugify %}selected{% endif %}>{{ u.get_full_name|default:u.email }}</option>
                     {% endfor %}
                 </select>
             </div>
@@ -134,7 +134,7 @@
                                 <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white me-2" style="width:30px;height:30px;">
                                     <i class="fas fa-user" style="font-size:0.7rem;"></i>
                                 </div>
-                                {{ log.user.get_full_name|default:log.user.username }}
+                                {% if log.user %}{{ log.user.get_full_name|default:log.user.email }}{% else %}System{% endif %}
                             </div>
                         </td>
                         <td>

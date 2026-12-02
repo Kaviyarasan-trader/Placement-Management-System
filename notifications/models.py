@@ -102,6 +102,32 @@ class Notification(models.Model):
     def __str__(self):
         return f"{self.title} -> {self.user.email}"
 
+    @property
+    def sender(self):
+        return self.created_by
+
+    @property
+    def url(self):
+        return self.link or f"/notifications/{self.pk}/"
+
+    @property
+    def icon(self):
+        icons = {
+            "INFO": "info-circle",
+            "SUCCESS": "check-circle",
+            "WARNING": "exclamation-triangle",
+            "ERROR": "times-circle",
+            "PLACEMENT": "briefcase",
+            "TRAINING": "chalkboard-teacher",
+            "EVENT": "calendar-alt",
+            "SYSTEM": "bell",
+        }
+        return icons.get(self.notification_type, "info-circle")
+
+    @property
+    def type(self):
+        return (self.notification_type or "INFO").lower()
+
     def mark_as_read(self):
         if not self.is_read:
             self.is_read = True

@@ -11,6 +11,4 @@ urlpatterns = [
     path('hod/', views.hod_dashboard, name='hod'),
     path('class-advisor/', views.class_advisor_dashboard, name='class_advisor'),
     path('student/', views.student_dashboard, name='student'),
-    path('company-hr/', views.company_hr_dashboard, name='company_hr'),
-    path('alumni/', views.alumni_dashboard, name='alumni'),
 ]

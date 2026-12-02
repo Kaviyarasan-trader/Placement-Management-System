@@ -1,7 +1,17 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-bs-theme="light">
 <head>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t !== 'dark' && t !== 'light') t = 'light';
+          document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.setAttribute('data-bs-theme', t);
+        } catch (e) {}
+      })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="KSR Career Development & Placement ERP System">
@@ -15,7 +25,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=9">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -150,15 +160,6 @@
             </li>
             {% endif %}
 
-            {% if user.role == 'SUPER_ADMIN' or user.role == 'PLACEMENT_OFFICER' %}
-            <li class="nav-item">
-                <a href="/alumni/" class="nav-link {% if request.resolver_match.app_name == 'alumni' %}active{% endif %}">
-                    <i class="fas fa-users"></i>
-                    <span>Alumni</span>
-                </a>
-            </li>
-            {% endif %}
-
             {% if user.role == 'SUPER_ADMIN' %}
             <li class="nav-item nav-item-divider">
                 <span class="nav-divider-text">Administration</span>
@@ -196,7 +197,7 @@
             </button>
             <div class="top-navbar-breadcrumb">
                 <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb mb-0">
+                    <ol class="breadcrumb mb-0" id="topBreadcrumb">
                         <li class="breadcrumb-item"><a href="/dashboard/"><i class="fas fa-home"></i></a></li>
                         {% block breadcrumb %}
                         <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
@@ -208,9 +209,9 @@
 
         <div class="top-navbar-right">
             <div class="top-navbar-search d-none d-md-block">
-                <form class="search-form" action="{% url 'students:student_list' %}" method="GET">
-                    <i class="fas fa-search search-icon"></i>
-                    <input type="text" class="form-control search-input" name="q" placeholder="Search students..." aria-label="Search">
+                <form class="search-form" action="{% url 'global_search' %}" method="GET">
+                    <i class="fas fa-search search-icon" aria-hidden="true"></i>
+                    <input type="text" class="form-control search-input" name="q" placeholder="Search anything..." aria-label="Search" autocomplete="off">
                 </form>
             </div>
 
@@ -222,7 +223,7 @@
                 </div>
 
                 <div class="nav-item dropdown notification-dropdown">
-                    <a class="nav-link nav-icon" href="#" id="notificationDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <a class="nav-link nav-icon" href="#" id="notificationDropdown" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
                         <i class="fas fa-bell"></i>
                         {% if unread_notification_count > 0 %}
                         <span class="notification-badge">{{ unread_notification_count }}</span>
@@ -294,7 +295,7 @@
                         </li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
-                            <form method="post" action="{% url 'accounts:logout' %}" class="m-0" onsubmit="return confirm('Are you sure you want to logout?')">
+                            <form method="post" action="{% url 'accounts:logout' %}" class="m-0" data-confirm="Are you sure you want to logout?" data-confirm-type="warning" data-confirm-title="Logout" data-confirm-button="Logout">
                                 {% csrf_token %}
                                 <button type="submit" class="dropdown-item text-danger w-100 text-start border-0 bg-transparent">
                                     <i class="fas fa-sign-out-alt me-2"></i>Logout
@@ -307,7 +308,7 @@
         </div>
     </nav>
 
-    <main class="content-wrapper" id="contentWrapper">
+    <main class="content-wrapper" id="contentWrapper" data-spa-container>
         {% if messages %}
         <div class="container-fluid py-3">
             {% for message in messages %}
@@ -351,22 +352,43 @@
 </div>
 
 <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
         <div class="modal-content">
-            <div class="modal-header border-0">
+            <div class="modal-header border-0 pb-0">
                 <h5 class="modal-title" id="confirmDeleteModalLabel">
-                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirm Delete
+                    <i class="fas fa-exclamation-triangle" style="color: var(--warning-dark);"></i>Confirm Delete
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
-                <p id="confirmDeleteMessage">Are you sure you want to delete this item? This action cannot be undone.</p>
+            <div class="modal-body text-center">
+                <div class="confirm-delete-icon">
+                    <i class="fas fa-trash-alt"></i>
+                </div>
+                <p id="confirmDeleteMessage" class="confirm-delete-text">Are you sure you want to delete this item? This action cannot be undone.</p>
             </div>
-            <div class="modal-footer border-0">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <a href="#" class="btn btn-danger" id="confirmDeleteBtn">
+            <div class="modal-footer border-0 justify-content-center pt-0">
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+                <a href="#" class="btn btn-danger px-4" id="confirmDeleteBtn">
                     <i class="fas fa-trash me-1"></i>Delete
                 </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="appModal" tabindex="-1" aria-labelledby="appModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-body text-center px-4 pt-4 pb-3">
+                <div class="app-modal-icon icon-info" id="appModalIcon">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+                <h5 class="app-modal-title" id="appModalTitle">Notice</h5>
+                <p class="app-modal-message" id="appModalMessage"></p>
+            </div>
+            <div class="modal-footer border-0 justify-content-center pt-0 pb-3" id="appModalFooter">
+                <button type="button" class="btn btn-outline-secondary px-4" id="appModalCancel">Cancel</button>
+                <button type="button" class="btn btn-primary px-4" id="appModalConfirm">Confirm</button>
             </div>
         </div>
     </div>
@@ -389,22 +411,9 @@
     var MARK_READ_URL = '/notifications/mark-read/';
     var MARK_ALL_READ_URL = '/notifications/mark-all-read/';
 </script>
-<script src="{% static 'js/main.js' %}"></script>
-<script>
-document.querySelectorAll('form[method="get"] select').forEach(function(sel) {
-    sel.addEventListener('change', function() {
-        this.closest('form').submit();
-    });
-});
-var _searchTimer;
-document.querySelectorAll('form[method="get"] input[type="text"]').forEach(function(inp) {
-    inp.addEventListener('input', function() {
-        clearTimeout(_searchTimer);
-        var form = this.closest('form');
-        _searchTimer = setTimeout(function() { form.submit(); }, 500);
-    });
-});
-</script>
+<script src="{% static 'js/main.js' %}?v=12"></script>
+<div id="spaExtraJs" data-spa-extra-js>
 {% block extra_js %}{% endblock %}
+</div>
 </body>
 </html>

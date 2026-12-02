@@ -134,7 +134,7 @@
                                     <i class="fas fa-eye"></i>
                                 </a>
                                 {% if reg.status == 'REGISTERED' %}
-                                <a href="{% url 'placements:drive_cancel_registration' reg.drive.id %}" class="btn btn-outline-danger" title="Cancel Registration" onclick="return confirm('Are you sure you want to cancel this registration?')">
+                                <a href="{% url 'placements:drive_cancel_registration' reg.drive.id %}" class="btn btn-outline-danger" title="Cancel Registration" data-confirm="Are you sure you want to cancel this registration?" data-confirm-type="danger" data-confirm-title="Cancel Registration" data-confirm-button="Cancel Registration">
                                     <i class="fas fa-times"></i>
                                 </a>
                                 {% endif %}

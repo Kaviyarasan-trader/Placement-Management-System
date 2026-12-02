@@ -135,10 +135,8 @@
                         <td>
                             {% if resume.is_approved %}
                             <span class="badge bg-success"><i class="fas fa-check me-1"></i>Approved</span>
-                            {% elif resume.submitted %}
-                            <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>Pending</span>
                             {% else %}
-                            <span class="badge bg-secondary"><i class="fas fa-pencil-alt me-1"></i>Draft</span>
+                            <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>Pending Review</span>
                             {% endif %}
                         </td>
                         <td>
@@ -160,20 +158,20 @@
                         <td><small class="text-muted">{{ resume.created_at|date:"d M Y" }}</small></td>
                         <td class="text-center">
                             <div class="btn-group btn-group-sm">
-                                <a href="{% url 'resumes:resume_preview' resume.id %}" class="btn btn-outline-primary" title="Preview">
+                                <a href="{% url 'resumes:resume_preview' resume.id %}" class="btn btn-sm btn-outline-primary" title="Preview">
                                     <i class="fas fa-eye"></i>
                                 </a>
                                 {% if not resume.is_approved %}
                                 <form method="post" action="{% url 'resumes:resume_approve' resume.id %}" class="d-inline">
                                     {% csrf_token %}
-                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Approve" onclick="return confirm('Approve this resume?')"><i class="fas fa-check"></i></button>
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Approve" data-confirm="Approve this resume?" data-confirm-type="success" data-confirm-button="Approve"><i class="fas fa-check"></i></button>
                                 </form>
                                 <form method="post" action="{% url 'resumes:resume_reject' resume.id %}" class="d-inline">
                                     {% csrf_token %}
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Reject" onclick="return confirm('Reject this resume?')"><i class="fas fa-times"></i></button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Reject" data-confirm="Reject this resume?" data-confirm-type="danger" data-confirm-button="Reject"><i class="fas fa-times"></i></button>
                                 </form>
                                 {% endif %}
-                                <a href="{% url 'resumes:resume_download_pdf' resume.id %}" class="btn btn-outline-success" title="Download PDF">
+                                <a href="{% url 'resumes:resume_download_pdf' resume.id %}" class="btn btn-sm btn-outline-success" title="Download PDF">
                                     <i class="fas fa-download"></i>
                                 </a>
                             </div>

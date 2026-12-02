@@ -31,7 +31,3 @@ def hod_required(view_func):
 
 def student_required(view_func):
     return role_required('STUDENT')(view_func)
-
-
-def company_hr_required(view_func):
-    return role_required('COMPANY_HR')(view_func)

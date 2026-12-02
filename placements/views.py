@@ -3,9 +3,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Q
-from .models import PlacementDrive, PlacementRegistration, EligibleStudent, PlacementApplication, PlacementResult
-from .forms import PlacementDriveForm, PlacementRegistrationForm, PlacementResultForm
+from .models import PlacementDrive, PlacementRegistration, EligibleStudent, PlacementResult
+from .forms import PlacementDriveForm, PlacementResultForm
 from accounts.decorators import role_required
 from collections import OrderedDict
 
@@ -105,7 +104,6 @@ def drive_detail(request, pk):
         key = f"{dept_name} - {sec_name}"
         registered_dept_section.setdefault(key, []).append(reg)
     existing_results = {r.student_id: r for r in results}
-    registered_ids = set(registrations.values_list('student_id', flat=True))
     results_dept_section = OrderedDict()
     for reg in registrations:
         dept_name = reg.student.department.name if reg.student.department else 'Unknown'
@@ -238,7 +236,7 @@ def drive_cancel_registration(request, pk):
 @role_required('SUPER_ADMIN', 'PLACEMENT_OFFICER')
 def generate_eligible_students(request, pk):
     drive = get_object_or_404(PlacementDrive, pk=pk)
-    from students.models import Student, StudentArrearHistory
+    from students.models import Student
     from academics.models import PlacementConfig
     config = PlacementConfig.objects.filter(is_active=True).first()
     eligible_years = [int(y.strip()) for y in drive.eligible_years.split(',') if y.strip().isdigit()]
@@ -292,23 +290,37 @@ def generate_eligible_students(request, pk):
 @role_required('SUPER_ADMIN', 'PLACEMENT_OFFICER')
 def result_list(request, pk):
     drive = get_object_or_404(PlacementDrive, pk=pk)
-    results = drive.results.select_related('student', 'student__user').all()
-    return render(request, 'placements/result_list.html', {'drive': drive, 'results': results})
+    results = drive.results.select_related('student', 'student__user', 'student__department').all()
+    counts = {'SELECTED': 0, 'REJECTED': 0, 'PENDING': 0, 'ON_HOLD': 0}
+    for r in results:
+        counts[r.result] = counts.get(r.result, 0) + 1
+    return render(request, 'placements/result_list.html', {
+        'drive': drive,
+        'results': results,
+        'total_results': results.count(),
+        'selected_count': counts['SELECTED'],
+        'rejected_count': counts['REJECTED'],
+        'pending_count': counts['PENDING'] + counts['ON_HOLD'],
+    })
 
 
 @login_required
 @role_required('SUPER_ADMIN', 'PLACEMENT_OFFICER')
 def result_create(request, drive_pk):
     drive = get_object_or_404(PlacementDrive, pk=drive_pk)
+    instance = None
+    result_id = request.GET.get('result_id') or request.POST.get('result_id')
+    if result_id:
+        instance = get_object_or_404(PlacementResult, pk=result_id, drive=drive)
     if request.method == 'POST':
-        form = PlacementResultForm(request.POST, request.FILES)
+        form = PlacementResultForm(request.POST, request.FILES, instance=instance)
         if form.is_valid():
             form.save()
-            messages.success(request, 'Result added.')
+            messages.success(request, 'Result added.' if instance is None else 'Result updated.')
             return redirect('placements:result_list', pk=drive_pk)
     else:
-        form = PlacementResultForm(initial={'drive': drive})
-    return render(request, 'placements/result_form.html', {'form': form, 'drive': drive})
+        form = PlacementResultForm(instance=instance, initial={} if instance else {'drive': drive})
+    return render(request, 'placements/result_form.html', {'form': form, 'drive': drive, 'result': instance})
 
 
 @login_required

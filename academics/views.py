@@ -4,12 +4,11 @@ from django.urls import reverse
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db.models import Count, Q
 from django.http import JsonResponse
-from .models import AcademicYear, Department, Course, Year, Section, Semester, PlacementConfig
+from .models import AcademicYear, Department, Course, Year, Section, PlacementConfig
 from .forms import (
     AcademicYearForm, DepartmentForm, CourseForm, YearForm,
-    SectionForm, SemesterForm, PlacementConfigForm
+    SectionForm, PlacementConfigForm
 )
 from accounts.decorators import role_required
 
@@ -219,7 +218,7 @@ def course_create(request):
     if request.method == 'POST':
         form = CourseForm(request.POST)
         if form.is_valid():
-            course = form.save()
+            form.save()
             messages.success(request, 'Course created.')
             dept_id = request.POST.get('department') or request.GET.get('department')
             if dept_id:

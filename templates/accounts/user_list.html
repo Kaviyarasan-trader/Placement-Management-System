@@ -169,9 +169,9 @@
                                 <a href="{% url 'accounts:user_detail' u.id %}" class="btn btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
                                 <a href="{% url 'accounts:user_update' u.id %}" class="btn btn-outline-warning" title="Edit"><i class="fas fa-edit"></i></a>
                                 {% if u.is_active %}
-                                <a href="{% url 'accounts:deactivate_user' u.id %}" class="btn btn-outline-danger" title="Deactivate" onclick="return confirm('Deactivate this user?')"><i class="fas fa-ban"></i></a>
+                                <a href="{% url 'accounts:deactivate_user' u.id %}" class="btn btn-outline-danger" title="Deactivate" data-confirm="Deactivate this user?" data-confirm-type="warning" data-confirm-title="Deactivate User" data-confirm-button="Deactivate"><i class="fas fa-ban"></i></a>
                                 {% else %}
-                                <a href="{% url 'accounts:activate_user' u.id %}" class="btn btn-outline-success" title="Activate" onclick="return confirm('Activate this user?')"><i class="fas fa-check-circle"></i></a>
+                                <a href="{% url 'accounts:activate_user' u.id %}" class="btn btn-outline-success" title="Activate" data-confirm="Activate this user?" data-confirm-type="success" data-confirm-title="Activate User" data-confirm-button="Activate"><i class="fas fa-check-circle"></i></a>
                                 {% endif %}
                                 <a href="{% url 'accounts:delete_user' u.id %}" class="btn btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></a>
                             </div>

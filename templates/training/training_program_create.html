@@ -1,22 +1,28 @@
 {% extends 'base.html' %}
-{% block title %}Create Training Program - KSR CDC ERP{% endblock %}
+{% block title %}{{ title|default:"Training Program" }} - KSR CDC ERP{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h2 class="mb-1">Create Training Program</h2>
+        <h2 class="mb-1">{{ title|default:"Training Program" }}</h2>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0">
                 <li class="breadcrumb-item"><a href="{% url 'dashboard:main' %}">Dashboard</a></li>
                 <li class="breadcrumb-item"><a href="{% url 'training:program_list' %}">Training Programs</a></li>
-                <li class="breadcrumb-item active">Create</li>
+                <li class="breadcrumb-item active">{{ action|default:"Create" }}</li>
             </ol>
         </nav>
     </div>
+    <a href="{% url 'training:category_list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-tags me-1"></i> Manage Categories
+    </a>
 </div>
 <div class="card shadow-sm">
     <div class="card-body">
         <form method="post">
             {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
             <div class="row">
                 <div class="col-md-8 mb-3">
                     <label for="{{ form.title.id_for_label }}" class="form-label">Title</label>
@@ -27,6 +33,11 @@
                     <label for="{{ form.category.id_for_label }}" class="form-label">Category</label>
                     {{ form.category }}
                     {% if form.category.errors %}<div class="text-danger small">{{ form.category.errors }}</div>{% endif %}
+                    {% if not form.category.field.queryset.exists %}
+                    <div class="form-text text-danger">
+                        No categories exist yet. <a href="{% url 'training:category_create' %}">Add a category</a> first.
+                    </div>
+                    {% endif %}
                 </div>
             </div>
             <div class="mb-3">
@@ -41,9 +52,9 @@
                     {% if form.trainer_name.errors %}<div class="text-danger small">{{ form.trainer_name.errors }}</div>{% endif %}
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label for="{{ form.trainer_email.id_for_label }}" class="form-label">Trainer Email</label>
-                    {{ form.trainer_email }}
-                    {% if form.trainer_email.errors %}<div class="text-danger small">{{ form.trainer_email.errors }}</div>{% endif %}
+                    <label for="{{ form.duration_hours.id_for_label }}" class="form-label">Duration (Hours)</label>
+                    {{ form.duration_hours }}
+                    {% if form.duration_hours.errors %}<div class="text-danger small">{{ form.duration_hours.errors }}</div>{% endif %}
                 </div>
             </div>
             <div class="row">
@@ -58,22 +69,31 @@
                     {% if form.end_date.errors %}<div class="text-danger small">{{ form.end_date.errors }}</div>{% endif %}
                 </div>
                 <div class="col-md-4 mb-3">
-                    <label for="{{ form.duration_hours.id_for_label }}" class="form-label">Duration (Hours)</label>
-                    {{ form.duration_hours }}
-                    {% if form.duration_hours.errors %}<div class="text-danger small">{{ form.duration_hours.errors }}</div>{% endif %}
+                    <label for="{{ form.academic_year.id_for_label }}" class="form-label">Academic Year</label>
+                    {{ form.academic_year }}
+                    {% if form.academic_year.errors %}<div class="text-danger small">{{ form.academic_year.errors }}</div>{% endif %}
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-4 mb-3">
+                <div class="col-md-6 mb-3">
+                    <label for="{{ form.departments.id_for_label }}" class="form-label">Departments</label>
+                    {{ form.departments }}
+                    {% if form.departments.errors %}<div class="text-danger small">{{ form.departments.errors }}</div>{% endif %}
+                    <div class="form-text">Leave empty to allow all departments.</div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label for="{{ form.eligible_years.id_for_label }}" class="form-label">Eligible Years</label>
+                    {{ form.eligible_years }}
+                    {% if form.eligible_years.errors %}<div class="text-danger small">{{ form.eligible_years.errors }}</div>{% endif %}
+                    <div class="form-text">Comma-separated, e.g. 1,2,3</div>
+                </div>
+                <div class="col-md-3 mb-3">
                     <label for="{{ form.max_participants.id_for_label }}" class="form-label">Max Participants</label>
                     {{ form.max_participants }}
                     {% if form.max_participants.errors %}<div class="text-danger small">{{ form.max_participants.errors }}</div>{% endif %}
                 </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.venue.id_for_label }}" class="form-label">Venue</label>
-                    {{ form.venue }}
-                    {% if form.venue.errors %}<div class="text-danger small">{{ form.venue.errors }}</div>{% endif %}
-                </div>
+            </div>
+            <div class="row">
                 <div class="col-md-4 mb-3">
                     <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
                     {{ form.status }}
@@ -83,7 +103,7 @@
             <hr>
             <div class="d-flex justify-content-end gap-2">
                 <a href="{% url 'training:program_list' %}" class="btn btn-outline-secondary">Cancel</a>
-                <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i> Save Program</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i> {{ action|default:"Save" }} Program</button>
             </div>
         </form>
     </div>

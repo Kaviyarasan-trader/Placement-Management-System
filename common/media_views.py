@@ -53,18 +53,6 @@ def _can_view_student_record(user, student):
     return False
 
 
-def _hr_company_ids(user):
-    if getattr(user, "role", None) != "COMPANY_HR":
-        return set()
-    from companies.models import CompanyHR
-
-    return set(
-        CompanyHR.objects.filter(user=user, is_active=True).values_list(
-            "company_id", flat=True
-        )
-    )
-
-
 def _check_access(user, path):
     """Return True when ``user`` may read the media file at ``path``."""
     from django.db.models import Q
@@ -142,7 +130,7 @@ def _check_access(user, path):
             return _is_privileged(user)
         if _can_view_student_record(user, application.student):
             return True
-        return application.internship.company_id in _hr_company_ids(user)
+        return False
 
     if path.startswith(("internship_reports/", "internship_certificates/")):
         from internships.models import InternshipEnrollment
@@ -157,7 +145,7 @@ def _check_access(user, path):
             return _is_privileged(user)
         if _can_view_student_record(user, enrollment.student):
             return True
-        return enrollment.application.internship.company_id in _hr_company_ids(user)
+        return False
 
     if path.startswith("offer_letters/"):
         from placements.models import PlacementResult
@@ -169,7 +157,7 @@ def _check_access(user, path):
             return _is_privileged(user)
         if _can_view_student_record(user, result.student):
             return True
-        return result.drive.company_id in _hr_company_ids(user)
+        return False
 
     if path.startswith("training/certificates/"):
         from training.models import TrainingEnrollment
@@ -189,7 +177,7 @@ def _check_access(user, path):
         document = CompanyDocument.objects.filter(file=path).first()
         if document is None:
             return _is_privileged(user)
-        return _is_privileged(user) or document.company_id in _hr_company_ids(user)
+        return _is_privileged(user)
 
     if path.startswith("profile_photos/"):
         from accounts.models import User

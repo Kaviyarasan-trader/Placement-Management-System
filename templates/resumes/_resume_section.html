@@ -1,0 +1,134 @@
+{% if section == 'summary' %}
+<section class="sec sec-summary" data-section="summary">
+    <h2 class="sec-title">Professional Summary</h2>
+    <div class="sec-body text-block">{{ objective }}</div>
+</section>
+{% elif section == 'education' %}
+<section class="sec sec-education" data-section="education">
+    <h2 class="sec-title">Education</h2>
+    <div class="sec-body">
+        {% for item in education %}
+        <div class="entry">
+            <div class="entry-top">
+                <div class="entry-left">
+                    <div class="entry-title">{{ item.title }}{% if item.specialization %} <span class="muted">in {{ item.specialization }}</span>{% endif %}</div>
+                    {% if item.subtitle %}<div class="entry-sub">{{ item.subtitle }}</div>{% endif %}
+                </div>
+                <div class="entry-right">
+                    {% if item.period %}<div>{{ item.period }}</div>{% endif %}
+                    {% if item.score %}<span class="badge">{{ item.score }}</span>{% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% elif section == 'experience' %}
+<section class="sec sec-experience" data-section="experience">
+    <h2 class="sec-title">Experience / Internships</h2>
+    <div class="sec-body">
+        {% for item in experience %}
+        <div class="entry">
+            <div class="entry-top">
+                <div class="entry-left">
+                    <div class="entry-title">{{ item.title }}</div>
+                    {% if item.subtitle %}<div class="entry-sub">{{ item.subtitle }}</div>{% endif %}
+                </div>
+                {% if item.period %}<div class="entry-right">{{ item.period }}</div>{% endif %}
+            </div>
+            {% if item.description %}<div class="entry-desc">{{ item.description }}</div>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% elif section == 'projects' %}
+<section class="sec sec-projects" data-section="projects">
+    <h2 class="sec-title">Projects</h2>
+    <div class="sec-body">
+        {% for item in projects %}
+        <div class="entry">
+            <div class="entry-top">
+                <div class="entry-left">
+                    <div class="entry-title">{{ item.title }}</div>
+                    {% if item.technologies %}<div class="entry-sub"><strong>Technologies:</strong> {{ item.technologies }}</div>{% endif %}
+                </div>
+                {% if item.period %}<div class="entry-right">{{ item.period }}</div>{% endif %}
+            </div>
+            {% if item.description %}<div class="entry-desc">{{ item.description }}</div>{% endif %}
+            {% if item.url %}<div class="entry-meta"><a class="inline-link" href="{{ item.url }}" target="_blank" rel="noopener">{{ item.url }}</a></div>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% elif section == 'certifications' %}
+<section class="sec sec-certifications" data-section="certifications">
+    <h2 class="sec-title">Certifications</h2>
+    <div class="sec-body">
+        {% for item in certifications %}
+        <div class="entry">
+            <div class="entry-top">
+                <div class="entry-left">
+                    <div class="entry-title">{{ item.title }}</div>
+                    {% if item.subtitle %}<div class="entry-sub">{{ item.subtitle }}</div>{% endif %}
+                </div>
+            </div>
+            {% if item.url %}<div class="entry-meta"><a class="inline-link" href="{{ item.url }}" target="_blank" rel="noopener">{{ item.url }}</a></div>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% elif section == 'skills' %}
+<section class="sec sec-skills" data-section="skills">
+    <h2 class="sec-title">Skills</h2>
+    <div class="sec-body">
+        {% if skills.technical %}
+        <div class="skill-group">
+            {% if skills.soft %}<div class="skill-label">Technical</div>{% endif %}
+            <div class="skills">
+                {% for skill in skills.technical %}<span class="skill">{{ skill }}</span>{% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% if skills.soft %}
+        <div class="skill-group">
+            <div class="skill-label">Soft Skills</div>
+            <div class="skills">
+                {% for skill in skills.soft %}<span class="skill">{{ skill }}</span>{% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% if skills.other %}
+        <div class="skill-group">
+            <div class="skill-label">Other</div>
+            <div class="skills">
+                {% for skill in skills.other %}<span class="skill">{{ skill }}</span>{% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% elif section == 'languages' %}
+<section class="sec sec-languages" data-section="languages">
+    <h2 class="sec-title">Languages</h2>
+    <div class="sec-body">
+        <div class="skills">
+            {% for language in languages %}<span class="skill">{{ language.name }}{% if language.proficiency %} <span class="muted">({{ language.proficiency }})</span>{% endif %}</span>{% endfor %}
+        </div>
+    </div>
+</section>
+{% elif section == 'achievements' %}
+<section class="sec sec-achievements" data-section="achievements">
+    <h2 class="sec-title">Achievements</h2>
+    <div class="sec-body text-block">{{ achievements }}</div>
+</section>
+{% elif section == 'activities' %}
+<section class="sec sec-activities" data-section="activities">
+    <h2 class="sec-title">Activities</h2>
+    <div class="sec-body text-block">{{ activities }}</div>
+</section>
+{% elif section == 'declaration' %}
+<section class="sec sec-declaration" data-section="declaration">
+    <h2 class="sec-title">Declaration</h2>
+    <div class="sec-body text-block muted">{{ declaration }}</div>
+</section>
+{% endif %}
